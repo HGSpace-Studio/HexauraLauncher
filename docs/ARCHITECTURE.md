@@ -48,7 +48,7 @@
 
 ### 主题与外观
 
-- `HgsThemeManager.THEMES` 内置五套配色（crab/ocean/sunset/mint/midnight）；默认 `crab` 暖阳沙丘。
+- `HgsThemeManager.THEMES` 内置五套配色（crab/ocean/sunset/mint/midnight）；默认 `crab` 暗夜暖阳（深炭黑底 + 低亮暖金）。
 - `applyMainMenu` 对卡片、文字、按钮、图标、底部栏和背景进行运行时着色，不依赖重建 Activity。
 - 自定义背景保存在应用私有 `files/hgs_background.img`，读取时按需下采样；恢复默认只需删除该文件。
 - 鼠标指针由 `Touchpad` 通过 `HgsThemeManager.getMouseCursorDrawable` 读取，可选透明、像素小蟹、像素箭头。

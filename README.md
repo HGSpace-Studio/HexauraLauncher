@@ -10,9 +10,11 @@
 
 ![Hexaura Launcher 主界面](docs/images/home.png)
 
-## 1.3.0 亮点
+## 1.4.0 亮点
 
-- **暖阳沙丘主题**：深咖啡底、暖金主色、鼠尾草绿点缀；像素小蟹 + 六边形星环 Logo，全部界面图标为 16×16 像素风暖色重绘。
+- **暗夜暖阳主题（默认）**：整体改为深炭黑底（`#0B0A09`）、近黑卡片（`#12100E`）、低亮暖金点缀（`#B8935A`）与哑光鼠尾草绿；默认黄昏海岛背景整体压暗并加厚暗色遮罩，不再有橙黄亮面和大面积亮色按钮。
+- **暗色主按钮**：首页「启动游戏」从亮黄实心改为深色底 + 暖金描边与暖金文字；资源中心分类 Chip 选中态也改为深底金字，保持暗色一致性。
+- **底层颜色体系收暗**：设置页、弹窗、滚动条、底部栏、返回箭头等共享的 Material 颜色全部切换到暗夜暖色，不再出现亮黄/亮蓝默认色。
 - **快速加入哈蟹岛**：主界面服务器卡片直接显示在线人数与延迟（支持 `_minecraft._tcp` SRV 解析），点击卡片直接启动游戏并加入服务器；无下拉箭头与多余列表。
 - **快速加入存档**：折叠卡片列出存档，点击直接进入。
 - **视觉与外观**：5 套预设主题、自定义启动器背景图片、默认像素星月海岛/暖色黄昏背景、游戏鼠标指针（透明 / 像素小蟹 / 像素箭头）。
@@ -25,8 +27,7 @@
 
 ## 宣传片
 
-- 视频：`docs/promo/HexauraLauncher-1.3.0-Promo.mp4`（1920×1080，30fps，约 38 秒）
-- 在线观看 / 下载：[GitHub Release v1.3.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.3.0) · [备用直链](https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31219638/artifacts/raw/HexauraLauncher-1.3.0-Promo.mp4)（SHA-256 `7226fa95e337276704bac64987d376df9549a087f0b89cdd6e2ff1b6a62f2475`）
+- 视频：`docs/promo/HexauraLauncher-1.3.0-Promo.mp4`（1920×1080，30fps，约 38 秒；为 1.3.0 亮色主题版本，1.4.0 界面已改为暗夜主题）
 - 配乐：安雪璃、小敢、MACE —《准备出发！》（来自服主个人收藏）
 - 制作方式：真实模拟器录屏 + 实机截图 + 暖色像素排版；无 AI 生成界面。
 
@@ -34,11 +35,11 @@
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.3.0**
-- APK 文件名：`HexauraLauncher-1.3.0.apk`（约 363 MB，arm64 推荐）
-- SHA-256：`bc6c92c102b879fdbdbee5ce1f083c120abe390f535c079ef9203874449a68ea`
-- GitHub Release：[v1.3.0 · Hexaura Launcher 1.3.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.3.0)（含 APK 与宣传片）
-- APK 直链：[GitHub](https://github.com/HGSpace-Studio/HexauraLauncher/releases/download/v1.3.0/HexauraLauncher-1.3.0.apk) · [备用](https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31218834/artifacts/raw/HexauraLauncher-1.3.0.apk)
+- 最新版本：**Hexaura Launcher 1.4.0**
+- APK 文件名：`HexauraLauncher-1.4.0.apk`（约 363 MB，arm64 推荐）
+- SHA-256：`47b1c1fba5c787022e7556e2b13275bc47819191dc179c8344e13a0f1685daa7`
+- GitHub Release：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
+- APK 直链：[GitHub](https://github.com/HGSpace-Studio/HexauraLauncher/releases/download/v1.4.0/HexauraLauncher-1.4.0.apk) · [备用](https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31220132/artifacts/raw/HexauraLauncher-1.4.0.apk)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
 
@@ -46,8 +47,8 @@
 
 | 模块 | 说明 |
 | --- | --- |
-| 主界面 | 竖屏；暖色黄昏像素背景；快速加入哈蟹岛（实时人数/延迟，点击直进）；快速加入存档；资源中心；更多功能；底部版本选择、编辑、启动游戏 |
-| 外观 | 设置 → 外观与主题：主题配色、自定义背景、恢复默认背景、游戏鼠标指针 |
+| 主界面 | 竖屏；压暗的像素黄昏海岛背景 + 暗夜暖阳主题；快速加入哈蟹岛（实时人数/延迟，点击直进）；快速加入存档；资源中心；更多功能；底部版本选择、编辑、启动游戏 |
+| 外观 | 设置 → 外观与主题：主题配色（默认暗夜暖阳）、自定义背景、恢复默认背景、游戏鼠标指针 |
 | 资源中心 | 搜索 Modrinth 分类：模组 / 资源包 / 光影 / 整合包；版本自动按当前 MC 与 Fabric 过滤；模组写入 `mods/`，资源包写入 `resourcepacks/`，光影写入 `shaderpacks/` |
 | 控制 | 默认游戏内只保留右上角 More 抽屉与自带设置按钮，鼠标指针默认透明；支持 FCL/ZL2 键位导入；自定义控制编辑器保留 |
 | Java | 内置 arm64 JRE 8/17/21/25；按需要自动解包；也支持外部/下载运行时 |
@@ -71,7 +72,7 @@
 - [键位兼容](docs/CONTROLS.md)
 - [主题与外观](docs/THEMES.md)
 - [更新日志](docs/CHANGELOG.md)
-- [1.3.0 发布说明](docs/RELEASE_NOTES.md)
+- [1.4.0 发布说明](docs/RELEASE_NOTES.md)
 - [致谢与许可](docs/CREDITS.md)
 
 ## 许可

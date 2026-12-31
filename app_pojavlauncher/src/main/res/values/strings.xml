@@ -533,7 +533,7 @@
     <string name="hgs_pref_disclaimer_summary">本应用与 Microsoft / Mojang 无关</string>
     <string name="hgs_disclaimer_text">Hexaura Launcher（小蟹启动器）是 HGSpace Studio MC 部门开发的第三方 Minecraft Java 版启动器，与 Microsoft、Mojang Studios 及 Minecraft 官方没有任何关联，也未获得其认可或赞助。Minecraft 是 Microsoft 的商标。登录正版账号仅用于通过微软 OAuth 获取游戏授权，启动器不会上传或保存你的微软密码。</string>
     <string-array name="hgs_theme_names">
-        <item>暖阳沙丘（默认）</item>
+        <item>暗夜暖阳（默认）</item>
         <item>深海蓝</item>
         <item>像素日落</item>
         <item>薄荷绿</item>

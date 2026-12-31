@@ -59,8 +59,8 @@ public final class HgsThemeManager {
 
     private static final List<Theme> THEMES = new ArrayList<>();
     static {
-        THEMES.add(new Theme("crab", "暖阳沙丘", "#1A1512", "#241E19", "#302820", "#514232",
-                "#F0BE62", "#21170B", "#9FC49B", "#FBF3E6", "#CBB69E"));
+        THEMES.add(new Theme("crab", "暗夜暖阳", "#0B0A09", "#12100E", "#1A1714", "#2E2822",
+                "#B8935A", "#17110A", "#7E9B7A", "#E8E0D4", "#9B8F80"));
         THEMES.add(new Theme("ocean", "深海蓝", "#071421", "#0B1E32", "#12314D", "#1E4A72",
                 "#58D6FF", "#06202C", "#7CF0D4", "#EFFAFF", "#8FB4D0"));
         THEMES.add(new Theme("sunset", "像素日落", "#1B1214", "#291A1B", "#392424", "#5C3A34",
@@ -145,7 +145,7 @@ public final class HgsThemeManager {
             else background.setImageResource(R.drawable.hgs_default_background);
         }
         if (scrim != null) {
-            int alpha = custom != null ? 200 : 120;
+            int alpha = custom != null ? 220 : 192;
             scrim.setBackgroundColor(Color.argb(alpha, Color.red(theme.bg), Color.green(theme.bg), Color.blue(theme.bg)));
         }
         View logo = root.findViewById(R.id.home_logo);
@@ -187,9 +187,12 @@ public final class HgsThemeManager {
         View play = root.findViewById(R.id.play_button);
         if (play instanceof MaterialButton) {
             MaterialButton button = (MaterialButton) play;
-            button.setBackgroundTintList(ColorStateList.valueOf(theme.primary));
-            button.setTextColor(theme.onPrimary);
-            button.setIconTint(ColorStateList.valueOf(theme.onPrimary));
+            button.setBackgroundTintList(ColorStateList.valueOf(theme.variant));
+            button.setTextColor(theme.primary);
+            button.setIconTint(ColorStateList.valueOf(theme.primary));
+            button.setStrokeColor(ColorStateList.valueOf(theme.primary));
+            button.setStrokeWidth(dp(context, 2));
+            button.setRippleColor(ColorStateList.valueOf(theme.primary));
         }
         View edit = root.findViewById(R.id.edit_profile_button);
         if (edit instanceof MaterialButton) {
@@ -267,10 +270,10 @@ public final class HgsThemeManager {
             Chip chip = (Chip) chipView;
             chip.setChipBackgroundColor(new ColorStateList(new int[][]{
                     new int[]{android.R.attr.state_checked}, new int[]{}
-            }, new int[]{theme.primary, theme.variant}));
+            }, new int[]{theme.variant, theme.surface}));
             chip.setTextColor(new ColorStateList(new int[][]{
                     new int[]{android.R.attr.state_checked}, new int[]{}
-            }, new int[]{theme.onPrimary, theme.text}));
+            }, new int[]{theme.primary, theme.secondary}));
             chip.setChipStrokeColor(new ColorStateList(new int[][]{
                     new int[]{android.R.attr.state_checked}, new int[]{}
             }, new int[]{theme.primary, theme.outline}));

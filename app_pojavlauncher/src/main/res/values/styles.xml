@@ -3,12 +3,12 @@
     <style name="AppTheme" parent="@style/Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
-        <item name="colorPrimaryContainer">#3B3115</item>
+        <item name="colorPrimaryContainer">#2A2114</item>
         <item name="colorOnPrimaryContainer">@color/primary</item>
         <item name="colorSecondary">@color/accent_cyan</item>
-        <item name="colorSecondaryContainer">#2A3644</item>
+        <item name="colorSecondaryContainer">#1F2620</item>
         <item name="colorOnSecondaryContainer">@color/primary</item>
-        <item name="colorOnSecondary">#08171F</item>
+        <item name="colorOnSecondary">#10140F</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurfaceVariant">@color/surface_variant</item>
