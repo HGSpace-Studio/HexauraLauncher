@@ -5,8 +5,12 @@
 ## 下载
 
 - `HexauraLauncher-1.3.0.apk`（约 363 MB，Android 7.0+，arm64 推荐）
-- SHA-256：`bc6c92c102b879fdbdbee5ce1f083c120abe390f535c079ef9203874449a68ea`
-- 备用直链：https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31218834/artifacts/raw/HexauraLauncher-1.3.0.apk
+- `HexauraLauncher-1.3.0-Promo.mp4`（1920×1080，30fps，约 38 秒宣传片）
+- SHA-256（APK）：`bc6c92c102b879fdbdbee5ce1f083c120abe390f535c079ef9203874449a68ea`
+- SHA-256（宣传片）：`7226fa95e337276704bac64987d376df9549a087f0b89cdd6e2ff1b6a62f2475`
+- GitHub Release：https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.3.0
+- 备用直链（APK）：https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31218834/artifacts/raw/HexauraLauncher-1.3.0.apk
+- 备用直链（宣传片）：https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31219638/artifacts/raw/HexauraLauncher-1.3.0-Promo.mp4
 
 ## 更新摘要
 

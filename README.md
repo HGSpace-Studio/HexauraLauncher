@@ -26,6 +26,7 @@
 ## 宣传片
 
 - 视频：`docs/promo/HexauraLauncher-1.3.0-Promo.mp4`（1920×1080，30fps，约 38 秒）
+- 在线观看 / 下载：[GitHub Release v1.3.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.3.0) · [备用直链](https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31219638/artifacts/raw/HexauraLauncher-1.3.0-Promo.mp4)（SHA-256 `7226fa95e337276704bac64987d376df9549a087f0b89cdd6e2ff1b6a62f2475`）
 - 配乐：安雪璃、小敢、MACE —《准备出发！》（来自服主个人收藏）
 - 制作方式：真实模拟器录屏 + 实机截图 + 暖色像素排版；无 AI 生成界面。
 
@@ -36,7 +37,8 @@
 - 最新版本：**Hexaura Launcher 1.3.0**
 - APK 文件名：`HexauraLauncher-1.3.0.apk`（约 363 MB，arm64 推荐）
 - SHA-256：`bc6c92c102b879fdbdbee5ce1f083c120abe390f535c079ef9203874449a68ea`
-- 下载入口见本仓库的 **Releases** 页面；备用直链见 `docs/RELEASE_NOTES.md`。
+- GitHub Release：[v1.3.0 · Hexaura Launcher 1.3.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.3.0)（含 APK 与宣传片）
+- APK 直链：[GitHub](https://github.com/HGSpace-Studio/HexauraLauncher/releases/download/v1.3.0/HexauraLauncher-1.3.0.apk) · [备用](https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31218834/artifacts/raw/HexauraLauncher-1.3.0.apk)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
 

@@ -9,13 +9,12 @@
 
 ## 本地依赖
 
-仓库不包含以下大文件（超过 GitHub 单文件/仓库预算），首次构建前放入对应目录：
+仓库包含源码、文档、宣传视频与 `app_pojavlauncher/libs/` 下的预编译 AAR；以下超大二进制未提交，首次构建前按需放入对应目录：
 
 | 文件 | 放置位置 | 说明 |
 | --- | --- | --- |
 | `runtime-arm64.tar.xz`（Java 8/17/21/25） | `app_pojavlauncher/src/main/assets/components/jre*/` | 来自 AngelAuraMC openjdk builds，arm64 |
 | `xiaoxie-1.0.mrpack` | `app_pojavlauncher/src/main/assets/hlauncher/` | 小蟹优化整合包（公开服过滤器） |
-| `app_pojavlauncher/libs/*.aar` | `app_pojavlauncher/libs/` | Amethyst/Pojav 预编译 AAR（MobileGlues、ANGLE、Zink、SDL 等） |
 | `keystore/hlauncher.jks` | `keystore/` | 仅发布签名使用，不提交 |
 
 > 发布签名：`build.gradle` 中 `customRelease` 通过环境变量 `HLAUNCHER_STORE_PASSWORD` / `HLAUNCHER_KEY_PASSWORD` 读取密码；本地没有 Keystore 时可改用自己的签名。
