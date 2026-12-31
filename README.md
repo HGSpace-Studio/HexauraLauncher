@@ -10,6 +10,13 @@
 
 ![Hexaura Launcher 主界面](docs/images/home.png)
 
+## 1.4.1 亮点
+
+- **正版登录 400 修复**：授权页用 `redirect_uri` 绑定回调后，换取令牌改为统一提交 `redirect_uri`（旧参数 `redirect_url` 仅作被拒后的兼容重试），解决微软 OAuth 在换令牌阶段返回 `HTTP 400 Bad Request` 的问题。
+- **可读的错误提示**：解析微软返回的 `error` / `error_description`，授权码失效、登录过期分别给出中文提示；旧账户 refresh token 失效时会清理并弹出「重新登录」按钮，一键进入微软登录页。
+- **更干净的日志**：不再把授权码、访问令牌、XSTS 等敏感信息写入 logcat。
+- **1.4.0 暗夜暖阳**：整体暗色主题（背景 `#0B0A09`、卡片 `#12100E`、暖金 `#B8935A`、文字 `#E8E0D4`）、深色启动按钮与资源中心 Chip、默认背景压暗，详见下方与更新日志。
+
 ## 1.4.0 亮点
 
 - **暗夜暖阳主题（默认）**：整体改为深炭黑底（`#0B0A09`）、近黑卡片（`#12100E`）、低亮暖金点缀（`#B8935A`）与哑光鼠尾草绿；默认黄昏海岛背景整体压暗并加厚暗色遮罩，不再有橙黄亮面和大面积亮色按钮。
@@ -27,19 +34,20 @@
 
 ## 宣传片
 
-- 视频：`docs/promo/HexauraLauncher-1.3.0-Promo.mp4`（1920×1080，30fps，约 38 秒；为 1.3.0 亮色主题版本，1.4.0 界面已改为暗夜主题）
+- 最新宣传片：`docs/promo/HexauraLauncher-1.4.1-Promo.mp4`（1920×1080，30fps，42 秒；1.4.1 暗夜暖阳 + 正版登录修复，模拟器实录）
+- 旧版宣传片：`docs/promo/HexauraLauncher-1.3.0-Promo.mp4`（1.3.0 亮色主题版本）
 - 配乐：安雪璃、小敢、MACE —《准备出发！》（来自服主个人收藏）
-- 制作方式：真实模拟器录屏 + 实机截图 + 暖色像素排版；无 AI 生成界面。
+- 制作方式：真实模拟器录屏 + 暗色像素排版；无 AI 生成界面。
 
 ![Promo](docs/images/promo-thumb.png)
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.4.0**
-- APK 文件名：`HexauraLauncher-1.4.0.apk`（约 363 MB，arm64 推荐）
-- SHA-256：`47b1c1fba5c787022e7556e2b13275bc47819191dc179c8344e13a0f1685daa7`
-- GitHub Release：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
-- APK 直链：[GitHub](https://github.com/HGSpace-Studio/HexauraLauncher/releases/download/v1.4.0/HexauraLauncher-1.4.0.apk) · [备用](https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31220132/artifacts/raw/HexauraLauncher-1.4.0.apk)
+- 最新版本：**Hexaura Launcher 1.4.1**
+- APK 文件名：`HexauraLauncher-1.4.1.apk`（379,599,394 字节，约 362 MB，arm64 推荐）
+- SHA-256：`ff08d1c65201d396a72979ac0c887db0d97174a031423af10fc6228c0af081e9`
+- GitHub Release：[v1.4.1 · Hexaura Launcher 1.4.1](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.1)
+- 上一版：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
 
@@ -72,7 +80,7 @@
 - [键位兼容](docs/CONTROLS.md)
 - [主题与外观](docs/THEMES.md)
 - [更新日志](docs/CHANGELOG.md)
-- [1.4.0 发布说明](docs/RELEASE_NOTES.md)
+- [1.4.1 发布说明](docs/RELEASE_NOTES.md)
 - [致谢与许可](docs/CREDITS.md)
 
 ## 许可

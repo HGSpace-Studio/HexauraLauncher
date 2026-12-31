@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.4.1 — 2027-01-01
+
+**正版登录 400 修复**
+
+- 修复 Microsoft 正版登录换取令牌时报 `HTTP 400 Bad Request` 的问题：授权页用 `redirect_uri` 绑定了回调地址，换取令牌却仍提交旧参数 `redirect_url`，授权码校验失败（`invalid_grant`）。现在换取令牌统一提交 `redirect_uri`，被拒时自动用旧参数 `redirect_url` 重试一次。
+- 令牌接口报错会解析微软返回的 `error` / `error_description`：授权码失效（`microsoft_login_code_invalid`）与登录过期（`microsoft_login_expired`）分别显示中文提示，不再只抛英文 `Bad Request`。
+- 已保存的正版账户在刷新令牌失效时清掉失效的 refresh token，并弹出「重新登录」对话框，点击直接进入微软登录页，不再反复发送无效请求。
+- 微软登录页返回 `error` 时提示具体原因；移除日志里的授权码、访问令牌、XSTS 等敏感信息。
+- 版本号 1.4.1（versionCode 1004001）。
+
 ## 1.4.0 — 2026-12-31
 
 **暗夜暖阳：把「橙黄亮色」整体收暗**

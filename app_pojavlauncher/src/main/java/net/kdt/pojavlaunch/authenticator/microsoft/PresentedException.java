@@ -20,4 +20,8 @@ public class PresentedException extends RuntimeException {
     public String toString(Context context) {
         return context.getString(localizationStringId, extraArgs);
     }
+
+    public int getLocalizationStringId() {
+        return localizationStringId;
+    }
 }

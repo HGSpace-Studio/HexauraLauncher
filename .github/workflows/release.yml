@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.4.0 >/dev/null 2>&1; then
+          if gh release view v1.4.1 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -29,16 +29,16 @@ jobs:
       - name: Download APK
         if: steps.check.outputs.exists == 'false'
         run: |
-          curl -fsSL --retry 3 -o HexauraLauncher-1.4.0.apk \
-            "https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31220132/artifacts/raw/HexauraLauncher-1.4.0.apk"
-          echo "47b1c1fba5c787022e7556e2b13275bc47819191dc179c8344e13a0f1685daa7  HexauraLauncher-1.4.0.apk" | sha256sum -c -
+          curl -fsSL --retry 3 -o HexauraLauncher-1.4.1.apk \
+            "https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31230695/artifacts/raw/HexauraLauncher-1.4.1.apk"
+          echo "ff08d1c65201d396a72979ac0c887db0d97174a031423af10fc6228c0af081e9  HexauraLauncher-1.4.1.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.4.0 \
-            HexauraLauncher-1.4.0.apk \
-            --title "Hexaura Launcher 1.4.0 · 暗夜暖阳" \
+          gh release create v1.4.1 \
+            HexauraLauncher-1.4.1.apk \
+            --title "Hexaura Launcher 1.4.1 · 暗夜暖阳 · 正版登录 400 修复" \
             --notes-file docs/RELEASE_NOTES.md

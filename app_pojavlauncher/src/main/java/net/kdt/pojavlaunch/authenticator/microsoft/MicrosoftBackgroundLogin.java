@@ -114,8 +114,21 @@ public class MicrosoftBackgroundLogin {
 
             }catch (Exception e){
                 Log.e("MicroAuth", "Exception thrown during authentication", e);
+                Throwable shown = e;
+                if (e instanceof AuthHttpException) {
+                    AuthHttpException http = (AuthHttpException) e;
+                    if (http.isInvalidGrant()) {
+                        shown = new PresentedException(e,
+                                mIsRefresh ? R.string.microsoft_login_expired : R.string.microsoft_login_code_invalid);
+                    } else {
+                        String detail = http.description != null && !http.description.isEmpty()
+                                ? http.description : ("HTTP " + http.status);
+                        shown = new PresentedException(e, R.string.microsoft_login_failed_detail, detail);
+                    }
+                }
+                Throwable finalShown = shown;
                 if(errorListener != null)
-                    Tools.runOnUiThread(() -> errorListener.onLoginError(e));
+                    Tools.runOnUiThread(() -> errorListener.onLoginError(finalShown));
             }
             ProgressLayout.clearProgress(ProgressLayout.AUTHENTICATE_MICROSOFT);
         });
@@ -123,21 +136,45 @@ public class MicrosoftBackgroundLogin {
 
     public String acquireAccessToken(boolean isRefresh, String authcode) throws IOException, JSONException {
         URL url = new URL(authTokenUrl);
-        Log.i("MicrosoftLogin", "isRefresh=" + isRefresh + ", authCode= "+authcode);
+        Log.i("MicrosoftLogin", "Requesting Microsoft token (refresh=" + isRefresh + ")");
 
-        String formData = convertToFormData(
-                "client_id", "00000000402b5328",
-                isRefresh ? "refresh_token" : "code", authcode,
-                "grant_type", isRefresh ? "refresh_token" : "authorization_code",
-                "redirect_url", "https://login.live.com/oauth20_desktop.srf",
-                "scope", "service::user.auth.xboxlive.com::MBI_SSL"
-        );
+        HttpURLConnection conn = postTokenRequest(url, buildTokenForm(isRefresh, authcode, "redirect_uri"));
+        int status = conn.getResponseCode();
+        if (status >= 200 && status < 300) {
+            JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+            msRefreshToken = jo.getString("refresh_token");
+            conn.disconnect();
+            return jo.getString("access_token");
+        }
+        String errorBody = readErrorBody(conn);
+        conn.disconnect();
+        // Live Connect historically used redirect_url instead of the standard redirect_uri.
+        // If the exchange is rejected, retry once with the legacy parameter name.
+        if (status == 400 || status == 401) {
+            HttpURLConnection legacy = postTokenRequest(url, buildTokenForm(isRefresh, authcode, "redirect_url"));
+            int legacyStatus = legacy.getResponseCode();
+            if (legacyStatus >= 200 && legacyStatus < 300) {
+                JSONObject jo = new JSONObject(Tools.read(legacy.getInputStream()));
+                msRefreshToken = jo.getString("refresh_token");
+                legacy.disconnect();
+                return jo.getString("access_token");
+            }
+            String legacyBody = readErrorBody(legacy);
+            legacy.disconnect();
+            if (legacyStatus != status || !legacyBody.equals(errorBody)) {
+                status = legacyStatus;
+                errorBody = legacyBody;
+            }
+        }
+        throw buildTokenError(status, errorBody);
+    }
 
-        Log.i("MicroAuth", formData);
-
-        //да пошла yf[eq1 она ваша джава 11
-        HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+    private HttpURLConnection postTokenRequest(URL url, String formData) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(20000);
+        conn.setReadTimeout(30000);
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        conn.setRequestProperty("Accept", "application/json");
         conn.setRequestProperty("charset", "utf-8");
         conn.setRequestProperty("Content-Length", Integer.toString(formData.getBytes(StandardCharsets.UTF_8).length));
         conn.setRequestMethod("POST");
@@ -145,18 +182,72 @@ public class MicrosoftBackgroundLogin {
         conn.setDoInput(true);
         conn.setDoOutput(true);
         conn.connect();
-        try(OutputStream wr = conn.getOutputStream()) {
+        try (OutputStream wr = conn.getOutputStream()) {
             wr.write(formData.getBytes(StandardCharsets.UTF_8));
         }
-        if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
-            JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
-            msRefreshToken = jo.getString("refresh_token");
-            conn.disconnect();
-            Log.i("MicrosoftLogin","Acess Token = " + jo.getString("access_token"));
-            return jo.getString("access_token");
-            //acquireXBLToken(jo.getString("access_token"));
-        }else{
-            throw getResponseThrowable(conn);
+        return conn;
+    }
+
+    private static String buildTokenForm(boolean isRefresh, String authCode, String redirectKey) throws UnsupportedEncodingException {
+        if (isRefresh) {
+            return convertToFormData(
+                    "client_id", "00000000402b5328",
+                    "refresh_token", authCode,
+                    "grant_type", "refresh_token",
+                    redirectKey, "https://login.live.com/oauth20_desktop.srf",
+                    "scope", "service::user.auth.xboxlive.com::MBI_SSL"
+            );
+        }
+        return convertToFormData(
+                "client_id", "00000000402b5328",
+                "code", authCode,
+                "grant_type", "authorization_code",
+                redirectKey, "https://login.live.com/oauth20_desktop.srf",
+                "scope", "service::user.auth.xboxlive.com::MBI_SSL"
+        );
+    }
+
+    private static String readErrorBody(HttpURLConnection conn) {
+        try (java.io.InputStream es = conn.getErrorStream()) {
+            return es == null ? "" : Tools.read(es);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static RuntimeException buildTokenError(int status, String body) {
+        String error = null, description = null;
+        if (body != null && !body.isEmpty()) {
+            try {
+                JSONObject jo = new JSONObject(body);
+                error = jo.optString("error", null);
+                description = jo.optString("error_description", null);
+            } catch (JSONException ignored) {}
+        }
+        Log.w("MicrosoftLogin", "Auth endpoint rejected request: HTTP " + status + (error != null ? " error=" + error : ""));
+        if (status == 429) {
+            return new PresentedException(R.string.microsoft_login_retry_later);
+        }
+        return new AuthHttpException(status, error, description, body);
+    }
+
+    /** HTTP error returned by Microsoft authentication endpoints. */
+    public static class AuthHttpException extends RuntimeException {
+        public final int status;
+        public final String error;
+        public final String description;
+        public final String body;
+
+        AuthHttpException(int status, String error, String description, String body) {
+            super(status + (error != null ? " " + error : "") + (description != null ? ": " + description : ""));
+            this.status = status;
+            this.error = error;
+            this.description = description;
+            this.body = body;
+        }
+
+        public boolean isInvalidGrant() {
+            return "invalid_grant".equalsIgnoreCase(error);
         }
     }
 
@@ -183,7 +274,7 @@ public class MicrosoftBackgroundLogin {
         if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Token = "+jo.getString("Token"));
+            Log.i("MicrosoftLogin", "Xbox Live token acquired");
             return jo.getString("Token");
             //acquireXsts(jo.getString("Token"));
         }else{
@@ -204,7 +295,6 @@ public class MicrosoftBackgroundLogin {
         data.put("TokenType", "JWT");
 
         String req = data.toString();
-        Log.i("MicroAuth", req);
         HttpURLConnection conn = (HttpURLConnection)url.openConnection();
         setCommonProperties(conn, req);
         Log.i("MicroAuth", conn.getRequestMethod());
@@ -219,7 +309,7 @@ public class MicrosoftBackgroundLogin {
             String uhs = jo.getJSONObject("DisplayClaims").getJSONArray("xui").getJSONObject(0).getString("uhs");
             String token = jo.getString("Token");
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Xsts = " + token + "; Uhs = " + uhs);
+            Log.i("MicrosoftLogin", "XSTS token acquired");
             return new String[]{uhs, token};
             //acquireMinecraftToken(uhs,jo.getString("Token"));
         }else if(conn.getResponseCode() == 401) {
@@ -255,7 +345,7 @@ public class MicrosoftBackgroundLogin {
             expiresAt = System.currentTimeMillis() + 86400000;
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
             conn.disconnect();
-            Log.i("MicrosoftLogin","MC token: "+jo.getString("access_token"));
+            Log.i("MicrosoftLogin", "Minecraft access token acquired");
             mcToken = jo.getString("access_token");
             //checkMcProfile(jo.getString("access_token"));
             return jo.getString("access_token");
@@ -341,7 +431,7 @@ public class MicrosoftBackgroundLogin {
             if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
                 String s= Tools.read(conn.getInputStream());
                 conn.disconnect();
-                Log.i("MicrosoftLogin","profile:" + s);
+                Log.i("MicrosoftLogin", "Minecraft profile fetched");
                 JSONObject jsonObject = new JSONObject(s);
                 String name = (String) jsonObject.get("name");
                 String uuid = (String) jsonObject.get("id");
@@ -411,10 +501,11 @@ public class MicrosoftBackgroundLogin {
     }
 
     private RuntimeException getResponseThrowable(HttpURLConnection conn) throws IOException {
-        Log.i("MicrosoftLogin", "Error code: " + conn.getResponseCode() + ": " + conn.getResponseMessage());
-        if(conn.getResponseCode() == 429) {
+        int status = conn.getResponseCode();
+        Log.i("MicrosoftLogin", "Error code: " + status + ": " + conn.getResponseMessage());
+        if(status == 429) {
             return new PresentedException(R.string.microsoft_login_retry_later);
         }
-        return new RuntimeException(conn.getResponseMessage());
+        return buildTokenError(status, readErrorBody(conn));
     }
 }

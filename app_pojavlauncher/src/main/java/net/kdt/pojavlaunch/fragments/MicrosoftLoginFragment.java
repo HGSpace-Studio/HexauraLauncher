@@ -114,6 +114,18 @@ public class MicrosoftLoginFragment extends Fragment {
             Tools.backToMainMenu(requireActivity());
             return true;
         }
+        if (url.contains("oauth20_desktop.srf") || url.contains("oauth20_nativeclient.srf")) {
+            String error = parsed.getQueryParameter("error");
+            String errorDesc = parsed.getQueryParameter("error_description");
+            if (error != null && !error.isEmpty()) {
+                mAuthHandled = true;
+                if (view != null) view.stopLoading();
+                String msg = "微软登录未完成：" + (errorDesc != null && !errorDesc.isEmpty() ? errorDesc : error);
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
+                requireActivity().onBackPressed();
+                return true;
+            }
+        }
         if (url.contains("res=cancel") || url.contains("error=access_denied")) {
             if (!mAuthHandled) requireActivity().onBackPressed();
             return true;

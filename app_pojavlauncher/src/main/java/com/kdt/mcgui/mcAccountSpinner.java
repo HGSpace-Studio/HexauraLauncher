@@ -28,6 +28,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatSpinner;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.fragment.app.FragmentActivity;
 
 
 import net.kdt.pojavlaunch.PojavProfile;
@@ -38,6 +39,7 @@ import net.kdt.pojavlaunch.authenticator.listener.ErrorListener;
 import net.kdt.pojavlaunch.authenticator.listener.ProgressListener;
 import net.kdt.pojavlaunch.authenticator.microsoft.PresentedException;
 import net.kdt.pojavlaunch.authenticator.microsoft.MicrosoftBackgroundLogin;
+import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -115,9 +117,15 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     private final ErrorListener mErrorListener = errorMessage -> {
         mLoginBarPaint.setColor(Color.RED);
+        mLoginStep = 0;
         Context context = getContext();
         if(errorMessage instanceof PresentedException) {
             PresentedException exception = (PresentedException) errorMessage;
+            if (exception.getLocalizationStringId() == R.string.microsoft_login_expired) {
+                showReloginDialog(exception);
+                invalidate();
+                return;
+            }
             Throwable cause = exception.getCause();
             if(cause == null) {
                 Tools.dialog(context, context.getString(R.string.global_error), exception.toString(context));
@@ -129,6 +137,38 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         }
         invalidate();
     };
+
+    /** Refresh token expired or was revoked: clear it and offer a fresh Microsoft login. */
+    private void showReloginDialog(PresentedException exception) {
+        Context context = getContext();
+        if (mSelectecAccount != null) {
+            if ("0".equals(mSelectecAccount.msaRefreshToken) || mSelectecAccount.msaRefreshToken == null) {
+                // already marked as needing a fresh login
+            } else {
+                mSelectecAccount.msaRefreshToken = "0";
+                mSelectecAccount.expiresAt = 0;
+                try {
+                    mSelectecAccount.save();
+                } catch (IOException e) {
+                    Log.w("McAccountSpinner", "Failed to save expired account state", e);
+                }
+            }
+        }
+        if (!(context instanceof FragmentActivity)) {
+            Tools.dialog(context, context.getString(R.string.global_error), exception.toString(context));
+            return;
+        }
+        final FragmentActivity activity = (FragmentActivity) context;
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.global_error)
+                .setMessage(exception.toString(context))
+                .setPositiveButton(R.string.login_again, (dialog, which) -> {
+                    Tools.backToMainMenu(activity);
+                    Tools.swapFragment(activity, MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG, null);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
 
     /* Triggered when we need to do microsoft login */
     private final ExtraListener<Uri> mMicrosoftLoginListener = (key, value) -> {
@@ -294,8 +334,15 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
         if(minecraftAccount.isMicrosoft){
             if(System.currentTimeMillis() > minecraftAccount.expiresAt){
+                String refreshToken = minecraftAccount.msaRefreshToken;
+                if (refreshToken == null || refreshToken.isEmpty() || "0".equals(refreshToken)) {
+                    // The previous login is no longer usable: ask the user to sign in again instead of sending
+                    // an invalid request to Microsoft.
+                    mErrorListener.onLoginError(new PresentedException(R.string.microsoft_login_expired));
+                    return;
+                }
                 // Perform login only if needed
-                new MicrosoftBackgroundLogin(true, minecraftAccount.msaRefreshToken)
+                new MicrosoftBackgroundLogin(true, refreshToken)
                         .performLogin(mProgressListener, mDoneListener, mErrorListener);
             }
             return;
