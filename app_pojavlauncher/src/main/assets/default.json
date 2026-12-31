@@ -1,0 +1,243 @@
+{
+  "mControlDataList": [],
+  "mDrawerDataList": [
+    {
+      "buttonProperties": [
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 2",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 1",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            294,
+            0,
+            0,
+            0
+          ],
+          "name": "Third Person",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 4",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 1",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            292,
+            0,
+            0,
+            0
+          ],
+          "name": "Debug Menu",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 1",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 1",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            70,
+            0,
+            0,
+            0
+          ],
+          "name": "Offhand",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 1",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 0",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            -5,
+            0,
+            0,
+            0
+          ],
+          "name": "Mouse\nMode",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 4",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 0",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            84,
+            0,
+            0,
+            0
+          ],
+          "name": "Chat",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 2",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 0",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            -1,
+            0,
+            0,
+            0
+          ],
+          "name": "Keyboard",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 3",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 0",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            290,
+            0,
+            0,
+            0
+          ],
+          "name": "HUD Toggle",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 3",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 1",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": false,
+          "keycodes": [
+            81,
+            0,
+            0,
+            0
+          ],
+          "name": "Drop Item",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        },
+        {
+          "bgColor": 1291845632,
+          "cornerRadius": 12,
+          "displayInGame": true,
+          "displayInMenu": true,
+          "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin} - (${width} + ${margin}) * 0",
+          "dynamicY": "0.0 * ${screen_height} + ${margin} + (${height} + ${margin}) * 1",
+          "height": 40,
+          "isSwipeable": false,
+          "isToggle": true,
+          "keycodes": [
+            258,
+            0,
+            0,
+            0
+          ],
+          "name": "Player List",
+          "opacity": 1,
+          "passThruEnabled": false,
+          "strokeColor": -1,
+          "strokeWidth": 0,
+          "width": 96
+        }
+      ],
+      "orientation": "FREE",
+      "properties": {
+        "bgColor": 1291845632,
+        "cornerRadius": 12,
+        "displayInGame": true,
+        "displayInMenu": true,
+        "dynamicX": "1.0 * ${screen_width} - ${width} - ${margin}",
+        "dynamicY": "0.0 * ${screen_height} + ${margin}",
+        "height": 40,
+        "isSwipeable": false,
+        "isToggle": false,
+        "keycodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "name": "More",
+        "opacity": 1,
+        "passThruEnabled": false,
+        "strokeColor": -1,
+        "strokeWidth": 1.5,
+        "width": 96
+      }
+    }
+  ],
+  "mJoystickDataList": [],
+  "scaledAt": 100,
+  "version": 8
+}

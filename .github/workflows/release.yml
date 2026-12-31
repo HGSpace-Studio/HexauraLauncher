@@ -1,0 +1,50 @@
+name: Release Hexaura Launcher
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check existing release
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.3.0 >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download APK
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          curl -fsSL --retry 3 -o HexauraLauncher-1.3.0.apk \
+            "https://jihulab.com/happygray110/hgspace-mcpack/-/jobs/31218834/artifacts/raw/HexauraLauncher-1.3.0.apk"
+          echo "bc6c92c102b879fdbdbee5ce1f083c120abe390f535c079ef9203874449a68ea  HexauraLauncher-1.3.0.apk" | sha256sum -c -
+
+      - name: Download promo video
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          cp docs/promo/HexauraLauncher-1.3.0-Promo.mp4 HexauraLauncher-1.3.0-Promo.mp4
+
+      - name: Create GitHub release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.3.0 \
+            HexauraLauncher-1.3.0.apk \
+            HexauraLauncher-1.3.0-Promo.mp4 \
+            --title "Hexaura Launcher 1.3.0 · 小蟹启动器" \
+            --notes-file docs/RELEASE_NOTES.md

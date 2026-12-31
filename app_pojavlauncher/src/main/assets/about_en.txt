@@ -1,0 +1,11 @@
+%s (Minecraft Java Edition Launcher for Android), version %s<br>
+
+H Launcher / 小蟹启动器 is based on Amethyst-Android (LGPL-3.0), which is based on Boardwalk and PojavLauncher.<br>
+
+* License:<br>
+ &bull; This application is licensed under GNU LGPLv3.<br>
+ &bull; Source and third-party licenses are retained in the project distribution.<br>
+
+* Notes:<br>
+ - This app is not affiliated with Minecraft, Mojang or Microsoft.<br>
+ - 哈蟹岛 HGSpace Studio<br>

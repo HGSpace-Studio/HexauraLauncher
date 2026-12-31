@@ -1,0 +1,26 @@
+# Gradle / build outputs
+.gradle/
+build/
+app_pojavlauncher/build/
+androidnsbypass/build/
+forge_installer/build/
+arc_dns_injector/build/
+MioLibPatcher/build/
+jre_lwjgl3glfw/build/
+*.iml
+.idea/
+.DS_Store
+Task
+
+# Local machine / secrets
+local.properties
+keystore/*.jks
+keystore/*.keystore
+
+# Large bundled binaries (see docs/BUILD.md for local placement)
+app_pojavlauncher/src/main/assets/hlauncher/*.mrpack
+app_pojavlauncher/src/main/assets/components/jre*/runtime-*.tar.xz
+app_pojavlauncher/src/main/jniLibs/**/*.so
+app_pojavlauncher/src/main/ic_launcher-playstore.png
+artifacts/
+*.log
