@@ -263,15 +263,27 @@ public class CallbackBridge {
                         System.loadLibrary("SDL2");
                         org.libsdl.app.SDL.setupJNI();
                         SDLActivity.updateOrientationFromActivity();
-                        try {
-                            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                                    SDLActivity::updateOrientationFromActivity, 1500L);
-                        } catch (Throwable ignored) {
-                        }
                         MinecraftGLSurface.sdlEnabled = true;
                         if (SDLActivity.getSDLSurface() != null) {
                             // Notifies SDL of native surface res which is needed for proper input handling
                             SDLActivity.getSDLSurface().nativeResize(windowWidth, windowHeight);
+                        }
+                        try {
+                            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                            Runnable resync = () -> {
+                                try {
+                                    android.app.Activity a = SDLActivity.getContext();
+                                    if (a instanceof MainActivity) {
+                                        ((MainActivity) a).resyncGameSize();
+                                    }
+                                    SDLActivity.updateOrientationFromActivity();
+                                } catch (Throwable ignored) {
+                                }
+                            };
+                            h.post(resync);
+                            h.postDelayed(resync, 500L);
+                            h.postDelayed(resync, 1500L);
+                        } catch (Throwable ignored) {
                         }
                         Logger.appendToLog("Amethyst-Android: SDL support enabled!");
                         return true;

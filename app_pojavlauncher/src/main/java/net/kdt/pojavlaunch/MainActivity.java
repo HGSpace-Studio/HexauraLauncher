@@ -256,6 +256,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.getDisplayMetrics(this);
             windowWidth = Tools.getDisplayFriendlyRes(currentDisplayMetrics.widthPixels, 1f);
             windowHeight = Tools.getDisplayFriendlyRes(currentDisplayMetrics.heightPixels, 1f);
+            if (windowWidth > 0 && windowHeight > 0 && windowWidth < windowHeight) {
+                int tmp = windowWidth;
+                windowWidth = windowHeight;
+                windowHeight = tmp;
+            }
+            Log.i("MainActivity", "initLayout window=" + windowWidth + "x" + windowHeight + " metrics=" + currentDisplayMetrics.widthPixels + "x" + currentDisplayMetrics.heightPixels);
 
 
             // Menu
@@ -401,11 +407,29 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout.post(()->{
             // Child of mControlLayout, so refreshing size here is correct
             Tools.setFullscreen(this, setFullscreen());
-            minecraftGLView.refreshSize();
             Tools.updateWindowSize(this);
+            minecraftGLView.refreshSize();
+            try { org.libsdl.app.SDLActivity.updateOrientationFromActivity(); } catch (Throwable ignored) {}
             mControlLayout.refreshControlButtonPositions();
             touchControllerInputView.setSize(minecraftGLView.getWidth(), minecraftGLView.getHeight());
         });
+        Tools.MAIN_HANDLER.postDelayed(() -> {
+            minecraftGLView.refreshSize(true);
+            try { org.libsdl.app.SDLActivity.updateOrientationFromActivity(); } catch (Throwable ignored) {}
+        }, 400L);
+    }
+
+    /** Re-apply the landscape surface size and SDL orientation (called after SDL init and rotation changes). */
+    public void resyncGameSize() {
+        if (minecraftGLView == null) return;
+        try {
+            minecraftGLView.refreshSize(true);
+        } catch (Throwable ignored) {
+        }
+        try {
+            org.libsdl.app.SDLActivity.updateOrientationFromActivity();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override

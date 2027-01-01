@@ -164,12 +164,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
                     // Don't use the scaled resolution, SDL doesn't work like that, it'll render offscreen instead.
                     // The first two args go unused, you can put any garbage in em.
-                    if (sdlEnabled) {
-                        int sw = windowWidth > 0 ? windowWidth : Tools.currentDisplayMetrics.widthPixels;
-                        int sh = windowHeight > 0 ? windowHeight : Tools.currentDisplayMetrics.heightPixels;
-                        SDLActivity.getSDLSurface().surfaceChanged(holder, format, sw, sh);
-                    }
                     refreshSize();
+                    if (sdlEnabled) {
+                        SDLActivity.getSDLSurface().surfaceChanged(holder, format, windowWidth, windowHeight);
+                    }
                 }
 
                 @Override
@@ -212,12 +210,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
                     // Don't use the scaled resolution, SDL doesn't work like that, it'll render offscreen instead.
                     // The first two args go unused, you can put any garbage in em.
-                    if (sdlEnabled) {
-                        int sw = windowWidth > 0 ? windowWidth : Tools.currentDisplayMetrics.widthPixels;
-                        int sh = windowHeight > 0 ? windowHeight : Tools.currentDisplayMetrics.heightPixels;
-                        SDLActivity.getSDLSurface().surfaceChanged(null, 0, sw, sh);
-                    }
                     refreshSize();
+                    if (sdlEnabled) {
+                        SDLActivity.getSDLSurface().surfaceChanged(null, 0, windowWidth, windowHeight);
+                    }
                 }
 
                 @Override
@@ -458,6 +454,12 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         return true;
     }
 
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w > 0 && h > 0) refreshSize();
+    }
+
     /** Called when the size need to be set at any point during the surface lifecycle **/
     public void refreshSize(){
         refreshSize(false);
@@ -469,19 +471,44 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
             post(this::refreshSize);
             return;
         }
-        int newWidth;
-        int newHeight;
+        int viewWidth = getWidth();
+        int viewHeight = getHeight();
+        if (viewWidth < 1 || viewHeight < 1) {
+            // The activity may not have finished its first layout yet (common when the
+            // game launches straight from a portrait launcher). Fall back to display
+            // metrics instead of leaving stale portrait values behind.
+            try {
+                android.util.DisplayMetrics dm = Tools.getDisplayMetrics((Activity) getContext());
+                viewWidth = dm.widthPixels;
+                viewHeight = dm.heightPixels;
+            } catch (Throwable ignored) {
+            }
+        }
+        // Hexaura: Minecraft is always rendered in landscape. Some devices report the
+        // display/surface in natural (portrait) orientation during startup; force landscape
+        // so SDL's surface buffer and Minecraft's framebuffer are never rotated 90 degrees.
+        if (viewWidth > 0 && viewHeight > 0 && viewWidth < viewHeight) {
+            int tmp = viewWidth;
+            viewWidth = viewHeight;
+            viewHeight = tmp;
+        }
         // Use the width and height of the View instead of display dimensions to avoid
         // getting squiched/stretched due to inconsistencies between the layout and
         // screen dimensions.
-        newWidth = Tools.getDisplayFriendlyRes(getWidth(), LauncherPreferences.PREF_SCALE_FACTOR);
-        newHeight = Tools.getDisplayFriendlyRes(getHeight(), LauncherPreferences.PREF_SCALE_FACTOR);
+        int newWidth = viewWidth > 0 ? Tools.getDisplayFriendlyRes(viewWidth, LauncherPreferences.PREF_SCALE_FACTOR) : 0;
+        int newHeight = viewHeight > 0 ? Tools.getDisplayFriendlyRes(viewHeight, LauncherPreferences.PREF_SCALE_FACTOR) : 0;
         if (newHeight < 1 || newWidth < 1) {
             Log.e("MGLSurface", String.format("Impossible resolution : %dx%d", newWidth, newHeight));
             return;
         }
+        if (newWidth < newHeight) {
+            int tmp = newWidth;
+            newWidth = newHeight;
+            newHeight = tmp;
+        }
         windowWidth = newWidth;
         windowHeight = newHeight;
+        Log.i("MGLSurface", "refreshSize view=" + viewWidth + "x" + viewHeight + " window=" + windowWidth + "x" + windowHeight);
         if(mSurface == null){
             Log.w("MGLSurface", "Attempt to refresh size on null surface");
             return;

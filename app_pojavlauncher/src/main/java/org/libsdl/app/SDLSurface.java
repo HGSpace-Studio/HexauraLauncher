@@ -171,13 +171,28 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
             density = (float)realMetrics.densityDpi / 160.0f;
         } catch(Exception ignored) {
         }
+        if (nDeviceWidth > 0 && nDeviceHeight > 0 && nDeviceWidth < nDeviceHeight) {
+            int tmp = nDeviceWidth;
+            nDeviceWidth = nDeviceHeight;
+            nDeviceHeight = tmp;
+        }
 
         synchronized(SDLActivity.getContext()) {
             // In case we're waiting on a size change after going fullscreen, send a notification.
             SDLActivity.getContext().notifyAll();
         }
+        if (width > 0 && height > 0 && width < height) {
+            int tmp = width;
+            width = height;
+            height = tmp;
+        }
         Log.v("SDL", "Window size: " + width + "x" + height);
         Log.v("SDL", "Device size: " + nDeviceWidth + "x" + nDeviceHeight);
+        try {
+            SDLActivity.nativeSetScreenResolution(width, height, nDeviceWidth, nDeviceHeight, density, mDisplay.getRefreshRate());
+            SDLActivity.onNativeResize();
+        } catch (Throwable ignored) {
+        }
         // Prevent a screen distortion glitch,
         // for instance when the device is in Landscape and a Portrait App is resumed.
         boolean skip = false;
@@ -228,8 +243,15 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
     }
 
     public void nativeResize(int w, int h){
+        // Hexaura: never hand SDL a portrait surface size; the game is landscape-locked.
+        if (w > 0 && h > 0 && w < h) {
+            int tmp = w;
+            w = h;
+            h = tmp;
+        }
         DisplayMetrics realMetrics = new DisplayMetrics();
         mDisplay.getRealMetrics( realMetrics );
+        Log.v("SDL", "nativeResize: " + w + "x" + h);
         SDLActivity.nativeSetScreenResolution(w, h, w, h, (float)realMetrics.densityDpi / 160.0f, mDisplay.getRefreshRate());
         SDLActivity.onNativeResize();
     }

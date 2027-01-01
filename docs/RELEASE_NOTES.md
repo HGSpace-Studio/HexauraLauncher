@@ -1,3 +1,17 @@
+# Hexaura Launcher 1.6.3
+
+## 下载
+
+- `HexauraLauncher-1.6.3.apk`（380,260,526 字节，约 363 MB，Android 7.0+，arm64 推荐）
+- SHA-256：`c1ff3d7a79abac35944580d2f242de4719d099576be40f2970412446b879a693`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 彻底修复游戏内竖屏 / 画面旋转 90°：横屏锁定 Surface / SDL 窗口尺寸（发现竖屏尺寸自动交换为横屏），并在 surface 就绪、SDL 初始化后及布局变化后多次重新同步；修正启动瞬间取到竖屏显示指标导致 Minecraft 帧缓冲为竖屏的问题（不是模组导致）。
+- 包含 1.6.2 全部内容：应用名称为纯英文 Hexaura Launcher、自动更新每 7 天一次与多镜像、关于页开发者成员卡片。
+
+
 # Hexaura Launcher 1.6.2
 
 ## 下载

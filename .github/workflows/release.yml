@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.6.2 >/dev/null 2>&1; then
+          if gh release view v1.6.3 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            PWUvb OggKX f95s6 YgJZ8 jkuaJ eMB99 oM0H5 dqNeG IdKuw 0Z3Xb VMf8q 1VYGm
-            m6uJQ Dguc7 TnGIb oe3xV Ec7lN dxiEg Oz9cm adgwp AK3xy LAzed 16ywL
+            iLLAj NK3Af 1OUAp PVVyn IuMsW 3L0Jd QCFCV ppOh5 EOjIS AhFEQ yzULi ItjIF
+            35QKL xluNo 6wPLD rCwMP agJyC cDIO9 37wBY ud6Wq IjRLc m6E6J NzP7R
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 22); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.6.2.apk
-          echo "78ac874d490cedc9890308a11b1e299e1e459d72ccef16d43ff4b21ab8cc3b29  HexauraLauncher-1.6.2.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.6.3.apk
+          echo "c1ff3d7a79abac35944580d2f242de4719d099576be40f2970412446b879a693  HexauraLauncher-1.6.3.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.6.2 \
-            HexauraLauncher-1.6.2.apk \
-            --title "Hexaura Launcher 1.6.2 · 应用名称改为纯英文 Hexaura Launcher" \
+          gh release create v1.6.3 \
+            HexauraLauncher-1.6.3.apk \
+            --title "Hexaura Launcher 1.6.3 · 横屏方向彻底修复" \
             --notes-file docs/RELEASE_NOTES.md
