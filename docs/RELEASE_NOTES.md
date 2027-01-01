@@ -1,3 +1,17 @@
+# Hexaura Launcher 1.6.2
+
+## 下载
+
+- `HexauraLauncher-1.6.2.apk`（380,259,838 字节，约 363 MB，Android 7.0+，arm64 推荐）
+- SHA-256：`78ac874d490cedc9890308a11b1e299e1e459d72ccef16d43ff4b21ab8cc3b29`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 应用显示名称改为纯英文全称「Hexaura Launcher」（去掉中文前缀与分隔点）。
+- 包含 1.6.1 全部内容：自动更新每 7 天一次、多镜像回退、关于页开发者成员卡片、方向同步修复。
+
+
 # Hexaura Launcher 1.6.1 · 小蟹启动器 · Hexaura Launcher
 
 ## 下载

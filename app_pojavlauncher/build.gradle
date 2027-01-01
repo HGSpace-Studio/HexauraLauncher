@@ -107,8 +107,8 @@ android {
         applicationId "studio.hgspace.hlauncher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 1006001
-        versionName "1.6.1"
+        versionCode 1006002
+        versionName "1.6.2"
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
