@@ -70,6 +70,12 @@
             android:key="keyboardPanning"
             android:summary="@string/mcl_setting_subtitle_keyboard_panning"
             android:title="@string/mcl_setting_title_keyboard_panning" />
+        <SwitchPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_hgs_controls"
+            android:key="hgs_floating_ball_hidden"
+            android:title="@string/hgs_pref_floating_ball_hidden_title"
+            android:summary="@string/hgs_pref_floating_ball_hidden_summary" />
 
     </PreferenceCategory>
 

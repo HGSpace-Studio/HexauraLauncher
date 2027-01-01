@@ -41,7 +41,8 @@ public class LauncherPreferences {
     public static boolean PREF_DISABLE_GESTURES = false;
     public static boolean PREF_GAMEPAD_FORCEDSDL_PASSTHRU = false;
     public static boolean PREF_DISABLE_SWAP_HAND = false;
-    public static float PREF_MOUSESPEED = 1f;
+    public static float PREF_MOUSESPEED = 1.5f;
+    public static boolean PREF_HGS_FLOATING_BALL_HIDDEN = false;
     public static int PREF_RAM_ALLOCATION;
     public static String PREF_DEFAULT_RUNTIME;
     public static boolean PREF_SUSTAINED_PERFORMANCE = false;
@@ -83,7 +84,8 @@ public class LauncherPreferences {
 
         PREF_BUTTONSIZE = DEFAULT_PREF.getInt("buttonscale", 100);
         PREF_MOUSESCALE = DEFAULT_PREF.getInt("mousescale", 100)/100f;
-        PREF_MOUSESPEED = ((float)DEFAULT_PREF.getInt("mousespeed",100))/100f;
+        PREF_MOUSESPEED = ((float)DEFAULT_PREF.getInt("mousespeed",150))/100f;
+        PREF_HGS_FLOATING_BALL_HIDDEN = DEFAULT_PREF.getBoolean("hgs_floating_ball_hidden", false);
         PREF_IGNORE_NOTCH = DEFAULT_PREF.getBoolean("ignoreNotch", true);
 		PREF_LONGPRESS_TRIGGER = DEFAULT_PREF.getInt("timeLongPressTrigger", 300);
         PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);

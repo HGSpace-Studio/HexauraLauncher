@@ -36,6 +36,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 		mDrawerNavigationView = findViewById(R.id.customctrl_navigation_view);
 		View mPullDrawerButton = findViewById(R.id.drawer_button);
 
+		mPullDrawerButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
 		mPullDrawerButton.setOnClickListener(v -> mDrawerLayout.openDrawer(mDrawerNavigationView));
 		mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
 
@@ -79,6 +80,17 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 		}catch (IOException e) {
 			Tools.showError(this, e);
 		}
+	}
+
+	@Override
+	public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+		if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_VOLUME_UP && LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) {
+			if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+				mDrawerLayout.openDrawer(mDrawerNavigationView);
+			}
+			return true;
+		}
+		return super.dispatchKeyEvent(event);
 	}
 
 	@Override

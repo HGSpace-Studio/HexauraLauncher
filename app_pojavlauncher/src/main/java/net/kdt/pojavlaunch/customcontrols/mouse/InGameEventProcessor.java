@@ -33,8 +33,9 @@ public class InGameEventProcessor implements TouchEventProcessor {
             case MotionEvent.ACTION_MOVE:
                 mTracker.trackEvent(motionEvent);
                 float[] motionVector = mTracker.getMotionVector();
-                float deltaX = (float) (motionVector[0] * mSensitivity);
-                float deltaY = (float) (motionVector[1] * mSensitivity);
+                float speed = LauncherPreferences.PREF_MOUSESPEED;
+                float deltaX = (float) (motionVector[0] * mSensitivity * speed);
+                float deltaY = (float) (motionVector[1] * mSensitivity * speed);
                 mLeftClickGesture.setMotion(deltaX, deltaY);
                 mRightClickGesture.setMotion(deltaX, deltaY);
                 CallbackBridge.mouseX += deltaX;

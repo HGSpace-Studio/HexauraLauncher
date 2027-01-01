@@ -27,7 +27,7 @@ public final class HgsBootstrap {
     private static final String PACK_NAME = "小蟹优化-1.0";
     private static final String PREF_DONE = "hgs_bundled_pack_v1";
     private static final String PREF_MAINMENU_VER = "hgs_mainmenu_ui_ver";
-    private static final String PREF_CONTROLS_V2 = "hgs_controlmap_v3";
+    private static final String PREF_CONTROLS_V2 = "hgs_controlmap_v4";
     private static final int MAINMENU_VER = 120;
     private static final String MAINMENU_ASSET = "hlauncher/hgspace-mainmenu-1.2.0.jar";
     private static final String MAINMENU_FILE = "hgspace-mainmenu-1.2.0.jar";
@@ -147,7 +147,8 @@ public final class HgsBootstrap {
             boolean stale = !def.exists();
             if (!stale) {
                 String current = Tools.read(def.getAbsolutePath());
-                stale = current == null || current.contains("Third Person") || current.contains("\"More\"") || !current.contains("hgsIcon");
+                stale = current == null || current.contains("Third Person") || current.contains("\"More\"")
+                        || !current.contains("hgsIcon") || current.contains("classic_");
             }
             if (stale) {
                 File mods = new File(Tools.CTRLMAP_PATH);

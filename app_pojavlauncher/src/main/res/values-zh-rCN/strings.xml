@@ -145,7 +145,7 @@
     <string name="mcl_disable_swap_hand">禁用双击交换主副手物品</string>
     <string name="mcl_disable_swap_hand_subtitle">禁用双击快捷栏上的物品以将其与副手的物品交换。</string>
     <string name="mcl_setting_title_mousespeed">鼠标移动速度</string>
-    <string name="mcl_setting_subtitle_mousespeed">修改虚拟鼠标的移动速度。</string>
+    <string name="mcl_setting_subtitle_mousespeed">修改视角触控与虚拟鼠标的移动速度，默认 150% 为基岩手感预设。</string>
     <string name="mcl_setting_title_grab_mouse">使用虚拟光标</string>
     <string name="mcl_setting_subtitle_grab_mouse">确保光标停留在游戏内，防止鼠标点到触摸控制键布局。</string>
     <string name="customctrl_passthru">穿透点击</string>
@@ -497,4 +497,6 @@
     <string name="hgs_download_source_intl_desc">Mojang / Fabric / GitHub 官方服务器直连，通常最快</string>
     <string name="hgs_pref_update_title">检查更新</string>
     <string name="hgs_pref_update_summary">自动检测 GitHub 最新发行版并更新</string>
+    <string name="hgs_pref_floating_ball_hidden_title">隐藏浮窗设置球</string>
+    <string name="hgs_pref_floating_ball_hidden_summary">隐藏可拖动的浮窗设置球；隐藏后游戏中按音量上键呼出设置菜单。关闭则显示浮窗球并自动吸附屏幕边缘。</string>
 </resources>

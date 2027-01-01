@@ -172,7 +172,7 @@
     <string name="mcl_disable_swap_hand">Disable double tap to swap hands</string>
     <string name="mcl_disable_swap_hand_subtitle">Disables double tapping on the hotbar item to swap it in the second hand.</string>
     <string name="mcl_setting_title_mousespeed">Mouse Speed</string>
-    <string name="mcl_setting_subtitle_mousespeed">Changes the speed of the virtual mouse.</string>
+    <string name="mcl_setting_subtitle_mousespeed">Changes look/touch and virtual mouse speed. Default 150% is the Bedrock-like preset.</string>
     <string name="mcl_setting_title_grab_mouse">Use virtual cursor</string>
     <string name="mcl_setting_subtitle_grab_mouse">Ensures the cursor stays inside the game. Prevents mouse from clicking touch control layout.</string>
     <string name="mcl_setting_title_keyboard_panning">Keyboard panning</string>
@@ -572,4 +572,6 @@
     <string name="hgs_download_source_intl_desc">Direct Mojang / Fabric / GitHub servers, usually fastest</string>
     <string name="hgs_pref_update_title">Check for updates</string>
     <string name="hgs_pref_update_summary">Automatically check the latest GitHub release and update</string>
+    <string name="hgs_pref_floating_ball_hidden_title">Hide floating settings ball</string>
+    <string name="hgs_pref_floating_ball_hidden_summary">Hide the draggable floating settings ball; press Volume Up in game to open the menu instead. Disable to show the ball (snaps to screen edges).</string>
 </resources>
