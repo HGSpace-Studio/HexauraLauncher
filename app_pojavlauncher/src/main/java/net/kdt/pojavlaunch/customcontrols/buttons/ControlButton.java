@@ -6,8 +6,10 @@ import static org.lwjgl.glfw.CallbackBridge.sendMouseButton;
 
 import android.annotation.SuppressLint;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -23,6 +25,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.HgsBedrockIcons;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
@@ -31,6 +34,10 @@ import org.lwjgl.glfw.CallbackBridge;
 @SuppressLint({"ViewConstructor", "AppCompatCustomView"})
 public class ControlButton extends TextView implements ControlInterface {
     private final Paint mRectPaint = new Paint();
+    private final Paint mBitmapPaint = new Paint();
+    private final Paint mCaptionBgPaint = new Paint();
+    private final Paint mCaptionTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mCaptionShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     protected ControlData mProperties;
     private final ControlLayout mControlLayout;
 
@@ -54,6 +61,14 @@ public class ControlButton extends TextView implements ControlInterface {
 
         //When a button is created, the width/height has yet to be processed to fit the scaling.
         setProperties(preProcessProperties(properties, layout));
+
+        mBitmapPaint.setFilterBitmap(false);
+        mBitmapPaint.setAntiAlias(false);
+        mCaptionBgPaint.setColor(0x99000000);
+        mCaptionTextPaint.setColor(Color.WHITE);
+        mCaptionTextPaint.setTextAlign(Paint.Align.LEFT);
+        mCaptionShadowPaint.setColor(0xCC000000);
+        mCaptionShadowPaint.setTextAlign(Paint.Align.LEFT);
 
         injectBehaviors();
     }
@@ -81,14 +96,58 @@ public class ControlButton extends TextView implements ControlInterface {
             mRectPaint.setAlpha(60);
         }
 
-        setText(properties.name);
+        if (mProperties.hgsIcon != null && !mProperties.hgsIcon.isEmpty()) {
+            setText("");
+        } else {
+            setText(properties.name);
+        }
+        invalidate();
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
+        String icon = mProperties.hgsIcon;
+        if (icon != null && !icon.isEmpty()) {
+            drawBedrockButton(canvas, icon);
+            return;
+        }
         super.onDraw(canvas);
         if (mIsToggled || (!mProperties.isToggle && isActivated()))
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
+    }
+
+    private void drawBedrockButton(Canvas canvas, String icon) {
+        boolean active = mIsToggled || (!mProperties.isToggle && isActivated());
+        Bitmap bmp = HgsBedrockIcons.get(getContext(), icon, active);
+        int w = getWidth(), h = getHeight();
+        String label = mProperties.name == null ? "" : mProperties.name;
+        float density = getResources().getDisplayMetrics().scaledDensity;
+        float captionSize = 11f * density;
+        float captionH = label.isEmpty() ? 0f : Math.min(h * 0.32f, captionSize + 7f * density);
+        int imgH = Math.max(1, Math.round(h - captionH));
+        if (bmp != null) {
+            float scale = Math.min((float) w / bmp.getWidth(), (float) imgH / bmp.getHeight());
+            float dw = bmp.getWidth() * scale;
+            float dh = bmp.getHeight() * scale;
+            float dx = (w - dw) / 2f;
+            float dy = (imgH - dh) / 2f;
+            canvas.drawBitmap(bmp, null, new RectF(dx, dy, dx + dw, dy + dh), mBitmapPaint);
+        }
+        if (!label.isEmpty()) {
+            canvas.drawRect(0, h - captionH, w, h, mCaptionBgPaint);
+            float size = Math.min(captionSize, Math.max(9f, captionH * 0.70f));
+            mCaptionTextPaint.setTextSize(size);
+            mCaptionShadowPaint.setTextSize(size);
+            float tw = mCaptionTextPaint.measureText(label);
+            float tx = (w - tw) / 2f;
+            float ty = h - captionH / 2f - (mCaptionTextPaint.descent() + mCaptionTextPaint.ascent()) / 2f;
+            canvas.drawText(label, tx + 1f, ty + 1f, mCaptionShadowPaint);
+            canvas.drawText(label, tx, ty, mCaptionTextPaint);
+        }
+        if (active) {
+            float radius = Math.max(8f, h * 0.12f);
+            canvas.drawRoundRect(0, 0, w, h, radius, radius, mRectPaint);
+        }
     }
 
 

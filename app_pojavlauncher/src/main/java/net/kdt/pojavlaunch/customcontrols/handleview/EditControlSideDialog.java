@@ -7,12 +7,16 @@ import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.Spinner;
@@ -28,6 +32,7 @@ import net.kdt.pojavlaunch.colorselector.ColorSelector;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
+import net.kdt.pojavlaunch.customcontrols.HgsBedrockIcons;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleItemSelectedListener;
@@ -66,7 +71,7 @@ public class EditControlSideDialog extends SideDialogView {
     private final TextView[] mKeycodeTextviews = new TextView[4];
     private SeekBar mStrokeWidthSeekbar, mCornerRadiusSeekbar, mAlphaSeekbar;
     private TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView;
-    private TextView mSelectBackgroundColor, mSelectStrokeColor;
+    private TextView mSelectBackgroundColor, mSelectStrokeColor, mSelectIconTextView;
     private ArrayAdapter<String> mAdapter;
     private List<String> mSpecialArray;
     private CheckBox mDisplayInGameCheckbox, mDisplayInMenuCheckbox;
@@ -179,12 +184,15 @@ public class EditControlSideDialog extends SideDialogView {
         mDisplayInMenuCheckbox.setChecked(data.displayInMenu);
 
         for (int i = 0; i < data.keycodes.length; i++) {
-            if (data.keycodes[i] < 0) {
-                mKeycodeSpinners[i].setSelection(data.keycodes[i] + mSpecialArray.size());
-            } else {
-                mKeycodeSpinners[i].setSelection(EfficientAndroidLWJGLKeycode.getIndexByValue(data.keycodes[i]) + mSpecialArray.size());
-            }
+            mKeycodeTextviews[i].setText(HgsKeyPickerDialog.displayName(data.keycodes[i]));
         }
+        updateIconLabel(data.hgsIcon);
+    }
+
+    private void updateIconLabel(String iconId) {
+        if (mSelectIconTextView == null) return;
+        String label = HgsBedrockIcons.labelOf(iconId);
+        mSelectIconTextView.setText("基岩外观：" + label);
     }
 
     /**
@@ -233,6 +241,9 @@ public class EditControlSideDialog extends SideDialogView {
         mPassthroughSwitch.setVisibility(View.GONE);
         mToggleSwitch.setVisibility(View.GONE);
 
+        mSelectIconTextView.setVisibility(GONE);
+        View iconLabel = mDialogContent.findViewById(R.id.editIcon_label);
+        if (iconLabel != null) iconLabel.setVisibility(GONE);
         mForwardLockSwitch.setVisibility(VISIBLE);
         mForwardLockSwitch.setChecked(data.forwardLock);
 
@@ -313,6 +324,7 @@ public class EditControlSideDialog extends SideDialogView {
         mAlphaSeekbar = mDialogContent.findViewById(R.id.editButtonOpacity_seekbar);
         mSelectBackgroundColor = mDialogContent.findViewById(R.id.editBackgroundColor_textView);
         mSelectStrokeColor = mDialogContent.findViewById(R.id.editStrokeColor_textView);
+        mSelectIconTextView = mDialogContent.findViewById(R.id.editIcon_textView);
         mStrokePercentTextView = mDialogContent.findViewById(R.id.editStrokeWidth_textView_percent);
         mAlphaPercentTextView = mDialogContent.findViewById(R.id.editButtonOpacity_textView_percent);
         mCornerRadiusPercentTextView = mDialogContent.findViewById(R.id.editCornerRadius_textView_percent);
@@ -421,19 +433,17 @@ public class EditControlSideDialog extends SideDialogView {
 
         for (int i = 0; i < mKeycodeSpinners.length; ++i) {
             int finalI = i;
-            mKeycodeTextviews[i].setOnClickListener(v -> mKeycodeSpinners[finalI].performClick());
-
-            mKeycodeSpinners[i].setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
-                // Side note, spinner listeners are fired later than all the other ones.
-                // Meaning the internalChanges bool is useless here.
-                if (position < mSpecialArray.size()) {
-                    mCurrentlyEditedButton.getProperties().keycodes[finalI] = mKeycodeSpinners[finalI].getSelectedItemPosition() - mSpecialArray.size();
-                } else {
-                    mCurrentlyEditedButton.getProperties().keycodes[finalI] = EfficientAndroidLWJGLKeycode.getValueByIndex(mKeycodeSpinners[finalI].getSelectedItemPosition() - mSpecialArray.size());
-                }
-                mKeycodeTextviews[finalI].setText((String) mKeycodeSpinners[finalI].getSelectedItem());
-            });
+            mKeycodeSpinners[i].setVisibility(GONE);
+            mKeycodeTextviews[i].setOnClickListener(v -> HgsKeyPickerDialog.show(
+                    mDialogContent.getContext(), finalI,
+                    mCurrentlyEditedButton.getProperties().keycodes[finalI],
+                    (keycode, label) -> {
+                        mCurrentlyEditedButton.getProperties().keycodes[finalI] = keycode;
+                        mKeycodeTextviews[finalI].setText(label);
+                    }));
         }
+
+        mSelectIconTextView.setOnClickListener(v -> showIconPicker());
 
 
         mOrientationSpinner.setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
@@ -473,6 +483,77 @@ public class EditControlSideDialog extends SideDialogView {
             });
             appearColor(isAtRight(), mCurrentlyEditedButton.getProperties().bgColor);
         });
+    }
+
+    private void showIconPicker() {
+        Context ctx = mDialogContent.getContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        LinearLayout grid = new LinearLayout(ctx);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding((int)(12*d), (int)(8*d), (int)(12*d), (int)(8*d));
+        java.util.List<HgsBedrockIcons.Entry> entries = HgsBedrockIcons.entries();
+        LinearLayout row = null;
+        int col = 0;
+        // First entry: no texture (classic card)
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        ids.add(""); labels.add("纯文字");
+        for (HgsBedrockIcons.Entry e : entries) { ids.add(e.id); labels.add(e.label); }
+        android.app.AlertDialog[] holder = new android.app.AlertDialog[1];
+        for (int i = 0; i < ids.size(); i++) {
+            if (col % 4 == 0) {
+                row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                grid.addView(row);
+            }
+            final String id = ids.get(i);
+            final String label = labels.get(i);
+            LinearLayout cell = new LinearLayout(ctx);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(android.view.Gravity.CENTER);
+            cell.setPadding((int)(4*d), (int)(4*d), (int)(4*d), (int)(4*d));
+            cell.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            ImageView iv = new ImageView(ctx);
+            if (!id.isEmpty()) {
+                Bitmap bmp = HgsBedrockIcons.get(ctx, id, false);
+                if (bmp != null) {
+                    iv.setImageBitmap(bmp);
+                    iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                }
+            }
+            if (id.isEmpty()) {
+                TextView glyph = new TextView(ctx);
+                glyph.setText("字");
+                glyph.setTextSize(22f);
+                glyph.setTextColor(0xFFFFFFFF);
+                glyph.setGravity(android.view.Gravity.CENTER);
+                cell.addView(glyph, new LinearLayout.LayoutParams((int)(48*d), (int)(48*d)));
+            } else {
+                cell.addView(iv, new LinearLayout.LayoutParams((int)(48*d), (int)(48*d)));
+            }
+            TextView tv = new TextView(ctx);
+            tv.setText(label);
+            tv.setTextSize(10f);
+            tv.setTextColor(id.equals(mCurrentlyEditedButton.getProperties().hgsIcon == null ? "" : mCurrentlyEditedButton.getProperties().hgsIcon) ? 0xFFF0BE62 : 0xFFDDDDDD);
+            tv.setGravity(android.view.Gravity.CENTER);
+            cell.addView(tv);
+            cell.setOnClickListener(v2 -> {
+                mCurrentlyEditedButton.getProperties().hgsIcon = id;
+                mCurrentlyEditedButton.setBackground();
+                mCurrentlyEditedButton.getControlView().invalidate();
+                updateIconLabel(id);
+                if (holder[0] != null) holder[0].dismiss();
+            });
+            row.addView(cell);
+            col++;
+        }
+        ScrollView sv = new ScrollView(ctx);
+        sv.addView(grid);
+        holder[0] = new android.app.AlertDialog.Builder(ctx)
+                .setTitle("选择基岩 UI 贴图")
+                .setView(sv)
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private float safeParseFloat(String string) {

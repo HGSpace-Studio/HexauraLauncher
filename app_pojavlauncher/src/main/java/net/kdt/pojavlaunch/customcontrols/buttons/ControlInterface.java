@@ -111,6 +111,12 @@ public interface ControlInterface extends View.OnLongClickListener, GrabListener
      * Apply the background according to properties
      */
     default void setBackground() {
+        ControlData props = getProperties();
+        if (props != null && props.hgsIcon != null && !props.hgsIcon.isEmpty()) {
+            getControlView().setBackground(null);
+            getControlView().invalidate();
+            return;
+        }
         GradientDrawable gd = getControlView().getBackground() instanceof GradientDrawable
                 ? (GradientDrawable) getControlView().getBackground()
                 : new GradientDrawable();

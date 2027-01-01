@@ -160,7 +160,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
-                case 0: mControlLayout.addControlButton(new ControlData("New")); break;
+                case 0: {
+                    ControlData nd = new ControlData("新按键");
+                    nd.hgsIcon = "hgs_blank";
+                    mControlLayout.addControlButton(nd);
+                    break;
+                }
                 case 1: mControlLayout.addDrawer(new ControlDrawerData()); break;
                 case 2: mControlLayout.addJoystickButton(new ControlJoystickData()); break;
                 case 3: mControlLayout.openLoadDialog(); break;

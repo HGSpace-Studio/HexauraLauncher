@@ -495,6 +495,30 @@
         android:text="@string/customctrl_visibility_in_menus"
         app:layout_constraintTop_toBottomOf="@+id/visibility_game_checkbox" />
 
+    <TextView
+        android:id="@+id/editIcon_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:paddingEnd="5dp"
+        android:text="基岩外观"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/visibility_menu_checkbox" />
+
+    <fr.spse.extended_view.ExtendedTextView
+        android:id="@+id/editIcon_textView"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/_35sdp"
+        android:background="?attr/selectableItemBackground"
+        android:drawableEnd="@drawable/spinner_arrow_right"
+        android:gravity="center_vertical"
+        android:paddingEnd="5dp"
+        android:text="点击选择基岩 UI 贴图"
+        app:drawableEndIntegerScaling="true"
+        app:drawableEndSize="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/editIcon_label" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 

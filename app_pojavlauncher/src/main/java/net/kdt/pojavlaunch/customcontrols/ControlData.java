@@ -67,6 +67,8 @@ public class ControlData {
     public boolean isSwipeable;
     public boolean displayInGame;
     public boolean displayInMenu;
+    /** Optional Bedrock UI sprite id from HgsBedrockIcons; empty/null = classic gradient card. */
+    public String hgsIcon;
     private float width;         //Dp instead of Px now
     private float height;        //Dp instead of Px now
 
@@ -153,6 +155,7 @@ public class ControlData {
                 controlData.isSwipeable,
                 controlData.passThruEnabled
         );
+        this.hgsIcon = controlData.hgsIcon;
     }
 
     public static ControlData[] getSpecialButtons() {

@@ -30,7 +30,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 
 产物：`app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk`。
 
-当前发布文件：`HexauraLauncher-1.6.5.apk`（380,294,686 字节，SHA-256 `39bd3e8463aa420ab21cedeeb1dab462004d76e42b2ef3069ec8d31219f34c07`）。
+当前发布文件：`HexauraLauncher-1.7.0.apk`（380,346,637 字节，SHA-256 `07472287eb16814adb3ebbdf48147b0e1c942e8a58bb1a857e6dffc6706a467d`）。
 
 ## 测试
 

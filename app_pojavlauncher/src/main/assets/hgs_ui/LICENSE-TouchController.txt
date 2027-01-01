@@ -1,0 +1,2 @@
+Bedrock UI textures derived from TouchController (https://github.com/TouchController/TouchController), LGPL-3.0-or-later.
+Additional mouse/keyboard/settings icons generated for HGSpace Studio.

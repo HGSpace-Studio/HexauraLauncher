@@ -21,3 +21,7 @@ Hexaura Launcher（小蟹启动器）与 Microsoft、Mojang Studios 及 Minecraf
 
 - `libshaderc.so`（shaderc / SPIRV-Tools，Apache-2.0）为 Android 重新打包的版本，取自 Fold Craft Launcher 的 LWJGL 3.4.1 natives 构建，用于支持 Minecraft 26.3+ RenderPearl 的 SPIRV 校验。
 - SDL3 单窗口复用 / RenderPearl 启动修复思路参考 Amethyst-Android 与 Fold Craft Launcher、Zalith Launcher 2 的 `feat/sdl3` 实现。
+
+## TouchController Bedrock UI Textures
+
+`app_pojavlauncher/src/main/assets/hgs_ui/` 中的 `classic_*` 贴图来自开源项目 [TouchController](https://github.com/TouchController/TouchController)（版权归 TouchController 作者所有，许可证 LGPL-3.0-or-later），用于启动器自定义按键的基岩 UI 外观。`hgs_mouse`、`hgs_keyboard`、`hgs_settings`、`hgs_blank` 为 HGSpace Studio 基于其按钮底板生成的补充图标。
