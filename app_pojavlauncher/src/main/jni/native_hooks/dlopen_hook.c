@@ -138,6 +138,12 @@ void *custom_dlsym(void *handle, const char *symbol) {
             return get_jni_onload_wrapper(redirect);
         }
     }
+    if (result != NULL && symbol != NULL) {
+        void *proxy = sdlDlsymProxy(symbol, result);
+        if (proxy != NULL) {
+            result = proxy;
+        }
+    }
     BYTEHOOK_POP_STACK();
     return result;
 }

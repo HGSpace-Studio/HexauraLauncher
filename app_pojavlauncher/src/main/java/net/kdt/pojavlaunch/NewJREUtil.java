@@ -12,6 +12,7 @@ import android.util.Log;
 
 import com.kdt.mcgui.ProgressLayout;
 
+import net.kdt.pojavlaunch.mirrors.DownloadMirror;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper;
@@ -202,29 +203,20 @@ public class NewJREUtil {
         if ((getDeviceArchitecture() == Architecture.ARCH_X86 && javaVersion >= 21)) throw new RuntimeException("x86 is not supported on Java"+javaVersion);
         File outputFile = new File(Tools.DIR_CACHE, String.format("jre%s-android-%s.tar.xz", javaVersion, arch));
         String directSource = getJreSource(javaVersion, arch);
-        String[] sources = new String[] {
-                "https://ghproxy.net/" + directSource,
-                directSource,
-                "https://mirror.ghproxy.com/" + directSource
-        };
-        IOException lastError = null;
-        for (String source : sources) {
-            try {
-                DownloaderProgressWrapper monitor = new DownloaderProgressWrapper(R.string.newdl_downloading_jre_runtime,
-                        ProgressLayout.UNPACK_RUNTIME);
-                monitor.extraString = Integer.toString(javaVersion);
-                DownloadUtils.downloadFileMonitored(source, outputFile, null, monitor);
-                String jreName = "External-" + javaVersion;
-                MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, new FileInputStream(outputFile), jreName);
-                MultiRTUtils.postPrepare(jreName);
-                outputFile.delete();
-                return;
-            } catch (IOException e) {
-                lastError = e;
-                if (outputFile.exists()) outputFile.delete();
-            }
+        String[] sources = DownloadMirror.acceleratedSources(directSource);
+        DownloaderProgressWrapper monitor = new DownloaderProgressWrapper(R.string.newdl_downloading_jre_runtime,
+                ProgressLayout.UNPACK_RUNTIME);
+        monitor.extraString = Integer.toString(javaVersion);
+        try {
+            DownloadUtils.downloadFileAccelerated(sources, outputFile, null, monitor);
+            String jreName = "External-" + javaVersion;
+            MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, new FileInputStream(outputFile), jreName);
+            MultiRTUtils.postPrepare(jreName);
+            outputFile.delete();
+        } catch (IOException e) {
+            if (outputFile.exists()) outputFile.delete();
+            throw new RuntimeException("Failed to download Java "+javaVersion+" for "+arch, e);
         }
-        throw new RuntimeException("Failed to download Java "+javaVersion+" for "+arch, lastError);
     }
 
     private enum InternalRuntime {

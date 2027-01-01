@@ -43,7 +43,8 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
     }
 
     private boolean runCatching() throws IOException{
-        String fabricJson = DownloadUtils.downloadString(mUtils.createJsonDownloadUrl(mGameVersion, mLoaderVersion));
+        String fabricJson = DownloadUtils.downloadString(
+                net.kdt.pojavlaunch.mirrors.DownloadMirror.mapUrl(mUtils.createJsonDownloadUrl(mGameVersion, mLoaderVersion)));
         String versionId;
         try {
             JSONObject fabricJsonObject = new JSONObject(fabricJson);

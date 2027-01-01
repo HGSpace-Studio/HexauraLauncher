@@ -76,7 +76,7 @@ public class NeoForgeInstallFragment extends ModVersionListFragment<List<String>
         }
         try {
             //of_test();
-            return DownloadUtils.downloadStringCached(NEOFORGE_METADATA_URL, "neoforge_versions", input -> {
+            return DownloadUtils.downloadStringCached(net.kdt.pojavlaunch.mirrors.DownloadMirror.mapUrl(NEOFORGE_METADATA_URL), "neoforge_versions", input -> {
                 try {
                     ForgeVersionListHandler handler = new ForgeVersionListHandler();
                     saxParser.parse(new InputSource(new StringReader(input)), handler);

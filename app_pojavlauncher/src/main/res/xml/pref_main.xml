@@ -71,6 +71,11 @@
 
     <PreferenceCategory android:title="@string/pref_about_title">
         <Preference
+            android:key="hgs_check_update"
+            android:title="@string/hgs_pref_update_title"
+            android:summary="@string/hgs_pref_update_summary"
+            android:icon="@drawable/ic_hgs_download" />
+        <Preference
             android:key="hgs_disclaimer"
             android:title="@string/hgs_pref_disclaimer_title"
             android:summary="@string/hgs_pref_disclaimer_summary"

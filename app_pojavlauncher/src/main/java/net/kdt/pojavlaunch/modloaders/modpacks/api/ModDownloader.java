@@ -138,7 +138,7 @@ public class ModDownloader {
             IOException exception = null;
             for (int i = 0; i < 5; i++) {
                 try {
-                    DownloadUtils.downloadFileMonitored(sourceUrl, mDestination, getThreadLocalBuffer(), this);
+                    DownloadUtils.downloadFileAccelerated(sourceUrl, mDestination, getThreadLocalBuffer(), this);
                     if(mUseFileCount) mDownloadSize.addAndGet(1);
                     return null;
                 } catch (InterruptedIOException e) {

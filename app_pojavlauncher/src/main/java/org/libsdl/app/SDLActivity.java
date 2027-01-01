@@ -670,6 +670,17 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         return result;
     }
 
+    /** Push the current Activity orientation/rotation into native SDL (call after SDL.setupJNI and on config changes). */
+    public static void updateOrientationFromActivity() {
+        if (getContext() == null) return;
+        try {
+            SDLActivity.nativeSetNaturalOrientation(SDLActivity.getNaturalOrientation());
+            mCurrentRotation = SDLActivity.getCurrentRotation();
+            SDLActivity.onNativeRotationChanged(mCurrentRotation);
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static int getCurrentRotation() {
         int result = 0;
 
@@ -1282,6 +1293,14 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
             }
         }
 
+        // Hexaura: the launcher keeps the game in landscape. Minecraft 26.3+ creates a small portrait "hidden
+        // utility window" first, which makes SDL ask for portrait orientation and rotates the game 90 degrees.
+        if (req == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                || req == ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                || req == ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
+                || req == ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT) {
+            req = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        }
         Log.v(TAG, "setOrientation() requestedOrientation=" + req + " width=" + w +" height="+ h +" resizable=" + resizable + " hint=" + hint);
         mSingleton.setRequestedOrientation(req);
     }

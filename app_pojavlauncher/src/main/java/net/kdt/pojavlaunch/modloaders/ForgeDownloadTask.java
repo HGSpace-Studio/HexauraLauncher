@@ -48,7 +48,9 @@ public class ForgeDownloadTask implements Runnable, Tools.DownloaderFeedback {
         try {
             File destinationFile = new File(Tools.DIR_CACHE, "forge-installer.jar");
             byte[] buffer = new byte[8192];
-            DownloadUtils.downloadFileMonitored(mDownloadUrl, destinationFile, buffer, this);
+            net.kdt.pojavlaunch.mirrors.DownloadMirror.downloadFileMirrored(
+                    net.kdt.pojavlaunch.mirrors.DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
+                    mDownloadUrl, destinationFile, buffer, this);
             mListener.onDownloadFinished(destinationFile);
         }catch (FileNotFoundException e) {
             mListener.onDataNotAvailable();

@@ -37,7 +37,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -121,10 +121,10 @@ public class MinecraftDownloader {
 
         downloadAndProcessMetadata(activity, verInfo, versionName);
 
-        ArrayBlockingQueue<Runnable> taskQueue =
-                new ArrayBlockingQueue<>(mScheduledDownloadTasks.size(), false);
+        int downloadThreads = mScheduledDownloadTasks.size() >= 200 ? 12 : 8;
+        LinkedBlockingQueue<Runnable> taskQueue = new LinkedBlockingQueue<>();
         ThreadPoolExecutor downloaderPool =
-                new ThreadPoolExecutor(4, 4, 500, TimeUnit.MILLISECONDS, taskQueue);
+                new ThreadPoolExecutor(downloadThreads, downloadThreads, 500, TimeUnit.MILLISECONDS, taskQueue);
 
         // I have tried pre-filling the queue directly instead of doing this, but it didn't work.
         // What a shame.
@@ -268,7 +268,7 @@ public class MinecraftDownloader {
 
     private JMinecraftVersionList.Version findVersionOnline(String versionName) {
         try {
-            String manifest = DownloadUtils.downloadString(LauncherPreferences.PREF_VERSION_REPOS);
+            String manifest = DownloadUtils.downloadString(DownloadMirror.getVersionManifestUrl());
             JMinecraftVersionList list = Tools.GLOBAL_GSON.fromJson(manifest, JMinecraftVersionList.class);
             if(list == null || list.versions == null) return null;
             net.kdt.pojavlaunch.extra.ExtraCore.setValue(
@@ -607,6 +607,7 @@ public class MinecraftDownloader {
         
         private void downloadFile() throws Exception {
             try {
+                mLastCurr = 0;
                 DownloadUtils.ensureSha1(mTargetPath, mTargetSha1, () -> {
                     DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, mTargetPath,
                             getLocalBuffer(), this);
@@ -626,9 +627,11 @@ public class MinecraftDownloader {
         @Override
         public void updateProgress(int curr, int max) {
             int delta = curr - mLastCurr;
-            mProcessedSizeCounter.addAndGet(delta);
-            mInternetUsageCounter.addAndGet(delta);
-            mLastCurr = curr;
+            if (delta > 0) {
+                mProcessedSizeCounter.addAndGet(delta);
+                mInternetUsageCounter.addAndGet(delta);
+            }
+            mLastCurr = Math.max(mLastCurr, curr);
         }
     }
 }

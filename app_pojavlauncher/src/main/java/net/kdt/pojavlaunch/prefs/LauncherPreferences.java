@@ -110,7 +110,17 @@ public class LauncherPreferences {
         PREF_DEADZONE_SCALE = ((float) DEFAULT_PREF.getInt("gamepad_deadzone_scale", 100))/100f;
         PREF_BIG_CORE_AFFINITY = DEFAULT_PREF.getBoolean("bigCoreAffinity", false);
         PREF_ZINK_PREFER_SYSTEM_DRIVER = DEFAULT_PREF.getBoolean("zinkPreferSystemDriver", false);
-        PREF_DOWNLOAD_SOURCE = DEFAULT_PREF.getString("downloadSource", "default");
+        String downloadSource = DEFAULT_PREF.getString("downloadSource", "default");
+        if (!DEFAULT_PREF.getBoolean("hgs_download_source_v3", false)) {
+            // 1.4.3: official servers proved faster in practice; default back to international and
+            // make the domestic option auto-pick the fastest source instead of forcing BMCLAPI.
+            downloadSource = "default";
+            DEFAULT_PREF.edit().putString("downloadSource", downloadSource)
+                    .putBoolean("hgs_download_source_v3", true).apply();
+        } else if (!"cn".equals(downloadSource) && !"default".equals(downloadSource)) {
+            downloadSource = "default";
+        }
+        PREF_DOWNLOAD_SOURCE = downloadSource;
         PREF_VERIFY_MANIFEST = DEFAULT_PREF.getBoolean("verifyManifest", true);
         PREF_SKIP_NOTIFICATION_PERMISSION_CHECK = DEFAULT_PREF.getBoolean(PREF_KEY_SKIP_NOTIFICATION_CHECK, false);
         PREF_VSYNC_IN_ZINK = DEFAULT_PREF.getBoolean("vsync_in_zink", true);

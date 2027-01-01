@@ -47,7 +47,7 @@ public class ModpackInstaller {
         try {
             byte[] downloadBuffer = new byte[8192];
             DownloadUtils.ensureSha1(modpackFile, versionHash, (Callable<Void>) () -> {
-                DownloadUtils.downloadFileMonitored(versionUrl, modpackFile, downloadBuffer,
+                DownloadUtils.downloadFileAccelerated(versionUrl, modpackFile, downloadBuffer,
                         new DownloaderProgressWrapper(R.string.modpack_download_downloading_metadata,
                                 ProgressLayout.INSTALL_MODPACK));
                 return null;

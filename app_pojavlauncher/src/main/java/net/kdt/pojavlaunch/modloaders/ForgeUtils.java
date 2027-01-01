@@ -32,7 +32,7 @@ public class ForgeUtils {
         }
         try {
             //of_test();
-            return DownloadUtils.downloadStringCached(FORGE_METADATA_URL, "forge_versions", input -> {
+            return DownloadUtils.downloadStringCached(net.kdt.pojavlaunch.mirrors.DownloadMirror.mapUrl(FORGE_METADATA_URL), "forge_versions", input -> {
                 try {
                     ForgeVersionListHandler handler = new ForgeVersionListHandler();
                     saxParser.parse(new InputSource(new StringReader(input)), handler);

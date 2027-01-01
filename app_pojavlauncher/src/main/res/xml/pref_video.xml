@@ -8,7 +8,7 @@
         <Preference
             android:title="@string/mcl_setting_title_renderer_settings"
             android:summary="@string/mcl_setting_title_renderer_subtitle"
-            android:icon="@drawable/ic_setting_engine"
+            android:icon="@drawable/ic_hgs_video"
             android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceRendererSettingsFragment"
             />
 
@@ -17,7 +17,7 @@
             android:key="ignoreNotch"
             android:summary="@string/mcl_setting_subtitle_ignore_notch"
             android:title="@string/mcl_setting_title_ignore_notch"
-            android:icon="@drawable/ic_setting_hide_notch"
+            android:icon="@drawable/ic_hgs_display"
             />
 
         <net.kdt.pojavlaunch.prefs.CustomSeekBarPreference
@@ -28,30 +28,34 @@
             app2:selectable="false"
             app2:min="@integer/resolution_seekbar_min"
             app2:seekBarIncrement="@integer/resolution_seekbar_increment"
-            android:icon="@drawable/ic_setting_screen_resolution"
+            android:icon="@drawable/ic_hgs_display"
             />
 
         <SwitchPreference
             android:title="@string/preference_sustained_performance_title"
             android:summary="@string/preference_sustained_performance_description"
+            android:icon="@drawable/ic_hgs_perf"
             android:key="sustainedPerformance"
             android:defaultValue="false"
             />
 
         <androidx.preference.SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_hgs_video"
             android:key="alternate_surface"
             android:summary="@string/mcl_setting_subtitle_use_surface_view"
             android:title="@string/mcl_setting_title_use_surface_view"
             />
         <androidx.preference.SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_hgs_speed"
             android:key="force_vsync"
             android:summary="@string/preference_force_vsync_description"
             android:title="@string/preference_force_vsync_title"
             />
         <androidx.preference.SwitchPreferenceCompat
             android:defaultValue="true"
+            android:icon="@drawable/ic_hgs_perf"
             android:key="vsync_in_zink"
             android:summary="@string/preference_vsync_in_zink_description"
             android:title="@string/preference_vsync_in_zink_title"

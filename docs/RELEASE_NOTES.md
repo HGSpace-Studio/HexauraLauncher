@@ -1,42 +1,66 @@
-# Hexaura Launcher 1.4.1 · 暗夜暖阳 · 正版登录 400 修复
-
-**小蟹启动器 · HGSpace Studio MC 部门**
-
-## 本次修复了什么
-
-1.4.0 起部分账号点击「正版登录」后会在换令牌阶段报 `java.lang.RuntimeException: Bad Request`（HTTP 400）。原因是授权页已经用 `redirect_uri` 绑定回调地址，换取令牌时却仍提交旧参数 `redirect_url`，微软将授权码判为 `invalid_grant`。
-
-- 换取令牌统一提交 `redirect_uri`；若仍被拒，会自动用旧参数 `redirect_url` 重试一次。
-- 令牌接口报错改为解析 `error` / `error_description`：
-  - 授权码失效：「微软授权码无效或已过期，请重新登录正版账户。」
-  - 刷新令牌失效：「微软登录已过期或已失效，请点击「重新登录」再次验证正版账户。」
-  - 其它错误显示具体原因，不再是裸的英文 `Bad Request`。
-- 旧账户的 refresh token 失效时自动清理并弹出「重新登录」按钮，一键进入微软登录页。
-- 移除日志中的授权码、访问令牌、XSTS 等敏感信息。
-- 界面与功能与 1.4.0 一致（暗夜暖阳默认主题、快速加入哈蟹岛 / 存档、资源中心四分类、主题 / 背景 / 鼠标指针、FCL&ZL2 键位导入、内置小蟹优化-1.0）。
+# Hexaura Launcher 1.5.0 · GitHub 发行版自动更新
 
 ## 下载
 
-- `HexauraLauncher-1.4.1.apk`（379,599,394 字节，约 362 MB，Android 7.0+，arm64 推荐）
-- SHA-256：`ff08d1c65201d396a72979ac0c887db0d97174a031423af10fc6228c0af081e9`
-- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`（与 1.3.0 / 1.4.0 一致，可直接覆盖安装）
-- 宣传视频：`docs/promo/HexauraLauncher-1.4.1-Promo.mp4`（1920×1080，30fps，42 秒，模拟器实录 + 暗色像素排版）
-- GitHub Release：https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.1
+- `HexauraLauncher-1.5.0.apk`（380,196,234 字节，约 363 MB，Android 7.0+，arm64 推荐）
+- SHA-256：`542ae41af9c4d5786e4a30cef6c76109a127c825266ad8bdff4c3f5b37aa764b`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`（与 1.3.0 起一致，可直接覆盖安装）
 
-## 1.4.0 已有内容（暗夜暖阳）
+## 新增：自动更新
 
-- 默认主题「暗夜暖阳」：背景 `#0B0A09`、卡片 `#12100E`、描边 `#2E2822`、主色 `#B8935A`、辅助色 `#7E9B7A`、文字 `#E8E0D4`；五套主题仍可在设置中切换。
-- 启动按钮、资源中心分类 Chip、默认背景与共享 Material 颜色全部收暗。
-- 像素 × 圆角 UI、暖色像素图标、自定义背景图片、游戏鼠标指针。
-- 快速加入哈蟹岛（在线人数 / 延迟，点击直接启动进服）、快速加入存档。
-- 资源中心 Modrinth 四分类：模组 / 资源包 / 光影 / 整合包。
-- FCL / ZL2 键位 JSON 自动导入转换；MobileGlues / Kopper Zink / 系统 GLES / ANGLE 渲染器。
-- 内置小蟹优化-1.0、Java 8/17/21/25（arm64）、JNA 5.19.1 AAR 修复、默认忽略刘海屏。
+- 启动后自动检查 GitHub 最新发行版，有更新时弹窗显示版本与发行版说明；设置 → 关于 → 检查更新可手动触发。
+- 更新弹窗、下载进度、权限提示与错误提示全部使用与启动器一致的像素圆角暗色卡片 UI（随当前主题变色，暖金描边按钮）。
+- 点击「立即更新」自动下载 APK（多源测速加速 + 进度条），下载后校验包名 / 版本号 / 签名证书一致才调起系统安装器。
+- 未授予「安装未知应用」权限时引导去授权，授权返回后自动继续下载安装。
+- 安装完成、新版本首次启动时自动删除缓存的安装包。
+- GitHub API 被限流或不可达时自动回退到 `releases.atom` 解析。
+
+
+# Hexaura Launcher 1.4.4 · 修复 Minecraft 26.3+ 游戏内竖屏 / 旋转 90°
+
+> 1.4.4 在 1.4.3 基础上修复：Minecraft 26.3+（RenderPearl）启动时先建 320x480 隐藏工具窗口，SDL 据此请求竖屏把横屏的 MainActivity 转成竖屏，导致游戏画面竖屏/旋转 90°。现在 SDL 设置 `SDL_ORIENTATIONS=LandscapeLeft LandscapeRight`、强制忽略竖屏请求，并在初始化与旋转变化时同步自然方向/旋转角到原生 SDL。
+
+## 1.4.4 下载
+
+- `HexauraLauncher-1.4.4.apk`（380,184,177 字节，约 363 MB）
+- c214798845cfe78aa4859a2939bd66568b20e6f0c2f6e2659912673786361db4-256：`c214798845cfe78aa4859a2939bd66568b20e6f0c2f6e2659912673786361db4`
+
+# 1.4.3 · 下载源默认国际官方 · 国内镜像自动测速
+
+> 1.4.3 修正 1.4.2 的下载源策略：BMCLAPI 节点不稳定且实测比官方慢，默认改回「国际官方」；「国内镜像」改为在 BMCLAPI 与官方之间逐文件测速、谁快用谁。
+
+# 1.4.2 更新内容（已包含在 1.4.3 中）
+
+## 国内镜像加速 · 设置主题全覆盖 · Minecraft 26.4.1 启动修复
+
+**小蟹启动器 · HGSpace Studio MC 部门**
+
+## 本次更新
+
+### 1. 下载源改为按钮：国内镜像 / 国际官方
+- 设置 → 高级 → 其他设置 → 下载源，点击弹出两个选项：
+  - **国内镜像（推荐，新默认）**：版本清单 / 版本 JSON / 客户端 / 资源索引 / 资源对象走 BMCLAPI，依赖库走 BMCLAPI maven + 阿里云 Maven，Fabric / Quilt / Forge / NeoForge 元数据与安装器走 BMCLAPI，Java 运行时走国内 GitHub 加速（自动测速选最快源）。
+  - **国际官方**：直连 Mojang / Fabric / GitHub 官方服务器。
+- 旧版本的 `default` / `bmclapi` 会在升级后一次性迁移到国内镜像，之后随时可切回国际官方。
+- 大文件（客户端、JRE、模组、整合包）启用最多 4 连接的分段 Range 下载，失败自动回退单线程；游戏文件下载线程 4 → 8/12；镜像失败自动回退官方源。
+
+### 2. 设置界面全部跟随主题 + 像素图标补全
+- 五套主题新增运行时 ThemeOverlay：设置子页面（视频与渲染器、控制、Java、其他设置、渲染器专属设置）、弹窗、输入框、开关、进度条全部跟随主题，切换主题后立即重建界面生效。
+- 新增下载、地球、速度、内存芯片、手势、手柄、显示、陀螺仪、性能、盾牌等像素图标，替换设置里剩余的旧 Material 图标；补齐少量缺失的简体中文翻译。
+
+### 3. Minecraft 26.4.1（Fabric / 小蟹优化-1.0）启动报错修复
+Android 上启动 26.3+ 整合包时报错 / 闪退的根因是 Minecraft 新渲染架构 RenderPearl 与 SDL3 在 Android 单窗口、EGL 配置和 SPIRV 校验上的兼容问题：
+- **SDL 单窗口复用**：26.3+ 启动时会先建隐藏工具窗口再建主窗口，Android SDL 只允许一个窗口 → 现在后续窗口创建复用首个窗口并引用计数，`SDL_SetWindowSize` 返回成功，事件窗口解析失败回退到最近窗口。
+- **EGL 配置/上下文归一化**：MobileGlues 等移动 ES 渲染器下修正 profile 与 EGL 属性，解决 `eglCreateContext` 的 `EGL_BAD_CONFIG`。
+- **更新 libshaderc.so**：补齐 SPIRV-Tools 的 `spvSoftwareVersionString` 等符号，解决启动时 `A required function is missing: spvSoftwareVersionString`。
+- **SDL 消息框回调**：`MainActivity` 实现 `messageboxShowMessageBox`，SDL 报错弹窗不再触发 JNI abort（fatal signal 6）。
+- 已在模拟器 Android 15 x86_64 实测：1.4.2 可完成下载 → 解包 JRE 25 → 加载全部模组 → 编译渲染管线并进入游戏主循环（模拟器软件 GPU 缺少 `GL_EXT_texture_buffer`，真实手机 GPU 支持该扩展）。
+
+## 下载
+
+- `HexauraLauncher-1.4.3.apk`（380,184,020 字节，c214798845cfe78aa4859a2939bd66568b20e6f0c2f6e2659912673786361db4-256 `2189f8cfc1a361ea0594e146f5bb845adaf9102e1c02eb572cf1f35037164d37`）
+- 签名证书 c214798845cfe78aa4859a2939bd66568b20e6f0c2f6e2659912673786361db4-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`（与 1.3.0 / 1.4.0 / 1.4.1 一致，可直接覆盖安装）
 
 ## 注意
 
 本应用与 Microsoft / Mojang 无关；Minecraft 是 Microsoft 的商标。首次启动需授予通知与所有文件访问权限；首次进入游戏需联网下载基础文件。
-
-## 宣传片配乐
-
-安雪璃、小敢、MACE —《准备出发！》，来自服主个人收藏，仅用于本项目宣传片，版权归原作者及权利人所有。

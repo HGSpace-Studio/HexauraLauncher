@@ -1,5 +1,54 @@
 # 更新日志
 
+## 1.5.0 — 2027-01-01
+
+**GitHub 发行版自动更新**
+
+- 启动器启动后自动检测 GitHub 最新发行版（`HGSpace-Studio/HexauraLauncher/releases/latest`），有更新时弹窗显示版本号与发行版说明（Release Notes）；设置 → 关于 → 「检查更新」也可手动检查。
+- 更新弹窗展示当前版本、最新版本与完整更新内容，提供「立即更新 / 发布页 / 稍后」。
+- 点击「立即更新」后自动下载发行版 APK：走多源测速加速（官方 + 国内代理），带进度弹窗（百分比）。
+- 下载完成后校验 APK 包名、版本号与签名证书（必须与当前应用一致且版本更高）后再调起系统安装程序；校验失败会删除安装包并提示。
+- 首次使用需允许「安装未知应用」，未授权时会引导到系统授权页，授权返回后自动继续。
+- 安装完成后（新版本启动时）自动清理缓存目录 `cache/updates/` 里的旧安装包。
+- 检测到 GitHub API 限流/不可达时自动回退解析 `releases.atom`（并支持 `gh-proxy.com` 备用）。
+- 顺带修复分段 Range 下载在 keep-alive 连接下可能卡在 99% 的问题（按区间精确读取，不再等待 EOF）。
+- 版本号 1.5.0（versionCode 1005000）。
+
+## 1.4.4 — 2027-01-01
+
+**修复 Minecraft 26.3+ 游戏内竖屏 / 旋转 90°**
+
+- 原因：Minecraft 26.3+（RenderPearl）启动时先创建 320x480 的隐藏工具窗口，SDL 的 Android 后端据此请求竖屏方向，把已是横屏的 MainActivity 改成竖屏，游戏画面变成竖屏并在横屏窗口里旋转 90°。
+- 修复：`SDL_InitSubSystem` 时设置 `SDL_ORIENTATIONS=LandscapeLeft LandscapeRight`；`SDLActivity.setOrientationBis` 忽略 SDL 的竖屏请求、强制横屏；`CallbackBridge` 初始化 SDL 集成后与 `MainActivity.onConfigurationChanged` 同步自然方向与旋转角到原生 SDL。
+- 版本号 1.4.4（versionCode 1004004）。
+
+## 1.4.3 — 2027-01-01
+
+**下载源默认改回国际官方；国内镜像改为自动测速**
+
+- 实测 BMCLAPI 的跳转节点不稳定（部分节点 HTTP 512 / 几十 KB/s），官方 CDN 反而更快；默认下载源重新改为「国际官方」，1.4.2 自动迁移到国内镜像的设置会一次性改回国际官方。
+- 「国内镜像」不再强制走 BMCLAPI：每个文件在 BMCLAPI 镜像与官方源之间自动测速选择最快的源，失败自动切换；Java 运行时同样在国内加速代理与官方 GitHub 间测速。
+- 下载源按钮选项顺序调整为：国际官方（推荐）/ 国内镜像（自动测速）。
+- 版本号 1.4.3（versionCode 1004003）。
+
+## 1.4.2 — 2027-01-01
+
+**国内镜像加速 + 设置界面主题全覆盖 + Minecraft 26.4.1 启动修复**
+
+- **下载源改为按钮选择（国内 / 国际）**：设置 → 高级 → 其他设置 → 下载源，点击弹出两个选项：
+  - 国内镜像（推荐，新的默认值）：Minecraft 版本清单 / 版本 JSON / 客户端 / 资源索引 / 资源对象全部走 BMCLAPI，依赖库走 BMCLAPI maven 与阿里云 Maven，Fabric / Quilt / Forge / NeoForge 元数据与安装器走 BMCLAPI，Java 运行时走国内 GitHub 加速并自动选最快源。
+  - 国际官方：直连 Mojang / Fabric / GitHub 官方服务器。
+  - 旧版本默认值（default / bmclapi）首次启动会一次性迁移到国内镜像，之后可随时在按钮里切换。
+- **下载提速**：大文件（客户端、JRE、模组等）启用多线程 Range 分段下载（最多 4 连接，失败自动回退单线程）；游戏文件下载线程 4 → 8/12；镜像失败自动回退官方源；设置中不再使用旧的 ListPreference 下拉框。
+- **设置界面主题全覆盖**：五套主题（暗夜暖阳 / 深海蓝 / 像素日落 / 薄荷绿 / 经典黑金）新增运行时 ThemeOverlay，子设置页（视频与渲染器、控制、Java、其他、渲染器专属）、弹窗、输入框、开关与进度条全部跟随主题；切换主题即时重建界面生效。
+- **设置界面像素图标补全**：新增下载、地球、速度、内存芯片、手势、手柄、显示、陀螺仪、性能、盾牌等像素图标，替换剩余的旧 Material 图标；补齐少量缺失的简体中文翻译（键盘上移画面、DSA 扩展、强制 Sodium 等）。
+- **Minecraft 26.4.1（RenderPearl）启动修复**：
+  - 移植单窗口复用 hook：Minecraft 26.3+ 启动时会先创建隐藏工具 SDL 窗口再创建主窗口，Android SDL 只允许一个窗口导致 `Android only supports one window` / 启动报错；现在后续窗口创建请求复用首个窗口并做引用计数，事件窗口解析失败回退到最近窗口，`SDL_SetWindowSize` 返回成功。
+  - 新增 EGL 配置/上下文归一化代理（针对 MobileGlues 等移动 ES 渲染器），解决 `eglCreateContext` 失败 `EGL_BAD_CONFIG` 与 ES/桌面 GL profile 属性不兼容。
+  - 更新内置 `libshaderc.so`（补齐 SPIRV-Tools 的 `spvSoftwareVersionString` 等符号），解决启动时 `A required function is missing: spvSoftwareVersionString` 崩溃。
+  - `MainActivity` 实现 SDL3 的 `messageboxShowMessageBox` JNI 回调，SDL 报错弹窗不再触发 `JNI DETECTED ERROR` 导致 SIGABRT 闪退。
+- 版本号 1.4.2（versionCode 1004002）。
+
 ## 1.4.1 — 2027-01-01
 
 **正版登录 400 修复**

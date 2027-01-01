@@ -12,6 +12,7 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.stream.JsonReader;
 
 import net.kdt.pojavlaunch.JMinecraftVersionList;
+import net.kdt.pojavlaunch.mirrors.DownloadMirror;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
@@ -30,7 +31,7 @@ public class AsyncVersionList {
             JMinecraftVersionList versionList = null;
             try{
                 if(!versionFile.exists() || (System.currentTimeMillis() > versionFile.lastModified() + 86400000 )){
-                    versionList = downloadVersionList(LauncherPreferences.PREF_VERSION_REPOS);
+                    versionList = downloadVersionList(DownloadMirror.getVersionManifestUrl());
                 }
             }catch (Exception e){
                 Log.e("AsyncVersionList", "Refreshing version list failed :" + e);

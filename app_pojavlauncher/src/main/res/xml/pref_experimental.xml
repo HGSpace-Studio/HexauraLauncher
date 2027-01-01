@@ -5,16 +5,19 @@
     <PreferenceCategory android:title="@string/preference_category_experimental_settings">
 
         <SwitchPreferenceCompat
+            android:icon="@drawable/ic_hgs_video"
             android:key="dump_shaders"
             android:title="@string/preference_shader_dump_title"
             android:summary="@string/preference_shader_dump_description"
             />
         <SwitchPreference
             android:defaultValue="false"
+            android:icon="@drawable/ic_hgs_speed"
             android:key="bigCoreAffinity"
             android:title="@string/preference_force_big_core_title"
             android:summary="@string/preference_force_big_core_desc" />
         <net.kdt.pojavlaunch.prefs.MathQuestionPreference
+            android:icon="@drawable/ic_hgs_perf"
             android:title="@string/sodium_override_title"
             android:summaryOff="@string/sodium_override_summaryOff"
             android:summaryOn="@string/sodium_override_summaryOn"

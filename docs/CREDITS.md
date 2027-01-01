@@ -16,3 +16,8 @@
 ## 免责声明
 
 Hexaura Launcher（小蟹启动器）与 Microsoft、Mojang Studios 及 Minecraft 官方没有任何关联，也未获得其认可或赞助。Minecraft 是 Microsoft 的商标。
+
+## 第三方二进制与思路致谢
+
+- `libshaderc.so`（shaderc / SPIRV-Tools，Apache-2.0）为 Android 重新打包的版本，取自 Fold Craft Launcher 的 LWJGL 3.4.1 natives 构建，用于支持 Minecraft 26.3+ RenderPearl 的 SPIRV 校验。
+- SDL3 单窗口复用 / RenderPearl 启动修复思路参考 Amethyst-Android 与 Fold Craft Launcher、Zalith Launcher 2 的 `feat/sdl3` 实现。

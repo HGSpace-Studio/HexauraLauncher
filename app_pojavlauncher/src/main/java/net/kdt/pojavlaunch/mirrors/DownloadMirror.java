@@ -9,156 +9,188 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.net.MalformedURLException;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Download source selection between the official (international) servers and the Chinese mirrors
+ * (BMCLAPI for Minecraft files, Aliyun Maven, domestic GitHub proxies).
+ */
 public class DownloadMirror {
     public static final int DOWNLOAD_CLASS_LIBRARIES = 0;
     public static final int DOWNLOAD_CLASS_METADATA = 1;
     public static final int DOWNLOAD_CLASS_ASSETS = 2;
 
-    private static final String URL_PROTOCOL_TAIL = "://";
-    private static final String[] MIRROR_BMCLAPI = {
-            "https://bmclapi2.bangbang93.com/maven",
-            "https://bmclapi2.bangbang93.com",
-            "https://bmclapi2.bangbang93.com/assets"
+    public static final String SOURCE_DEFAULT = "default";
+    public static final String SOURCE_CN = "cn";
+
+    private static final String BMCLAPI = "https://bmclapi2.bangbang93.com";
+    private static final String ALIYUN_MAVEN = "https://maven.aliyun.com/repository/public";
+
+    private static final String[] GITHUB_PROXIES = {
+            "https://gh-proxy.com/",
+            "https://ghproxy.net/",
+            "https://ghfast.top/"
     };
 
     /**
      * Download a file with the current mirror. If the file is missing on the mirror,
      * fall back to the official source.
-     * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
-     *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
-     * @param urlInput The original (Mojang) URL for the download
-     * @param outputFile The output file for the download
-     * @param buffer The shared buffer
-     * @param monitor The download monitor.
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile,
                                             @Nullable byte[] buffer, Tools.DownloaderFeedback monitor) throws IOException {
-        try {
-            DownloadUtils.downloadFileMonitored(getMirrorMapping(downloadClass, urlInput),
-                    outputFile, buffer, monitor);
+        String mapped = getMirrorMapping(downloadClass, urlInput);
+        if (mapped.equals(urlInput)) {
+            DownloadUtils.downloadFileMonitored(urlInput, outputFile, buffer, monitor);
             return;
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
-            Log.i("DownloadMirror", "Falling back to default source");
         }
-        DownloadUtils.downloadFileMonitored(urlInput, outputFile, buffer, monitor);
+        // Domestic mode: race the mirror against the official source and download from whichever is faster.
+        DownloadUtils.downloadFileAccelerated(new String[]{mapped, urlInput}, outputFile, buffer, monitor);
     }
 
-    /**
-     * Download a file with the current mirror. If the file is missing on the mirror,
-     * fall back to the official source.
-     * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
-     *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
-     * @param urlInput The original (Mojang) URL for the download
-     * @param outputFile The output file for the download
-     */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile) throws IOException {
-        try {
-            DownloadUtils.downloadFile(getMirrorMapping(downloadClass, urlInput),
-                    outputFile);
+        String mapped = getMirrorMapping(downloadClass, urlInput);
+        if (mapped.equals(urlInput)) {
+            DownloadUtils.downloadFile(urlInput, outputFile);
             return;
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
-            Log.i("DownloadMirror", "Falling back to default source");
         }
-        DownloadUtils.downloadFile(urlInput, outputFile);
+        try {
+            DownloadUtils.downloadFileAccelerated(new String[]{mapped, urlInput}, outputFile, null, null);
+        } catch (IOException mirrorError) {
+            Log.w("DownloadMirror", "Mirror and official race failed, retrying official: " + mirrorError);
+            DownloadUtils.downloadFile(urlInput, outputFile);
+        }
     }
 
-    /**
-     * Get the content length of a file on the current mirror. If the file is missing on the mirror,
-     * or the mirror does not give out the length, request the length from the original source
-     * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
-     *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
-     * @param urlInput The original (Mojang) URL for the download
-     * @return the length of the file denoted by the URL in bytes, or -1 if not available
-     */
-    public static long getContentLengthMirrored(int downloadClass, String urlInput){
+    public static long getContentLengthMirrored(int downloadClass, String urlInput) {
         try {
             long length = DownloadUtils.getContentLength(getMirrorMapping(downloadClass, urlInput));
             if (length < 1) {
-                Log.w("DownloadMirror", "Unable to get content length from mirror");
-                Log.i("DownloadMirror", "Falling back to default source");
                 return DownloadUtils.getContentLength(urlInput);
             } else {
                 return length;
             }
-        } catch (IOException ignored) { // If error happens, fallback to old file counter instead of size. This shouldn't really happen unless offline though.
+        } catch (IOException ignored) {
             return -1L;
         }
     }
 
-    /**
-     * Download a file as a string from the current mirror. If the file does not exist on the mirror
-     * or the mirror returns an invalid string, request the file from the original source
-     * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
-     *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
-     * @param urlInput The original (Mojang) URL for the download
-     * @return the contents of the downloaded file as a String.
-     */
-    public static String downloadStringMirrored(int downloadClass, String urlInput) throws IOException{
-        String resultString = null;
-        try {
-            resultString = DownloadUtils.downloadString(getMirrorMapping(downloadClass,urlInput));
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Failed to download string from mirror", e);
-        }
-        if(Tools.isValidString(resultString)) {
-            return resultString;
-        }else {
-            Log.w("DownloadMirror", "Downloaded string is invalid, falling back to default");
+    public static String downloadStringMirrored(int downloadClass, String urlInput) throws IOException {
+        String mapped = getMirrorMapping(downloadClass, urlInput);
+        if (!mapped.equals(urlInput)) {
+            try {
+                String resultString = DownloadUtils.downloadString(mapped);
+                if (Tools.isValidString(resultString)) return resultString;
+            } catch (IOException e) {
+                Log.w("DownloadMirror", "Failed to download string from mirror, falling back", e);
+            }
         }
         return DownloadUtils.downloadString(urlInput);
     }
 
-    /**
-     * Check if the current download source is a mirror and not an official source.
-     * @return true if the source is a mirror, false otherwise
-     */
+    /** Whether the domestic (Chinese) mirror mode is active. */
     public static boolean isMirrored() {
-        return !LauncherPreferences.PREF_DOWNLOAD_SOURCE.equals("default");
+        String source = LauncherPreferences.PREF_DOWNLOAD_SOURCE;
+        return source != null && !SOURCE_DEFAULT.equals(source);
     }
 
-    private static String[] getMirrorSettings() {
-        switch (LauncherPreferences.PREF_DOWNLOAD_SOURCE) {
-            case "bmclapi": return MIRROR_BMCLAPI;
-            case "default":
+    public static String getSourceLabel() {
+        return isMirrored() ? "国内镜像（自动测速）" : "国际官方";
+    }
+
+    /**
+     * Map a Mojang/Maven/Fabric meta URL to its domestic mirror. Returns the input unchanged when
+     * mirror mode is off or the host has no known mirror.
+     */
+    public static String mapUrl(String url) {
+        if (url == null || !isMirrored()) return url;
+        try {
+            URI uri = URI.create(url);
+            String host = uri.getHost();
+            String path = uri.getRawPath();
+            if (host == null || path == null) return url;
+            String mapped = mapHost(host, path);
+            if (mapped == null) return url;
+            String query = uri.getRawQuery();
+            return query == null ? mapped : mapped + "?" + query;
+        } catch (Throwable ignored) {
+            return url;
+        }
+    }
+
+    private static String mapHost(String host, String path) {
+        switch (host) {
+            case "piston-meta.mojang.com":
+            case "launchermeta.mojang.com":
+            case "launcher.mojang.com":
+            case "piston-data.mojang.com":
+                if (path.startsWith("/v1/") || path.startsWith("/mc/")) return BMCLAPI + path;
+                return null;
+            case "resources.download.minecraft.net":
+                return BMCLAPI + "/assets" + path;
+            case "libraries.minecraft.net":
+            case "maven.fabricmc.net":
+            case "maven.minecraftforge.net":
+            case "maven.quiltmc.org":
+                return BMCLAPI + "/maven" + path;
+            case "maven.neoforged.net":
+                if (path.startsWith("/releases")) return BMCLAPI + "/maven" + path.substring("/releases".length());
+                return BMCLAPI + "/maven" + path;
+            case "repo1.maven.org":
+                if (path.startsWith("/maven2/")) return ALIYUN_MAVEN + path.substring("/maven2".length());
+                return ALIYUN_MAVEN + path;
+            case "meta.fabricmc.net":
+                return BMCLAPI + "/fabric-meta" + path;
+            case "meta.quiltmc.org":
+                return BMCLAPI + "/quilt-meta" + path;
             default:
                 return null;
         }
     }
 
-    private static String getMirrorMapping(int downloadClass, String mojangUrl) throws MalformedURLException{
-        String[] mirrorSettings = getMirrorSettings();
-        if(mirrorSettings == null) return mojangUrl;
-        int urlTail = getBaseUrlTail(mojangUrl);
-        String baseUrl = mojangUrl.substring(0, urlTail);
-        String path = mojangUrl.substring(urlTail);
-        switch(downloadClass) {
-            case DOWNLOAD_CLASS_ASSETS:
-            case DOWNLOAD_CLASS_METADATA:
-                baseUrl = mirrorSettings[downloadClass];
-                break;
-            case DOWNLOAD_CLASS_LIBRARIES:
-                if(!baseUrl.endsWith("libraries.minecraft.net")) break;
-                baseUrl = mirrorSettings[downloadClass];
-                break;
+    private static String getMirrorMapping(int downloadClass, String mojangUrl) {
+        String mapped = mapUrl(mojangUrl);
+        if (!mapped.equals(mojangUrl)) return mapped;
+        // Fallback for URLs whose host is not recognised but that belong to a known class.
+        if (!isMirrored() || mojangUrl == null) return mojangUrl;
+        try {
+            URI uri = URI.create(mojangUrl);
+            String host = uri.getHost();
+            String path = uri.getRawPath();
+            if (host == null || path == null) return mojangUrl;
+            if (downloadClass == DOWNLOAD_CLASS_ASSETS) {
+                return BMCLAPI + "/assets" + path;
+            }
+            if (downloadClass == DOWNLOAD_CLASS_METADATA) {
+                return BMCLAPI + path;
+            }
+            return mojangUrl;
+        } catch (Throwable ignored) {
+            return mojangUrl;
         }
-        return baseUrl + path;
     }
 
-    private static int getBaseUrlTail(String wholeUrl) throws MalformedURLException{
-        int protocolNameEnd = wholeUrl.indexOf(URL_PROTOCOL_TAIL);
-        if(protocolNameEnd == -1)
-            throw new MalformedURLException("No protocol, or non path-based URL");
-        protocolNameEnd += URL_PROTOCOL_TAIL.length();
-        int hostnameEnd = wholeUrl.indexOf('/', protocolNameEnd);
-        if(protocolNameEnd >= wholeUrl.length() || hostnameEnd == protocolNameEnd)
-            throw new MalformedURLException("No hostname");
-        if(hostnameEnd == -1) hostnameEnd = wholeUrl.length();
-        return hostnameEnd;
+    /** Legacy helper kept for callers that used to query the source list directly. */
+    public static String getVersionManifestUrl() {
+        return mapUrl(LauncherPreferences.PREF_VERSION_REPOS);
+    }
+
+    /**
+     * Candidate download URLs for large files hosted on GitHub releases (JRE etc).
+     * Domestic mode prefers domestic GitHub proxies; all modes race the candidates.
+     */
+    public static String[] acceleratedSources(String directUrl) {
+        if (directUrl == null) return new String[0];
+        List<String> sources = new ArrayList<>();
+        if (isMirrored()) {
+            for (String proxy : GITHUB_PROXIES) sources.add(proxy + directUrl);
+            sources.add(directUrl);
+        } else {
+            sources.add(directUrl);
+            for (String proxy : GITHUB_PROXIES) sources.add(proxy + directUrl);
+        }
+        return sources.toArray(new String[0]);
     }
 }

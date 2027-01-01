@@ -389,6 +389,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        try {
+            org.libsdl.app.SDLActivity.updateOrientationFromActivity();
+        } catch (Throwable ignored) {
+        }
         if(mGyroControl != null) mGyroControl.updateOrientation();
         // Layout resize is practically guaranteed on a configuration change, and `onConfigurationChanged`
         // does not implicitly start a layout. So, request a layout and expect the screen dimensions to be valid after the]
@@ -755,5 +759,66 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         int bottomPadding = Math.max(imeHeight - bottomDistance, 0);
 
         contentFrame.setTranslationY(-bottomPadding);
+    }
+
+    /**
+     * SDL3 message box callback (called through JNI from libSDL3.so).
+     * SDL's Android backend looks this method up on the activity object, so MainActivity has to
+     * implement it; otherwise SDL's JNI call aborts the whole game process with SIGABRT.
+     */
+    public int messageboxShowMessageBox(final int flags, final String title, final String message,
+                                        final int[] buttonFlags, final int[] buttonIds,
+                                        final String[] buttonTexts, final int[] colors) {
+        if (buttonFlags == null || buttonIds == null || buttonTexts == null) return -1;
+        if (buttonFlags.length != buttonIds.length || buttonIds.length != buttonTexts.length) return -1;
+        final int[] selection = new int[]{Integer.MIN_VALUE};
+        final String buttonLabel = (buttonTexts.length > 0 && buttonTexts[0] != null) ? buttonTexts[0] : "OK";
+        final int buttonId = buttonIds.length > 0 ? buttonIds[0] : 0;
+        runOnUiThread(() -> {
+            try {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(title != null ? title : "")
+                        .setMessage(message != null ? message : "")
+                        .setPositiveButton(buttonLabel, (dialog, which) -> {
+                            synchronized (selection) {
+                                selection[0] = buttonId;
+                                selection.notifyAll();
+                            }
+                        })
+                        .setOnCancelListener(dialog -> {
+                            synchronized (selection) {
+                                if (selection[0] == Integer.MIN_VALUE) selection[0] = -1;
+                                selection.notifyAll();
+                            }
+                        })
+                        .setOnDismissListener(dialog -> {
+                            synchronized (selection) {
+                                if (selection[0] == Integer.MIN_VALUE) selection[0] = -1;
+                                selection.notifyAll();
+                            }
+                        })
+                        .show();
+            } catch (Throwable throwable) {
+                synchronized (selection) {
+                    selection[0] = -1;
+                    selection.notifyAll();
+                }
+            }
+        });
+        synchronized (selection) {
+            while (selection[0] == Integer.MIN_VALUE) {
+                try {
+                    selection.wait(250);
+                } catch (InterruptedException e) {
+                    selection[0] = -1;
+                    break;
+                }
+                if (isFinishing() || isDestroyed()) {
+                    selection[0] = -1;
+                    break;
+                }
+            }
+            return selection[0];
+        }
     }
 }

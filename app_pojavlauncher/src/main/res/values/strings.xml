@@ -563,4 +563,13 @@
     <string name="hgs_pref_advanced_category">高级</string>
     <string name="mcl_setting_renderer_system_gles">OpenGL ES（系统驱动）</string>
     <string name="mcl_setting_renderer_angle">ANGLE（系统 GLES）</string>
+    <string name="hgs_pref_download_source_title">Download source</string>
+    <string name="hgs_download_source_cn">Domestic mirror (auto speed test)</string>
+    <string name="hgs_download_source_intl">International official (recommended)</string>
+    <string name="hgs_download_source_dialog_title">Choose download source</string>
+    <string name="hgs_download_source_dialog_desc">International official: direct connection to Mojang / Fabric / GitHub servers (usually faster).\nDomestic mirror: races official against BMCLAPI mirrors and uses whichever is faster.</string>
+    <string name="hgs_download_source_cn_desc">Auto-picks the fastest of official + BMCLAPI mirrors</string>
+    <string name="hgs_download_source_intl_desc">Direct Mojang / Fabric / GitHub servers, usually fastest</string>
+    <string name="hgs_pref_update_title">Check for updates</string>
+    <string name="hgs_pref_update_summary">Automatically check the latest GitHub release and update</string>
 </resources>

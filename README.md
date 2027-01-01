@@ -10,6 +10,26 @@
 
 ![Hexaura Launcher 主界面](docs/images/home.png)
 
+## 1.5.0 亮点
+
+- **GitHub 发行版自动更新**：启动自动检测、弹窗展示 Release 说明、一键下载并拉起系统安装（校验包名/版本/签名），安装完成自动删除缓存 APK；API 不可用时回退 `releases.atom`。
+
+## 1.4.4 亮点
+
+- 修复 Minecraft 26.3+（RenderPearl）游戏内竖屏 / 旋转 90°：强制 SDL 横屏方向并同步旋转角。
+
+## 1.4.3 亮点
+
+- **下载源默认改回国际官方**：实测 BMCLAPI 节点不稳定且比官方慢；1.4.2 迁移到国内镜像的会自动改回官方。
+- **国内镜像改为自动测速**：每个文件在 BMCLAPI 与官方源之间选最快，失败自动切换。
+
+## 1.4.2 亮点
+
+- **下载源按钮（国内 / 国际）**：设置 → 高级 → 其他设置 → 下载源，默认国内镜像（BMCLAPI + 阿里云 Maven + 国内 GitHub 加速），可一键切回国际官方。
+- **下载提速**：大文件多线程 Range 分段下载、游戏文件下载线程提升至 8/12、镜像失败自动回退官方源。
+- **设置子页面主题全覆盖**：五套主题新增运行时 ThemeOverlay，子设置页 / 弹窗 / 开关全部跟随；设置图标全面像素化。
+- **Minecraft 26.4.1（RenderPearl）启动修复**：SDL 单窗口复用 hook、EGL 归一化、更新 libshaderc.so、SDL 消息框回调，解决 26.3+ 整合包启动报错 / fatal signal 6。
+
 ## 1.4.1 亮点
 
 - **正版登录 400 修复**：授权页用 `redirect_uri` 绑定回调后，换取令牌改为统一提交 `redirect_uri`（旧参数 `redirect_url` 仅作被拒后的兼容重试），解决微软 OAuth 在换令牌阶段返回 `HTTP 400 Bad Request` 的问题。
@@ -43,10 +63,10 @@
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.4.1**
-- APK 文件名：`HexauraLauncher-1.4.1.apk`（379,599,394 字节，约 362 MB，arm64 推荐）
-- SHA-256：`ff08d1c65201d396a72979ac0c887db0d97174a031423af10fc6228c0af081e9`
-- GitHub Release：[v1.4.1 · Hexaura Launcher 1.4.1](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.1)
+- 最新版本：**Hexaura Launcher 1.5.0**
+- APK 文件名：`HexauraLauncher-1.5.0.apk`（380,196,234 字节，约 363 MB，arm64 推荐）
+- SHA-256：`542ae41af9c4d5786e4a30cef6c76109a127c825266ad8bdff4c3f5b37aa764b`
+- GitHub Release（1.4.2 暂未推送）：[v1.4.1 · Hexaura Launcher 1.4.1](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.1)
 - 上一版：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
@@ -80,7 +100,7 @@
 - [键位兼容](docs/CONTROLS.md)
 - [主题与外观](docs/THEMES.md)
 - [更新日志](docs/CHANGELOG.md)
-- [1.4.1 发布说明](docs/RELEASE_NOTES.md)
+- [1.4.2 发布说明](docs/RELEASE_NOTES.md)
 - [致谢与许可](docs/CREDITS.md)
 
 ## 许可

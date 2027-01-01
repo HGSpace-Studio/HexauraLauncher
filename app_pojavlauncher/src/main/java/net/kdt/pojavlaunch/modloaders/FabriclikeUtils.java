@@ -37,7 +37,7 @@ public class FabriclikeUtils {
 
     public FabricVersion[] downloadGameVersions() throws IOException{
         try {
-            return DownloadUtils.downloadStringCached(String.format(GAME_METADATA_URL, mApiUrl), mCachePrefix+"_game_versions",
+            return DownloadUtils.downloadStringCached(net.kdt.pojavlaunch.mirrors.DownloadMirror.mapUrl(String.format(GAME_METADATA_URL, mApiUrl)), mCachePrefix+"_game_versions",
                     FabriclikeUtils::deserializeRawVersions
             );
         }catch (DownloadUtils.ParseException ignored) {}
@@ -47,7 +47,7 @@ public class FabriclikeUtils {
     public FabricVersion[] downloadLoaderVersions(String gameVersion) throws IOException{
         try {
             String urlEncodedGameVersion = URLEncoder.encode(gameVersion, "UTF-8");
-            return DownloadUtils.downloadStringCached(String.format(LOADER_METADATA_URL, mApiUrl, urlEncodedGameVersion),
+            return DownloadUtils.downloadStringCached(net.kdt.pojavlaunch.mirrors.DownloadMirror.mapUrl(String.format(LOADER_METADATA_URL, mApiUrl, urlEncodedGameVersion)),
                     mCachePrefix+"_loader_versions."+urlEncodedGameVersion,
                     (input)->{ try {
                         return deserializeLoaderVersions(input);

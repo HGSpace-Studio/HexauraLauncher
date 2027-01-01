@@ -115,6 +115,22 @@ public final class HgsThemeManager {
         return drawable;
     }
 
+    /** Runtime theme overlay resource for the given theme id. */
+    public static int themeOverlayRes(String themeId) {
+        if ("ocean".equals(themeId)) return R.style.ThemeOverlay_Hgs_Ocean;
+        if ("sunset".equals(themeId)) return R.style.ThemeOverlay_Hgs_Sunset;
+        if ("mint".equals(themeId)) return R.style.ThemeOverlay_Hgs_Mint;
+        if ("midnight".equals(themeId)) return R.style.ThemeOverlay_Hgs_Midnight;
+        return R.style.ThemeOverlay_Hgs_Crab;
+    }
+
+    /** Apply the selected theme overlay to an Activity/Context before its views are inflated. */
+    public static void applyThemeOverlay(Context context) {
+        if (context == null) return;
+        Theme theme = getTheme(context);
+        context.getTheme().applyStyle(themeOverlayRes(theme.id), true);
+    }
+
     public static void applyLauncherActivity(Activity activity) {
         Theme theme = getTheme(activity);
         Window window = activity.getWindow();

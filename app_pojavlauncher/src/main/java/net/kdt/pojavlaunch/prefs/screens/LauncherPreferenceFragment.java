@@ -21,6 +21,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import net.kdt.pojavlaunch.HgsThemeManager;
+import net.kdt.pojavlaunch.HgsUpdateManager;
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
@@ -40,6 +41,54 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         HgsThemeManager.applySettingsRoot(view, requireContext());
+        setupDownloadSourcePreference();
+    }
+
+    private void setupDownloadSourcePreference() {
+        Preference pref = findPreference("hgs_download_source");
+        if (pref == null) return;
+        refreshDownloadSourceSummary(pref);
+        pref.setOnPreferenceClickListener(p -> {
+            showDownloadSourceDialog();
+            return true;
+        });
+    }
+
+    private void refreshDownloadSourceSummary(Preference pref) {
+        SharedPreferences sp = getPreferenceManager().getSharedPreferences();
+        String source = sp != null ? sp.getString("downloadSource", "cn") : "cn";
+        String label = "cn".equals(source)
+                ? getString(R.string.hgs_download_source_cn)
+                : getString(R.string.hgs_download_source_intl);
+        pref.setSummary("当前：" + label);
+    }
+
+    private void showDownloadSourceDialog() {
+        Context context = requireContext();
+        SharedPreferences sp = getPreferenceManager().getSharedPreferences();
+        String current = sp != null ? sp.getString("downloadSource", "cn") : "cn";
+        final String[] values = {"default", "cn"};
+        final String[] labels = {
+                getString(R.string.hgs_download_source_intl) + "\n" + getString(R.string.hgs_download_source_intl_desc),
+                getString(R.string.hgs_download_source_cn) + "\n" + getString(R.string.hgs_download_source_cn_desc)
+        };
+        int checked = "cn".equals(current) ? 1 : 0;
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.hgs_download_source_dialog_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
+                    if (prefs != null) {
+                        prefs.edit().putString("downloadSource", values[which])
+                                .putBoolean("hgs_download_source_v2", true).apply();
+                    }
+                    LauncherPreferences.loadPreferences(context);
+                    Preference pref = findPreference("hgs_download_source");
+                    if (pref != null) refreshDownloadSourceSummary(pref);
+                    Toast.makeText(context, "下载源已切换为：" + labels[which].split("\n")[0], Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override
@@ -61,9 +110,11 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
                 if (LauncherPreferences.DEFAULT_PREF != null) {
                     LauncherPreferences.DEFAULT_PREF.edit().putString("hgs_theme", id).apply();
                 }
-                if (getView() != null) HgsThemeManager.applySettingsRoot(getView(), requireContext());
-                if (getActivity() instanceof LauncherActivity) HgsThemeManager.applyLauncherActivity(getActivity());
                 Toast.makeText(context, "主题已切换为：" + HgsThemeManager.themeName(id), Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    // Recreate so the theme overlay also reaches sub-screens, dialogs and widgets.
+                    getActivity().recreate();
+                }
                 return true;
             });
         }
@@ -96,6 +147,14 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
             reset.setOnPreferenceClickListener(preference -> {
                 HgsThemeManager.clearCustomBackground(requireContext());
                 Toast.makeText(requireContext(), "已恢复默认像素星月海岛背景", Toast.LENGTH_SHORT).show();
+                return true;
+            });
+        }
+        Preference checkUpdate = findPreference("hgs_check_update");
+        if (checkUpdate != null) {
+            checkUpdate.setSummary("当前版本 " + HgsUpdateManager.currentVersionName(context) + " · 自动检测 GitHub 最新发行版并更新");
+            checkUpdate.setOnPreferenceClickListener(preference -> {
+                if (getActivity() != null) HgsUpdateManager.checkAndPrompt(getActivity(), false);
                 return true;
             });
         }

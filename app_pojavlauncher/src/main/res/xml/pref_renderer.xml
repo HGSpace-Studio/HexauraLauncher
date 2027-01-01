@@ -6,11 +6,13 @@
 
     <PreferenceCategory android:title="@string/preference_renderer_mobileglues_settings" android:icon="@drawable/ic_mg_renderer">
         <EditTextPreference
+            android:icon="@drawable/ic_hgs_video"
             android:title="@string/mg_renderer_glsl_cache"
             android:key="mg_renderer_setting_glsl_cache_size"
             android:inputType="number"
             android:defaultValue="128" />
         <androidx.preference.ListPreference
+            android:icon="@drawable/ic_hgs_perf"
             android:title="@string/mg_renderer_angle"
             android:key="mg_renderer_setting_angle"
             android:defaultValue="1"
@@ -18,6 +20,7 @@
             android:entryValues="@array/mg_renderer_values_angle"
             app2:useSimpleSummaryProvider="true"/>
         <androidx.preference.ListPreference
+            android:icon="@drawable/ic_hgs_shield"
             android:title="@string/mg_renderer_title_errorSetting"
             android:key="mg_renderer_setting_errorSetting"
             android:defaultValue="0"
@@ -25,12 +28,14 @@
             android:entryValues="@array/mg_renderer_values_errorSetting"
             app2:useSimpleSummaryProvider="true"/>
         <SwitchPreference
+            android:icon="@drawable/ic_hgs_speed"
             android:title="@string/mg_renderer_title_timerQueryExt"
             android:summary="@string/mg_renderer_summary_timerQueryExt"
             android:key="mg_renderer_setting_timerQueryExt"
             android:defaultValue="false" />
         <PreferenceCategory android:title="@string/preference_ANGLE_only">
             <SwitchPreference
+                android:icon="@drawable/ic_hgs_shield"
                 android:title="@string/mg_renderer_title_angleDepthClearFixMode"
                 android:summary="@string/mg_renderer_summary_angleDepthClearFixMode"
                 android:key="mg_renderer_setting_angleDepthClearFixMode"
@@ -38,11 +43,13 @@
         </PreferenceCategory>
         <PreferenceCategory android:title="@string/preference_experimental_title">
             <SwitchPreference
+                android:icon="@drawable/ic_hgs_video"
                 android:title="@string/mg_renderer_title_computeShaderext"
                 android:summary="@string/mg_renderer_summary_computeShaderext"
                 android:key="mg_renderer_computeShaderext"
                 android:defaultValue="false" />
             <SwitchPreference
+                android:icon="@drawable/ic_hgs_video"
                 android:title="@string/mg_renderer_title_dsaExt"
                 android:summary="@string/mg_renderer_summary_dsaExt"
                 android:key="mg_renderer_dsaExt"

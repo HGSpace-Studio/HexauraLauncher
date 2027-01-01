@@ -125,6 +125,9 @@ public class AsyncAssetManager {
     }
     // Piggybacks off of the java modules extracting later to use their version files for update checks
     // This is indeed prone to breaking.
+    /** Bump this whenever the bundled LWJGL native libraries change so devices re-extract them. */
+    private static final String LWJGL_NATIVES_PACK_REV = "hgs-2";
+
     private static void unpackLwjglNatives(Context ctx) throws IOException {
         AssetManager am = ctx.getAssets();
         String rootDir = Tools.DIR_DATA;
@@ -132,27 +135,35 @@ public class AsyncAssetManager {
 
         String[] lwjglVersions = {"3.3.3", "3.4.1"};
         for (String lwjglVer : lwjglVersions) {
-            File versionFile = new File(Tools.DIR_GAME_HOME + String.format("/lwjgl3/%s/version", lwjglVer));
             InputStream is = am.open("components/lwjgl3/" + lwjglVer + "/version");
             String pathToLwjglNatives = String.format("lwjgl-%s-natives/", lwjglVer) + sArch;
+            File nativesDir = new File(rootDir, pathToLwjglNatives);
+            File stampFile = new File(nativesDir, ".hgs_rev");
+            String expectedStamp = Tools.read(is).trim() + "-" + LWJGL_NATIVES_PACK_REV;
 
             boolean shouldUpdate = true;
-            if (versionFile.exists()) {
-                FileInputStream fis = new FileInputStream(versionFile);
-                String release1 = Tools.read(is);
-                String release2 = Tools.read(fis);
-                if (release1.equals(release2))
-                    shouldUpdate = false;
+            if (stampFile.exists()) {
+                try {
+                    String installedStamp = Tools.read(stampFile).trim();
+                    if (expectedStamp.equals(installedStamp)) shouldUpdate = false;
+                } catch (IOException ignored) {
+                }
             }
 
             if (shouldUpdate) {
-                Log.i("UnpackLwjgl", lwjglVer + " was installed manually, or does not exist, unpacking new...");
+                Log.i("UnpackLwjgl", lwjglVer + " natives pack changed or missing, unpacking new...");
                 String[] fileList = am.list("components/" + pathToLwjglNatives);
                 for (String fileName : fileList) {
                     Tools.copyAssetFile(ctx, "components/" + pathToLwjglNatives + "/" + fileName, rootDir + "/" + pathToLwjglNatives, true);
                 }
+                try {
+                    net.kdt.pojavlaunch.utils.FileUtils.ensureDirectory(nativesDir);
+                    Tools.write(stampFile.getAbsolutePath(), expectedStamp);
+                } catch (IOException e) {
+                    Log.w("UnpackLwjgl", "Failed to write natives stamp", e);
+                }
             } else {
-                Log.i("UnpackLwjgl", lwjglVer + " is up-to-date with the launcher, continuing...");
+                Log.i("UnpackLwjgl", lwjglVer + " natives are up-to-date with the launcher, continuing...");
             }
         }
     }

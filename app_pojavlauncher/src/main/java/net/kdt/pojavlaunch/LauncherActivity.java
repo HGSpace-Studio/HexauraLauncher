@@ -308,7 +308,10 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        HgsThemeManager.applyThemeOverlay(this);
         super.onCreate(savedInstanceState);
+        HgsUpdateManager.cleanupOldUpdates(getApplicationContext());
+        HgsUpdateManager.autoCheck(this);
         setContentView(R.layout.activity_pojav_launcher);
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...
@@ -375,6 +378,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        HgsUpdateManager.onActivityResume(this);
         HgsThemeManager.applyLauncherActivity(this);
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
