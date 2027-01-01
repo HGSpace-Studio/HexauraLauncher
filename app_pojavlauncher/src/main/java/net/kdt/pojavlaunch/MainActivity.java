@@ -37,6 +37,7 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.ListView;
 import android.widget.Toast;
 
@@ -96,6 +97,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public static TouchCharInput touchCharInput;
     private TouchControllerInputView touchControllerInputView;
     private MinecraftGLSurface minecraftGLView;
+    private TextView hgsDebugOverlay;
     private static Touchpad touchpad;
     private LoggerView loggerView;
     private DrawerLayout drawerLayout;
@@ -218,6 +220,22 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void initLayout(int resId) {
         setContentView(resId);
         bindValues();
+        try {
+            hgsDebugOverlay = new TextView(this);
+            hgsDebugOverlay.setTextColor(0xffffffff);
+            hgsDebugOverlay.setTextSize(11f);
+            hgsDebugOverlay.setBackgroundColor(0x66000000);
+            hgsDebugOverlay.setPadding(10, 4, 10, 4);
+            android.widget.FrameLayout.LayoutParams dlp = new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.BOTTOM | android.view.Gravity.START);
+            ((android.view.ViewGroup) contentFrame).addView(hgsDebugOverlay, dlp);
+            hgsDebugOverlay.post(() -> updateHgsDebugOverlay());
+            Tools.MAIN_HANDLER.postDelayed(this::updateHgsDebugOverlay, 1200L);
+            Tools.MAIN_HANDLER.postDelayed(this::updateHgsDebugOverlay, 3000L);
+        } catch (Throwable ignored) {
+        }
         mControlLayout.setMenuListener(this);
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
@@ -428,6 +446,31 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
         try {
             org.libsdl.app.SDLActivity.updateOrientationFromActivity();
+        } catch (Throwable ignored) {
+        }
+        updateHgsDebugOverlay();
+    }
+
+    private void updateHgsDebugOverlay() {
+        if (hgsDebugOverlay == null || minecraftGLView == null) return;
+        try {
+            String ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            int rot = getDisplay() != null ? getDisplay().getRotation() : -1;
+            int ori = getResources().getConfiguration().orientation;
+            String extra = "";
+            android.view.SurfaceHolder sh = null;
+            try {
+                java.lang.reflect.Field mSurfaceField = MinecraftGLSurface.class.getDeclaredField("mSurface");
+                mSurfaceField.setAccessible(true);
+                Object sv = mSurfaceField.get(minecraftGLView);
+                extra = sv == null ? "null" : sv.getClass().getSimpleName();
+            } catch (Throwable ignored) {
+            }
+            String txt = "Hexaura " + ver + " " + extra
+                    + " view=" + minecraftGLView.getWidth() + "x" + minecraftGLView.getHeight()
+                    + " win=" + org.lwjgl.glfw.CallbackBridge.windowWidth + "x" + org.lwjgl.glfw.CallbackBridge.windowHeight
+                    + " rot=" + rot + " ori=" + ori + " req=" + getRequestedOrientation();
+            hgsDebugOverlay.setText(txt);
         } catch (Throwable ignored) {
         }
     }

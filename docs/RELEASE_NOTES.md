@@ -1,3 +1,18 @@
+# Hexaura Launcher 1.6.4
+
+## 下载
+
+- `HexauraLauncher-1.6.4.apk`（380,261,450 字节，约 363 MB，Android 7.0+，arm64 推荐）
+- SHA-256：`0a6f3a93308a89b172e875058fa2087e6106993c87aa5998ecd1996ad519463d`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 针对 Android 17 / OriginOS 仍出现游戏画面旋转 90° 的问题：游戏渲染视图统一改用 TextureView，直接指定 SurfaceTexture 缓冲尺寸为横屏，绕过部分设备上 SurfaceView 固定尺寸缓冲按自然竖屏分配的路径。
+- 左下角附带一行调试信息（版本 / 表面类型 / view 尺寸 / window 尺寸 / 旋转），方便确认问题是否消失。
+- 包含 1.6.3 全部内容：横屏尺寸强制锁定与多次同步、1.6.2 纯英文名与自动更新、开发者成员卡片。
+
+
 # Hexaura Launcher 1.6.3
 
 ## 下载

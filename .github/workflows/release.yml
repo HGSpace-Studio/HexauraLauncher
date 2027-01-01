@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.6.3 >/dev/null 2>&1; then
+          if gh release view v1.6.4 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            iLLAj NK3Af 1OUAp PVVyn IuMsW 3L0Jd QCFCV ppOh5 EOjIS AhFEQ yzULi ItjIF
-            35QKL xluNo 6wPLD rCwMP agJyC cDIO9 37wBY ud6Wq IjRLc m6E6J NzP7R
+            YfRXd mbRkZ aGpLv Zyv3V Msd1D b6jOk W7FKP DRYzu 4XWfv 2IeJd 7u11c 6VR0s
+            HRP0t LwJ0h Jq2Tl xvqCq A7sD2 XtuZT xHJlP Geo4k DTtx1 Gx33h KhKxc
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 22); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.6.3.apk
-          echo "c1ff3d7a79abac35944580d2f242de4719d099576be40f2970412446b879a693  HexauraLauncher-1.6.3.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.6.4.apk
+          echo "0a6f3a93308a89b172e875058fa2087e6106993c87aa5998ecd1996ad519463d  HexauraLauncher-1.6.4.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.6.3 \
-            HexauraLauncher-1.6.3.apk \
-            --title "Hexaura Launcher 1.6.3 · 横屏方向彻底修复" \
+          gh release create v1.6.4 \
+            HexauraLauncher-1.6.4.apk \
+            --title "Hexaura Launcher 1.6.4 · 改用 TextureView 修复 Android 17 横屏旋转" \
             --notes-file docs/RELEASE_NOTES.md

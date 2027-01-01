@@ -135,11 +135,11 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         // Angelica has some rendering issues if you tab out on SurfaceView in LWJGL3ify 2.x
         // FIXME: LWJGL3ify 3.x does not like when surface randomly dies on SurfaceView
         // (it doesnt swap to 1x1 pbuffer cause it uses sdl for swap instead of glfw)
-        try {
-            useSurfaceView = useSurfaceView && !LOCAL_RENDERER.equals("opengles3_desktopgl_zink_kopper") &&
-                    !Tools.hasMods("angelica") &&
-                    !Tools.hasMods("lwjgl3ify-3");
-        } catch (NullPointerException ignored){}
+        // Hexaura: always use TextureView. On some Android 17 / OriginOS devices the SurfaceView
+        // fixed-size buffer is allocated/rotated in the display's natural (portrait) orientation,
+        // making the whole game render rotated 90 degrees. TextureView explicitly sets the
+        // SurfaceTexture buffer size to the landscape window size, bypassing that path.
+        useSurfaceView = false;
         if(useSurfaceView){
             SurfaceView surfaceView = new SurfaceView(getContext());
             mSurface = surfaceView;
