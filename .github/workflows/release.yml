@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.7.1 >/dev/null 2>&1; then
+          if gh release view v1.7.2 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            AXkDY 7Qa0u ygODG qkJtJ NXolS rWsvs uhJFN Wxelg FCLUS qP8JQ zBZlR g97N8
-            rdN7n AlnEl l1fO8 GoPVa W6sOK A82y0 LAv7x UWGNK kQ2Qw 86oIf eDtzH
+            Bj0YZ YlafU Ho0fz oUM5R hY3BI MTnoH T6FSd pccN1 v1enq tgMNy HPpFo QeCle
+            Ddttb zbYS2 Rvf8B PU6qu e7Qzb pBt1P KFBdS B6KbP qbkap 1eshX Df15l
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 22); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.7.1.apk
-          echo "046d03d7bc54b567f28cfd8bdf5d6369b400e90b813a8040266859faf6fef420  HexauraLauncher-1.7.1.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.7.2.apk
+          echo "0330cc6823f078f8e0709a941425fbb7970b7490060b238fa94e7c8097b27b96  HexauraLauncher-1.7.2.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.7.1 \
-            HexauraLauncher-1.7.1.apk \
-            --title "Hexaura Launcher 1.7.1 · 新版基岩贴图、浮窗球隐藏与音量键呼出、基岩手感灵敏度" \
+          gh release create v1.7.2 \
+            HexauraLauncher-1.7.2.apk \
+            --title "Hexaura Launcher 1.7.2 · 设置图标放大、仅保留小蟹优化、精简默认键位" \
             --notes-file docs/RELEASE_NOTES.md

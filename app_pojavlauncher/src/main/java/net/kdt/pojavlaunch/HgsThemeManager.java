@@ -301,7 +301,32 @@ public final class HgsThemeManager {
 
     public static void applySettingsRoot(View root, Context context) {
         Theme theme = getTheme(context);
-        if (root != null) root.setBackgroundColor(theme.bg);
+        if (root != null) {
+            root.setBackgroundColor(theme.bg);
+            final int iconSize = Math.round(44f * context.getResources().getDisplayMetrics().density);
+            root.getViewTreeObserver().addOnGlobalLayoutListener(() -> scalePreferenceIcons(root, iconSize));
+        }
+    }
+
+    private static void scalePreferenceIcons(View view, int size) {
+        if (view instanceof android.widget.ImageView) {
+            android.widget.ImageView iv = (android.widget.ImageView) view;
+            if (iv.getId() == android.R.id.icon) {
+                android.view.ViewGroup.LayoutParams lp = iv.getLayoutParams();
+                if (lp != null && (lp.width != size || lp.height != size)) {
+                    lp.width = size;
+                    lp.height = size;
+                    iv.setLayoutParams(lp);
+                }
+                iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                iv.setPadding(0, 0, 0, 0);
+            }
+            return;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount(); i++) scalePreferenceIcons(vg.getChildAt(i), size);
+        }
     }
 
     public static File backgroundFile(Context context) {
