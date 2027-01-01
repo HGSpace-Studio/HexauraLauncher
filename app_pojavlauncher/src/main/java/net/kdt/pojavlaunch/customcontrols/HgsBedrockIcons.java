@@ -140,9 +140,12 @@ public final class HgsBedrockIcons {
     /** Map legacy classic_* ids from 1.7.0 to the new-version sprites. */
     public static String normalizeId(String id) {
         if (id == null || id.isEmpty()) return id;
-        if (id.startsWith("classic_")) return "new_" + id.substring("classic_".length());
+        if (id.startsWith(CLASSIC_PREFIX)) return "new_" + id.substring(CLASSIC_PREFIX.length());
         return id;
     }
+
+    private static final String CLASSIC_PREFIX = "classic_";
+    public static final String CUSTOM_PREFIX = "custom:";
 
     public static List<Entry> entries() {
         if (ENTRIES == null) {
@@ -155,6 +158,7 @@ public final class HgsBedrockIcons {
 
     public static String labelOf(String id) {
         if (id == null || id.isEmpty()) return "纯文字";
+        if (id.startsWith(CUSTOM_PREFIX)) return "自定义图片";
         id = normalizeId(id);
         for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return LABELS[i];
         return id;
@@ -162,6 +166,16 @@ public final class HgsBedrockIcons {
 
     public static Bitmap get(Context context, String id, boolean active) {
         if (context == null || id == null || id.isEmpty()) return null;
+        if (id.startsWith(CUSTOM_PREFIX)) {
+            java.io.File f = net.kdt.pojavlaunch.HgsCustomAssets.iconFile(context, id);
+            if (f == null || !f.isFile()) return null;
+            String path = f.getAbsolutePath();
+            if (CACHE.containsKey(path)) return CACHE.get(path);
+            Bitmap custom = null;
+            try { custom = android.graphics.BitmapFactory.decodeFile(path); } catch (Throwable ignored) {}
+            CACHE.put(path, custom);
+            return custom;
+        }
         id = normalizeId(id);
         AssetManager am = context.getAssets();
         String path = "hgs_ui/" + id + (active ? "_active" : "") + ".png";

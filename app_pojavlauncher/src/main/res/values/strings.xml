@@ -12,7 +12,7 @@
     <string name="login_online_login_label">Login</string>
 
     <!-- Hint -->
-    <string name="hint_control_mapping">Tap a button to edit it · Tap or drag the floating ball on the right to open the menu</string>
+    <string name="hint_control_mapping">Tap a button to edit it · Tap or drag the mini ball on the screen edge to open the menu</string>
 
     <!-- Warnings -->
     <string name="warning_remove_account">This account will be removed!</string>
@@ -573,5 +573,15 @@
     <string name="hgs_pref_update_title">Check for updates</string>
     <string name="hgs_pref_update_summary">Automatically check the latest GitHub release and update</string>
     <string name="hgs_pref_floating_ball_hidden_title">Hide floating settings ball</string>
-    <string name="hgs_pref_floating_ball_hidden_summary">Hide the draggable floating settings ball; press Volume Up in game to open the menu instead. Disable to show the ball (snaps to screen edges).</string>
+    <string name="hgs_pref_floating_ball_hidden_summary">Hide the tiny edge ball; press Volume Up in game to open the menu instead. Disable to show the ball (drag freely, snaps half-hidden to the nearest screen edge).</string>
+    <string name="hgs_pref_logo_pick_title">Custom launcher logo</string>
+    <string name="hgs_pref_logo_pick_summary">Pick an image to replace the pixel crab logo on the home screen</string>
+    <string name="hgs_pref_logo_reset_title">Restore default logo</string>
+    <string name="hgs_pref_logo_reset_summary">Clear your custom logo and restore the pixel crab icon</string>
+    <string name="hgs_pref_cursor_pick_title">Custom mouse cursor image</string>
+    <string name="hgs_pref_cursor_pick_summary">Pick a PNG image as the in-game mouse cursor (transparent background recommended)</string>
+    <string name="hgs_pref_cursor_reset_title">Restore default cursor</string>
+    <string name="hgs_pref_cursor_reset_summary">Clear the custom cursor image and restore the transparent cursor</string>
+    <string name="hgs_pref_texture_custom_title">Custom Bedrock button textures</string>
+    <string name="hgs_pref_texture_custom_summary">In the control editor: tap a button → Bedrock look → import image to use your own texture</string>
 </resources>

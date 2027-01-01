@@ -94,6 +94,12 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 	}
 
 	@Override
+	protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+		super.onActivityResult(requestCode, resultCode, data);
+		HgsCustomAssets.handleActivityResult(this, requestCode, resultCode, data);
+	}
+
+	@Override
 	public void onBackPressed() {
 		mControlLayout.askToExit(this);
 	}

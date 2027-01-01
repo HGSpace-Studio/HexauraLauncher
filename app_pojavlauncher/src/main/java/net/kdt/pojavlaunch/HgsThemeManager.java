@@ -99,6 +99,7 @@ public final class HgsThemeManager {
     public static String cursorName(String value) {
         if ("crab".equals(value)) return "像素小蟹";
         if ("arrow".equals(value)) return "像素箭头";
+        if ("custom".equals(value)) return "自定义图片";
         return "透明（基岩触控）";
     }
 
@@ -164,8 +165,19 @@ public final class HgsThemeManager {
             int alpha = custom != null ? 220 : 192;
             scrim.setBackgroundColor(Color.argb(alpha, Color.red(theme.bg), Color.green(theme.bg), Color.blue(theme.bg)));
         }
-        View logo = root.findViewById(R.id.home_logo);
-        if (logo != null) logo.setBackground(rounded(theme.variant, theme.outline, 14, context, 2));
+        ImageView logo = root.findViewById(R.id.home_logo);
+        if (logo != null) {
+            logo.setBackground(rounded(theme.variant, theme.outline, 14, context, 2));
+            Bitmap customLogo = HgsCustomAssets.loadCustomLogo(context);
+            if (customLogo != null) {
+                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                logo.setImageBitmap(customLogo);
+                logo.setPadding(dp(context, 4), dp(context, 4), dp(context, 4), dp(context, 4));
+            } else {
+                logo.setImageResource(R.drawable.ic_hgs_logo);
+                logo.setPadding(dp(context, 7), dp(context, 7), dp(context, 7), dp(context, 7));
+            }
+        }
         colorText(root.findViewById(R.id.home_title), theme.text);
         colorText(root.findViewById(R.id.home_subtitle), theme.secondary);
         styleCard(root, R.id.servers_card, theme, context);
@@ -384,6 +396,15 @@ public final class HgsThemeManager {
         String mode = "transparent";
         if (LauncherPreferences.DEFAULT_PREF != null) {
             mode = LauncherPreferences.DEFAULT_PREF.getString(PREF_CURSOR, "transparent");
+        }
+        if ("custom".equals(mode)) {
+            Bitmap custom = HgsCustomAssets.loadCustomCursor(context);
+            if (custom != null) {
+                android.graphics.drawable.BitmapDrawable drawable = new android.graphics.drawable.BitmapDrawable(context.getResources(), custom);
+                drawable.setTargetDensity(context.getResources().getDisplayMetrics());
+                return drawable;
+            }
+            mode = "transparent";
         }
         int res;
         if ("crab".equals(mode)) res = R.drawable.ic_cursor_pixel_crab;

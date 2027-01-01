@@ -36,6 +36,16 @@
             android:defaultValue="crab"
             android:icon="@drawable/ic_hgs_studio" />
         <Preference
+            android:key="hgs_logo_pick"
+            android:title="@string/hgs_pref_logo_pick_title"
+            android:summary="@string/hgs_pref_logo_pick_summary"
+            android:icon="@drawable/ic_hgs_logo" />
+        <Preference
+            android:key="hgs_logo_reset"
+            android:title="@string/hgs_pref_logo_reset_title"
+            android:summary="@string/hgs_pref_logo_reset_summary"
+            android:icon="@drawable/ic_hgs_save" />
+        <Preference
             android:key="hgs_background_pick"
             android:title="@string/hgs_pref_background_pick_title"
             android:summary="@string/hgs_pref_background_pick_summary"
@@ -52,6 +62,21 @@
             android:entryValues="@array/hgs_cursor_values"
             android:defaultValue="transparent"
             android:icon="@drawable/ic_cursor_pixel_crab" />
+        <Preference
+            android:key="hgs_cursor_pick"
+            android:title="@string/hgs_pref_cursor_pick_title"
+            android:summary="@string/hgs_pref_cursor_pick_summary"
+            android:icon="@drawable/ic_cursor_pixel_crab" />
+        <Preference
+            android:key="hgs_cursor_reset"
+            android:title="@string/hgs_pref_cursor_reset_title"
+            android:summary="@string/hgs_pref_cursor_reset_summary"
+            android:icon="@drawable/ic_hgs_save" />
+        <Preference
+            android:key="hgs_icon_custom_entry"
+            android:title="@string/hgs_pref_texture_custom_title"
+            android:summary="@string/hgs_pref_texture_custom_summary"
+            android:icon="@drawable/ic_hgs_controls" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/hgs_pref_advanced_category">

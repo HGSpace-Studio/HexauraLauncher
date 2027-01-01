@@ -498,6 +498,10 @@ public class EditControlSideDialog extends SideDialogView {
         java.util.List<String> ids = new java.util.ArrayList<>();
         java.util.List<String> labels = new java.util.ArrayList<>();
         ids.add(""); labels.add("纯文字");
+        ids.add("__import__"); labels.add("导入图片");
+        for (String customId : net.kdt.pojavlaunch.HgsCustomAssets.listCustomIcons(ctx)) {
+            ids.add(customId); labels.add("我的贴图");
+        }
         for (HgsBedrockIcons.Entry e : entries) { ids.add(e.id); labels.add(e.label); }
         android.app.AlertDialog[] holder = new android.app.AlertDialog[1];
         for (int i = 0; i < ids.size(); i++) {
@@ -514,18 +518,18 @@ public class EditControlSideDialog extends SideDialogView {
             cell.setPadding((int)(4*d), (int)(4*d), (int)(4*d), (int)(4*d));
             cell.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             ImageView iv = new ImageView(ctx);
-            if (!id.isEmpty()) {
+            if (!id.isEmpty() && !"__import__".equals(id)) {
                 Bitmap bmp = HgsBedrockIcons.get(ctx, id, false);
                 if (bmp != null) {
                     iv.setImageBitmap(bmp);
                     iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 }
             }
-            if (id.isEmpty()) {
+            if (id.isEmpty() || "__import__".equals(id)) {
                 TextView glyph = new TextView(ctx);
-                glyph.setText("字");
-                glyph.setTextSize(22f);
-                glyph.setTextColor(0xFFFFFFFF);
+                glyph.setText("__import__".equals(id) ? "+" : "字");
+                glyph.setTextSize("__import__".equals(id) ? 26f : 22f);
+                glyph.setTextColor("__import__".equals(id) ? 0xFFF0BE62 : 0xFFFFFFFF);
                 glyph.setGravity(android.view.Gravity.CENTER);
                 cell.addView(glyph, new LinearLayout.LayoutParams((int)(48*d), (int)(48*d)));
             } else {
@@ -538,6 +542,20 @@ public class EditControlSideDialog extends SideDialogView {
             tv.setGravity(android.view.Gravity.CENTER);
             cell.addView(tv);
             cell.setOnClickListener(v2 -> {
+                if ("__import__".equals(id)) {
+                    if (holder[0] != null) holder[0].dismiss();
+                    android.app.Activity act = net.kdt.pojavlaunch.HgsCustomAssets.findActivity(ctx);
+                    if (act == null) return;
+                    net.kdt.pojavlaunch.HgsCustomAssets.startIconPicker(act, () -> {
+                        String imported = net.kdt.pojavlaunch.HgsCustomAssets.consumeLastImportedIcon();
+                        if (imported == null) return;
+                        mCurrentlyEditedButton.getProperties().hgsIcon = imported;
+                        mCurrentlyEditedButton.setBackground();
+                        mCurrentlyEditedButton.getControlView().invalidate();
+                        updateIconLabel(imported);
+                    });
+                    return;
+                }
                 mCurrentlyEditedButton.getProperties().hgsIcon = id;
                 mCurrentlyEditedButton.setBackground();
                 mCurrentlyEditedButton.getControlView().invalidate();

@@ -18,10 +18,15 @@ import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat;
 
 import net.kdt.pojavlaunch.R;
 
-/** Small draggable floating ball that snaps to the screen edge; tap opens the in-game drawer menu. */
+/**
+ * Tiny ZL2 / Pojav style floating pull handle:
+ * freely draggable anywhere, and once released it snaps to the nearest screen edge with only half
+ * of the ball peeking in. Tap opens the drawer menu; long idle never blocks the game view.
+ */
 public class DrawerPullButton extends View {
     private final Paint mBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private VectorDrawableCompat mDrawable;
     private final SharedPreferences mPrefs;
     private final float mDensity;
@@ -35,12 +40,13 @@ public class DrawerPullButton extends View {
 
     private void init() {
         mDrawable = VectorDrawableCompat.create(getContext().getResources(), R.drawable.ic_sharp_settings_24, null);
-        if (mDrawable != null) mDrawable.setTint(Color.WHITE);
-        mBackgroundPaint.setColor(0xB8121212);
+        if (mDrawable != null) mDrawable.setTint(0xFFF3F0EA);
+        mBackgroundPaint.setColor(0xE0161412);
         mRingPaint.setStyle(Paint.Style.STROKE);
-        mRingPaint.setStrokeWidth(1.6f * mDensity);
-        mRingPaint.setColor(0xB3F0BE62);
-        setAlpha(0.62f);
+        mRingPaint.setStrokeWidth(1.3f * mDensity);
+        mRingPaint.setColor(0xCCF0BE62);
+        mHaloPaint.setColor(0x22F0BE62);
+        setAlpha(0.80f);
         setClickable(true);
         setFocusable(false);
     }
@@ -77,11 +83,11 @@ public class DrawerPullButton extends View {
         int pw = parent.getWidth(), ph = parent.getHeight();
         int w = getWidth(), h = getHeight();
         if (pw <= 0 || ph <= 0 || w <= 0 || h <= 0) return;
-        float margin = 4f * mDensity;
-        float xFrac = mPrefs.getFloat("x", 1f);
+        int side = mPrefs.getInt("side", mPrefs.getFloat("x", 1f) >= 0.5f ? 1 : 0);
         float yFrac = mPrefs.getFloat("y", 0.24f);
-        float targetX = xFrac >= 0.5f ? pw - w - margin : margin;
-        float targetY = Math.max(margin, Math.min(ph - h - margin, yFrac * (ph - h)));
+        float cy = Math.max(h / 2f, Math.min(ph - h / 2f, yFrac * ph));
+        float targetX = side == 1 ? pw - w / 2f : -w / 2f;
+        float targetY = cy - h / 2f;
         if (animate) {
             animate().x(targetX).y(targetY).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
         } else {
@@ -97,9 +103,9 @@ public class DrawerPullButton extends View {
         int pw = parent.getWidth(), ph = parent.getHeight();
         int w = getWidth(), h = getHeight();
         if (pw <= 0 || ph <= 0) return;
-        float xFrac = getX() + w / 2f >= pw / 2f ? 1f : 0f;
-        float yFrac = ph - h <= 0 ? 0f : Math.max(0f, Math.min(1f, getY() / (ph - h)));
-        mPrefs.edit().putFloat("x", xFrac).putFloat("y", yFrac).apply();
+        int side = (getX() + w / 2f) >= pw / 2f ? 1 : 0;
+        float yFrac = Math.max(0f, Math.min(1f, (getY() + h / 2f) / ph));
+        mPrefs.edit().putInt("side", side).putFloat("x", (float) side).putFloat("y", yFrac).apply();
     }
 
     private void snapToEdge() {
@@ -109,9 +115,9 @@ public class DrawerPullButton extends View {
         int pw = parent.getWidth(), ph = parent.getHeight();
         int w = getWidth(), h = getHeight();
         if (pw <= 0 || ph <= 0) return;
-        float margin = 4f * mDensity;
-        float targetX = (getX() + w / 2f) >= pw / 2f ? pw - w - margin : margin;
-        float targetY = Math.max(margin, Math.min(ph - h - margin, getY()));
+        int side = (getX() + w / 2f) >= pw / 2f ? 1 : 0;
+        float targetX = side == 1 ? pw - w / 2f : -w / 2f;
+        float targetY = Math.max(0f, Math.min(ph - h, getY()));
         animate().x(targetX).y(targetY).setDuration(200).setInterpolator(new DecelerateInterpolator())
                 .withEndAction(this::savePosition).start();
     }
@@ -120,14 +126,30 @@ public class DrawerPullButton extends View {
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         float cx = w / 2f, cy = h / 2f;
-        float r = Math.min(w, h) / 2f - 2f * mDensity;
+        float r = Math.min(w, h) / 2f - 1.5f * mDensity;
+        // Detect whether the ball is resting half-hidden against a screen edge
+        ViewParent p = getParent();
+        float pw = p instanceof View ? ((View) p).getWidth() : 0;
+        float centerX = getX() + cxf();
+        int dir = 0;
+        if (pw > 0 && !mDragging) {
+            if (centerX >= pw - 2f * mDensity) dir = 1;
+            else if (centerX <= 2f * mDensity) dir = -1;
+        }
+        // soft halo
+        canvas.drawCircle(cx, cy, r + 2.5f * mDensity, mHaloPaint);
         canvas.drawCircle(cx, cy, r, mBackgroundPaint);
         canvas.drawCircle(cx, cy, r, mRingPaint);
         if (mDrawable != null) {
-            float pad = w * 0.26f;
-            mDrawable.setBounds((int) pad, (int) pad, (int) (w - pad), (int) (h - pad));
+            float iconCx = cx - dir * w * 0.15f;
+            float half = w * 0.21f;
+            mDrawable.setBounds((int) (iconCx - half), (int) (cy - half), (int) (iconCx + half), (int) (cy + half));
             mDrawable.draw(canvas);
         }
+    }
+
+    private float cxf() {
+        return getWidth() / 2f;
     }
 
     @Override
@@ -139,7 +161,8 @@ public class DrawerPullButton extends View {
                 mDownRawY = event.getRawY();
                 mStartX = getX();
                 mStartY = getY();
-                setAlpha(0.9f);
+                animate().cancel();
+                setAlpha(0.96f);
                 return true;
             case MotionEvent.ACTION_MOVE: {
                 float dx = event.getRawX() - mDownRawX;
@@ -147,6 +170,7 @@ public class DrawerPullButton extends View {
                 if (!mDragging && (Math.abs(dx) > mTouchSlop || Math.abs(dy) > mTouchSlop)) {
                     mDragging = true;
                     animate().cancel();
+                    invalidate();
                 }
                 if (mDragging) {
                     ViewParent p = getParent();
@@ -160,20 +184,22 @@ public class DrawerPullButton extends View {
                 return true;
             }
             case MotionEvent.ACTION_UP:
-                setAlpha(0.62f);
+                setAlpha(0.80f);
                 if (mDragging) {
                     mDragging = false;
                     snapToEdge();
                 } else {
                     performClick();
                 }
+                invalidate();
                 return true;
             case MotionEvent.ACTION_CANCEL:
-                setAlpha(0.62f);
+                setAlpha(0.80f);
                 if (mDragging) {
                     mDragging = false;
                     snapToEdge();
                 }
+                invalidate();
                 return true;
         }
         return super.onTouchEvent(event);

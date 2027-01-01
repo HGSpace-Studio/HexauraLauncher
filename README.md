@@ -66,10 +66,10 @@
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.7.3**
-- APK 文件名：`HexauraLauncher-1.7.3.apk`（380,360,744 字节，约 363 MB，arm64 推荐）
-- SHA-256：`325abafa0dd440fcdf31e81418481e7f28c562275bccaee4420a33c5aa947bdd`
-- GitHub Release：[v1.7.3 · Hexaura Launcher 1.7.3](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.7.3)
+- 最新版本：**Hexaura Launcher 1.7.4**
+- APK 文件名：`HexauraLauncher-1.7.4.apk`（380,373,433 字节，约 363 MB，arm64 推荐）
+- SHA-256：`b0ed864786af118135c5dfa86f7c69f0a9dfa8948d532bb7e57be21caf9bb8bc`
+- GitHub Release：[v1.7.4 · Hexaura Launcher 1.7.4](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.7.4)
 - 上一版：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
@@ -79,7 +79,7 @@
 | 模块 | 说明 |
 | --- | --- |
 | 主界面 | 竖屏；压暗的像素黄昏海岛背景 + 暗夜暖阳主题；快速加入哈蟹岛（实时人数/延迟，点击直进）；快速加入存档；资源中心；更多功能；底部版本选择、编辑、启动游戏 |
-| 外观 | 设置 → 外观与主题：主题配色（默认暗夜暖阳）、自定义背景、恢复默认背景、游戏鼠标指针 |
+| 外观 | 设置 → 外观与主题：主题配色（默认暗夜暖阳）、自定义启动器 Logo/恢复默认、自定义背景/恢复默认、游戏鼠标指针（预设 + 自定义图片）、自定义基岩按键贴图入口 |
 | 资源中心 | 搜索 Modrinth 分类：模组 / 资源包 / 光影 / 整合包；版本自动按当前 MC 与 Fabric 过滤；模组写入 `mods/`，资源包写入 `resourcepacks/`，光影写入 `shaderpacks/` |
 | 控制 | 默认只保留 3 个基岩图标按钮（键盘 / 模式切换 / 鼠标显示）；浮窗设置球可拖动吸附边缘，隐藏后按音量上键呼出；按键映射为浮窗式标准全键盘；自定义文字写在按钮内部；支持 FCL/ZL2 键位导入 |
 | Java | 内置 arm64 JRE 8/17/21/25；按需要自动解包；也支持外部/下载运行时 |

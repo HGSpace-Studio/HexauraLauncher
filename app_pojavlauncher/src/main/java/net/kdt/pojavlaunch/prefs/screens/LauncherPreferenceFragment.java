@@ -3,6 +3,7 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
@@ -20,6 +21,7 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import net.kdt.pojavlaunch.HgsCustomAssets;
 import net.kdt.pojavlaunch.HgsThemeManager;
 import net.kdt.pojavlaunch.HgsUpdateManager;
 import net.kdt.pojavlaunch.LauncherActivity;
@@ -35,6 +37,16 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     private final ActivityResultLauncher<String[]> mBackgroundPicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri != null) importBackground(uri);
+            });
+
+    private final ActivityResultLauncher<String[]> mLogoPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) importLogo(uri);
+            });
+
+    private final ActivityResultLauncher<String[]> mCursorPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) importCursor(uri);
             });
 
     @Override
@@ -131,6 +143,65 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
                 return true;
             });
         }
+        Preference logoPick = findPreference("hgs_logo_pick");
+        if (logoPick != null) {
+            logoPick.setOnPreferenceClickListener(preference -> {
+                try {
+                    mLogoPicker.launch(new String[]{"image/*"});
+                } catch (Exception error) {
+                    Toast.makeText(context, "无法打开图片选择器：" + error.getMessage(), Toast.LENGTH_LONG).show();
+                }
+                return true;
+            });
+        }
+        Preference logoReset = findPreference("hgs_logo_reset");
+        if (logoReset != null) {
+            logoReset.setOnPreferenceClickListener(preference -> {
+                HgsCustomAssets.clearCustomLogo(requireContext());
+                Toast.makeText(requireContext(), "已恢复默认像素小蟹 Logo", Toast.LENGTH_SHORT).show();
+                return true;
+            });
+        }
+        Preference cursorPick = findPreference("hgs_cursor_pick");
+        if (cursorPick != null) {
+            cursorPick.setOnPreferenceClickListener(preference -> {
+                try {
+                    mCursorPicker.launch(new String[]{"image/*"});
+                } catch (Exception error) {
+                    Toast.makeText(context, "无法打开图片选择器：" + error.getMessage(), Toast.LENGTH_LONG).show();
+                }
+                return true;
+            });
+        }
+        Preference cursorReset = findPreference("hgs_cursor_reset");
+        if (cursorReset != null) {
+            cursorReset.setOnPreferenceClickListener(preference -> {
+                HgsCustomAssets.clearCustomCursor(requireContext());
+                if (LauncherPreferences.DEFAULT_PREF != null) {
+                    LauncherPreferences.DEFAULT_PREF.edit().putString("hgs_mouse_cursor", "transparent").apply();
+                }
+                if (cursor != null) {
+                    cursor.setValue("transparent");
+                    cursor.setSummary("当前：" + HgsThemeManager.cursorName("transparent"));
+                }
+                Toast.makeText(requireContext(), "已清除自定义指针，恢复透明（基岩触控）", Toast.LENGTH_SHORT).show();
+                return true;
+            });
+        }
+        Preference textureEntry = findPreference("hgs_icon_custom_entry");
+        if (textureEntry != null) {
+            textureEntry.setOnPreferenceClickListener(preference -> {
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("自定义基岩按键贴图")
+                        .setMessage("打开「更多功能 → 自定义控制键」，点击任意按键 → 滑到底部「基岩外观」→ 点击「导入图片」，即可从相册选择 PNG/JPG 图片作为按键贴图。\n\n导入的贴图会保存在「我的贴图」中，可以反复使用；启动器内置的按键贴图、Logo、背景、鼠标指针也都可以在设置里替换。")
+                        .setPositiveButton("去自定义按键", (dialog, which) -> {
+                            startActivity(new Intent(requireContext(), net.kdt.pojavlaunch.CustomControlsActivity.class));
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                return true;
+            });
+        }
         Preference pick = findPreference("hgs_background_pick");
         if (pick != null) {
             pick.setOnPreferenceClickListener(preference -> {
@@ -169,6 +240,46 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
                 return true;
             });
         }
+    }
+
+    private void importLogo(Uri uri) {
+        Context appContext = requireContext().getApplicationContext();
+        final Context fragmentContext = requireContext();
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                HgsCustomAssets.saveLogoFromUri(appContext, uri);
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() ->
+                        Toast.makeText(fragmentContext, "启动器 Logo 已更新，返回主界面即可看到", Toast.LENGTH_LONG).show());
+            } catch (Exception error) {
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() ->
+                        Toast.makeText(fragmentContext, "Logo 设置失败：" + error.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void importCursor(Uri uri) {
+        Context appContext = requireContext().getApplicationContext();
+        final Context fragmentContext = requireContext();
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                HgsCustomAssets.saveCursorFromUri(appContext, uri);
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() -> {
+                    Toast.makeText(fragmentContext, "自定义鼠标指针已应用", Toast.LENGTH_LONG).show();
+                    Preference cursor = findPreference("hgs_mouse_cursor");
+                    if (cursor instanceof ListPreference) {
+                        ((ListPreference) cursor).setValue("custom");
+                        cursor.setSummary("当前：" + HgsThemeManager.cursorName("custom"));
+                    }
+                });
+            } catch (Exception error) {
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() ->
+                        Toast.makeText(fragmentContext, "指针设置失败：" + error.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
     }
 
     private void importBackground(Uri uri) {
