@@ -263,6 +263,11 @@ public class CallbackBridge {
                         System.loadLibrary("SDL2");
                         org.libsdl.app.SDL.setupJNI();
                         SDLActivity.updateOrientationFromActivity();
+                        try {
+                            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                                    SDLActivity::updateOrientationFromActivity, 1500L);
+                        } catch (Throwable ignored) {
+                        }
                         MinecraftGLSurface.sdlEnabled = true;
                         if (SDLActivity.getSDLSurface() != null) {
                             // Notifies SDL of native surface res which is needed for proper input handling

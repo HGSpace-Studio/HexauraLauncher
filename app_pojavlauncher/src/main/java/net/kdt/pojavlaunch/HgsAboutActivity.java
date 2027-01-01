@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class HgsAboutActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        HgsThemeManager.applyThemeOverlay(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_hgs_about);
         HgsThemeManager.applyAbout(this);
@@ -29,6 +30,13 @@ public class HgsAboutActivity extends AppCompatActivity {
         });
         findViewById(R.id.hgs_about_qq1).setOnClickListener(v -> copyGroup("737985666"));
         findViewById(R.id.hgs_about_qq2).setOnClickListener(v -> copyGroup("1104906504"));
+        findViewById(R.id.hgs_about_dev).setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/h0mble")));
+            } catch (Exception exception) {
+                Toast.makeText(this, "github.com/h0mble", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void copyGroup(String number) {

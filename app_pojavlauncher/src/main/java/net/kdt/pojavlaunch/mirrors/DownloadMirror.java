@@ -32,7 +32,9 @@ public class DownloadMirror {
     private static final String[] GITHUB_PROXIES = {
             "https://gh-proxy.com/",
             "https://ghproxy.net/",
-            "https://ghfast.top/"
+            "https://ghfast.top/",
+            "https://github.moeyy.xyz/",
+            "https://mirror.ghproxy.com/"
     };
 
     /**

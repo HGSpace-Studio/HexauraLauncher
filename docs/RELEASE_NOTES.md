@@ -1,3 +1,19 @@
+# Hexaura Launcher 1.6.1 · 小蟹启动器 · Hexaura Launcher
+
+## 下载
+
+- `HexauraLauncher-1.6.1.apk`（380,259,878 字节，约 363 MB，Android 7.0+，arm64 推荐）
+- SHA-256：`5b89b85eec3d9352d9508ccb3fd3a6c4bb0a62b7b68b49dbeafbb6ec5d9a6087`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 应用显示名称统一为完整名称「小蟹启动器 · Hexaura Launcher」。
+- 自动更新：每 7 天最多自动检查一次（手动检查不限）；GitHub API / releases.atom / APK 下载多镜像备用（gh-proxy.com、ghproxy.net、ghfast.top、github.moeyy.xyz、mirror.ghproxy.com）。
+- 关于页新增「开发者成员」卡片：头像、灰白、@h0mble、GitHub 简介，点击跳转 github.com/h0mble；关于页跟随当前主题。
+- 继续修复 Minecraft 26.3+ 游戏内竖屏/旋转 90°：SDL surface 使用实际窗口尺寸并在 surface 就绪、SDL 初始化后同步方向/旋转角。
+
+
 # Hexaura Launcher 1.5.0 · GitHub 发行版自动更新
 
 ## 下载

@@ -164,7 +164,11 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
                     // Don't use the scaled resolution, SDL doesn't work like that, it'll render offscreen instead.
                     // The first two args go unused, you can put any garbage in em.
-                    if (sdlEnabled) SDLActivity.getSDLSurface().surfaceChanged(holder, format, Tools.currentDisplayMetrics.widthPixels, Tools.currentDisplayMetrics.heightPixels);
+                    if (sdlEnabled) {
+                        int sw = windowWidth > 0 ? windowWidth : Tools.currentDisplayMetrics.widthPixels;
+                        int sh = windowHeight > 0 ? windowHeight : Tools.currentDisplayMetrics.heightPixels;
+                        SDLActivity.getSDLSurface().surfaceChanged(holder, format, sw, sh);
+                    }
                     refreshSize();
                 }
 
@@ -208,7 +212,11 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
                     // Don't use the scaled resolution, SDL doesn't work like that, it'll render offscreen instead.
                     // The first two args go unused, you can put any garbage in em.
-                    if (sdlEnabled) SDLActivity.getSDLSurface().surfaceChanged(null, 0, Tools.currentDisplayMetrics.widthPixels, Tools.currentDisplayMetrics.heightPixels);
+                    if (sdlEnabled) {
+                        int sw = windowWidth > 0 ? windowWidth : Tools.currentDisplayMetrics.widthPixels;
+                        int sh = windowHeight > 0 ? windowHeight : Tools.currentDisplayMetrics.heightPixels;
+                        SDLActivity.getSDLSurface().surfaceChanged(null, 0, sw, sh);
+                    }
                     refreshSize();
                 }
 
@@ -498,6 +506,8 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         // Initial size set. Request immedate refresh, otherwise the initial width and height for the game
         // may be broken/unknown.
         refreshSize(true);
+        // Sync orientation/rotation into native SDL once the surface is actually ready.
+        try { SDLActivity.updateOrientationFromActivity(); } catch (Throwable ignored) {}
         // Ensures we run at correct refresh rate (should also NOT change the resolution being used)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             float maxHz = 120f; // Set to 120 by default just to be safe

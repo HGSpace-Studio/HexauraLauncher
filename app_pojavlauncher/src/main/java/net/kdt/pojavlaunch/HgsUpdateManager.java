@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
@@ -147,6 +148,15 @@ public final class HgsUpdateManager {
     public static void autoCheck(Activity activity) {
         if (sAutoChecked || activity == null || activity.isFinishing()) return;
         sAutoChecked = true;
+        try {
+            SharedPreferences sp = activity.getSharedPreferences("hgs_update", Context.MODE_PRIVATE);
+            long last = sp.getLong("last_auto_check_ms", 0L);
+            long now = System.currentTimeMillis();
+            long interval = 7L * 24L * 60L * 60L * 1000L;
+            if (last > 0 && now >= last && now - last < interval) return;
+            sp.edit().putLong("last_auto_check_ms", now).apply();
+        } catch (Throwable ignored) {
+        }
         sMainHandler.postDelayed(() -> checkAndPrompt(activity, true), 1500L);
     }
 
@@ -426,10 +436,28 @@ public final class HgsUpdateManager {
         }
     }
 
+    private static String[] buildMirrorUrls(String originalUrl) {
+        java.util.List<String> list = new java.util.ArrayList<>();
+        list.add(originalUrl);
+        String[] proxies = {
+                "https://gh-proxy.com/",
+                "https://ghproxy.net/",
+                "https://ghfast.top/",
+                "https://github.moeyy.xyz/",
+                "https://mirror.ghproxy.com/"
+        };
+        for (String proxy : proxies) list.add(proxy + originalUrl);
+        return list.toArray(new String[0]);
+    }
+
     private static String httpGetText(Context context, String url, String accept) throws Exception {
+        return httpGetText(context, url, accept, 12000, 15000);
+    }
+
+    private static String httpGetText(Context context, String url, String accept, int connectTimeout, int readTimeout) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setConnectTimeout(12000);
-        conn.setReadTimeout(15000);
+        conn.setConnectTimeout(connectTimeout);
+        conn.setReadTimeout(readTimeout);
         conn.setRequestProperty("User-Agent", "HexauraLauncher/" + currentVersionName(context));
         conn.setRequestProperty("Accept", accept);
         conn.setInstanceFollowRedirects(true);
@@ -445,10 +473,7 @@ public final class HgsUpdateManager {
 
     /** Fallback without GitHub API (which is rate limited / often blocked): parse the releases Atom feed. */
     private static ReleaseInfo fetchFromAtom(Context context) throws Exception {
-        String[] urls = {
-                "https://github.com/HGSpace-Studio/HexauraLauncher/releases.atom",
-                "https://gh-proxy.com/https://github.com/HGSpace-Studio/HexauraLauncher/releases.atom"
-        };
+        String[] urls = buildMirrorUrls("https://github.com/HGSpace-Studio/HexauraLauncher/releases.atom");
         Exception last = null;
         for (String url : urls) {
             try {
@@ -522,19 +547,18 @@ public final class HgsUpdateManager {
     }
 
     private static ReleaseInfo fetchFromApi(Context context) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(API_URL).openConnection();
-        conn.setConnectTimeout(12000);
-        conn.setReadTimeout(15000);
-        conn.setRequestProperty("User-Agent", "HexauraLauncher/" + currentVersionName(context));
-        conn.setRequestProperty("Accept", "application/vnd.github+json");
-        conn.setInstanceFollowRedirects(true);
-        int code = conn.getResponseCode();
-        InputStream stream = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
-        String text = readAll(stream);
-        conn.disconnect();
-        if (code < 200 || code >= 300) {
-            throw new IllegalStateException("HTTP " + code + (text != null && text.length() > 0 ? ": " + trimForMessage(text) : ""));
+        String[] candidates = buildMirrorUrls(API_URL);
+        Exception lastError = null;
+        String text = null;
+        for (String url : candidates) {
+            try {
+                text = httpGetText(context, url, "application/vnd.github+json", 8000, 12000);
+                break;
+            } catch (Exception e) {
+                lastError = e;
+            }
         }
+        if (text == null) throw lastError != null ? lastError : new IllegalStateException("API request failed");
         JSONObject root = new JSONObject(text);
         String tag = root.optString("tag_name", "");
         String name = root.optString("name", "");

@@ -63,9 +63,9 @@
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.5.0**
-- APK 文件名：`HexauraLauncher-1.5.0.apk`（380,196,234 字节，约 363 MB，arm64 推荐）
-- SHA-256：`542ae41af9c4d5786e4a30cef6c76109a127c825266ad8bdff4c3f5b37aa764b`
+- 最新版本：**Hexaura Launcher 1.6.1**
+- APK 文件名：`HexauraLauncher-1.6.1.apk`（380,259,878 字节，约 363 MB，arm64 推荐）
+- SHA-256：`5b89b85eec3d9352d9508ccb3fd3a6c4bb0a62b7b68b49dbeafbb6ec5d9a6087`
 - GitHub Release（1.4.2 暂未推送）：[v1.4.1 · Hexaura Launcher 1.4.1](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.1)
 - 上一版：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
 

@@ -1,5 +1,16 @@
 # 更新日志
 
+## 1.6.1 — 2027-01-01
+
+- 应用显示名称统一为完整名称「小蟹启动器 · Hexaura Launcher」（安装器、应用列表、桌面图标），不再只显示英文 Hexaura Launcher。
+- 包含 1.6.0 全部内容：自动更新每 7 天一次、多 GitHub 镜像备用源、关于页开发者成员卡片、SDL 方向/尺寸进一步同步。
+
+## 1.6.0 — 2027-01-01
+
+- 自动更新检查改为每 7 天最多一次（手动检查不受限）；GitHub API / releases.atom / APK 下载都带多条国内加速镜像自动回退（gh-proxy.com、ghproxy.net、ghfast.top、github.moeyy.xyz、mirror.ghproxy.com）。
+- 关于页新增「开发者成员」小磁贴：头像、昵称灰白、@h0mble、GitHub 简介，点击跳转 github.com/h0mble；关于页也跟随当前主题。
+- 进一步修复游戏内竖屏/旋转：SDL surfaceChanged 改用实际窗口尺寸，并在游戏 surface 就绪后及 SDL 初始化后延时同步 Activity 方向/旋转角到原生 SDL。
+
 ## 1.5.0 — 2027-01-01
 
 **GitHub 发行版自动更新**
