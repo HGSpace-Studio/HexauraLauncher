@@ -55,18 +55,21 @@
 ## 宣传片
 
 - 最新宣传片：`docs/promo/HexauraLauncher-1.4.1-Promo.mp4`（1920×1080，30fps，42 秒；1.4.1 暗夜暖阳 + 正版登录修复，模拟器实录）
+- 最新宣传片：`docs/promo/HexauraLauncher-1.7.3-Showcase.mp4`（1.7.3 全功能展示，1080p30，66.6 秒）
+- 封面：`docs/promo/HexauraLauncher-1.7.3-Cover.jpg`
+- 配乐：Max Oazo, Moonessa —《Once Upon A Time (House Mix)》（130 BPM 卡点，来自服主个人收藏）
 - 旧版宣传片：`docs/promo/HexauraLauncher-1.3.0-Promo.mp4`（1.3.0 亮色主题版本）
 - 配乐：安雪璃、小敢、MACE —《准备出发！》（来自服主个人收藏）
-- 制作方式：真实模拟器录屏 + 暗色像素排版；无 AI 生成界面。
+- 制作方式：真实截图 + 程序化动效排版；无 AI 生成界面。
 
 ![Promo](docs/images/promo-thumb.png)
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.7.2**
-- APK 文件名：`HexauraLauncher-1.7.2.apk`（380,259,878 字节，约 363 MB，arm64 推荐）
-- SHA-256：`5b89b85eec3d9352d9508ccb3fd3a6c4bb0a62b7b68b49dbeafbb6ec5d9a6087`
-- GitHub Release（1.4.2 暂未推送）：[v1.4.1 · Hexaura Launcher 1.4.1](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.1)
+- 最新版本：**Hexaura Launcher 1.7.3**
+- APK 文件名：`HexauraLauncher-1.7.3.apk`（380,360,744 字节，约 363 MB，arm64 推荐）
+- SHA-256：`325abafa0dd440fcdf31e81418481e7f28c562275bccaee4420a33c5aa947bdd`
+- GitHub Release：[v1.7.3 · Hexaura Launcher 1.7.3](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.7.3)
 - 上一版：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
@@ -78,7 +81,7 @@
 | 主界面 | 竖屏；压暗的像素黄昏海岛背景 + 暗夜暖阳主题；快速加入哈蟹岛（实时人数/延迟，点击直进）；快速加入存档；资源中心；更多功能；底部版本选择、编辑、启动游戏 |
 | 外观 | 设置 → 外观与主题：主题配色（默认暗夜暖阳）、自定义背景、恢复默认背景、游戏鼠标指针 |
 | 资源中心 | 搜索 Modrinth 分类：模组 / 资源包 / 光影 / 整合包；版本自动按当前 MC 与 Fabric 过滤；模组写入 `mods/`，资源包写入 `resourcepacks/`，光影写入 `shaderpacks/` |
-| 控制 | 默认游戏内只保留右上角 More 抽屉与自带设置按钮，鼠标指针默认透明；支持 FCL/ZL2 键位导入；自定义控制编辑器保留 |
+| 控制 | 默认只保留 3 个基岩图标按钮（键盘 / 模式切换 / 鼠标显示）；浮窗设置球可拖动吸附边缘，隐藏后按音量上键呼出；按键映射为浮窗式标准全键盘；自定义文字写在按钮内部；支持 FCL/ZL2 键位导入 |
 | Java | 内置 arm64 JRE 8/17/21/25；按需要自动解包；也支持外部/下载运行时 |
 | 渲染 | MobileGlues、Kopper Zink、系统 GLES、ANGLE；支持 Zink 缓存/垂直同步等原有设置 |
 | 账号 | 微软正版 OAuth + 本地离线账号；账户栏即时刷新 |

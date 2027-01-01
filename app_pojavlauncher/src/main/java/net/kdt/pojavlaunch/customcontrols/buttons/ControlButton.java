@@ -10,6 +10,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -120,28 +121,48 @@ public class ControlButton extends TextView implements ControlInterface {
         boolean active = mIsToggled || (!mProperties.isToggle && isActivated());
         Bitmap bmp = HgsBedrockIcons.get(getContext(), icon, active);
         int w = getWidth(), h = getHeight();
-        String label = mProperties.name == null ? "" : mProperties.name;
-        float density = getResources().getDisplayMetrics().scaledDensity;
-        float captionSize = 11f * density;
-        float captionH = label.isEmpty() ? 0f : Math.min(h * 0.32f, captionSize + 7f * density);
-        int imgH = Math.max(1, Math.round(h - captionH));
         if (bmp != null) {
-            float scale = Math.min((float) w / bmp.getWidth(), (float) imgH / bmp.getHeight());
+            float scale = Math.min((float) w / bmp.getWidth(), (float) h / bmp.getHeight());
             float dw = bmp.getWidth() * scale;
             float dh = bmp.getHeight() * scale;
             float dx = (w - dw) / 2f;
-            float dy = (imgH - dh) / 2f;
+            float dy = (h - dh) / 2f;
             canvas.drawBitmap(bmp, null, new RectF(dx, dy, dx + dw, dy + dh), mBitmapPaint);
         }
-        if (!label.isEmpty()) {
-            canvas.drawRect(0, h - captionH, w, h, mCaptionBgPaint);
-            float size = Math.min(captionSize, Math.max(9f, captionH * 0.70f));
+        // Presets with their own Bedrock glyph need no text. Only user-made / blank buttons show a label,
+        // and the label is drawn inside the button itself instead of a caption strip underneath.
+        String norm = HgsBedrockIcons.normalizeId(icon);
+        boolean customLabel = "hgs_blank".equals(norm);
+        String label = mProperties.name == null ? "" : mProperties.name.trim();
+        if (customLabel && !label.isEmpty()) {
+            float density = getResources().getDisplayMetrics().scaledDensity;
+            mCaptionTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            mCaptionShadowPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            mCaptionTextPaint.setTextAlign(Paint.Align.CENTER);
+            mCaptionShadowPaint.setTextAlign(Paint.Align.CENTER);
+            float size = Math.min(15f * density, Math.max(10f * density, h * 0.30f));
             mCaptionTextPaint.setTextSize(size);
             mCaptionShadowPaint.setTextSize(size);
-            float tw = mCaptionTextPaint.measureText(label);
-            float tx = (w - tw) / 2f;
-            float ty = h - captionH / 2f - (mCaptionTextPaint.descent() + mCaptionTextPaint.ascent()) / 2f;
-            canvas.drawText(label, tx + 1f, ty + 1f, mCaptionShadowPaint);
+            float maxTextW = Math.max(8f, w * 0.84f);
+            while (mCaptionTextPaint.measureText(label) > maxTextW && size > 8f * density) {
+                size -= 1f * density;
+                mCaptionTextPaint.setTextSize(size);
+                mCaptionShadowPaint.setTextSize(size);
+            }
+            if (mCaptionTextPaint.measureText(label) > w) {
+                label = label.substring(0, Math.max(1, label.length() - 1)) + "…";
+            }
+            float tx = w / 2f;
+            float ty = h / 2f - (mCaptionTextPaint.descent() + mCaptionTextPaint.ascent()) / 2f;
+            mCaptionShadowPaint.setStyle(Paint.Style.FILL);
+            canvas.drawText(label, tx + 1f, ty + 1.5f, mCaptionShadowPaint);
+            // soft outline for readability over the plate texture
+            mCaptionShadowPaint.setStyle(Paint.Style.STROKE);
+            mCaptionShadowPaint.setStrokeWidth(Math.max(2f, size * 0.12f));
+            mCaptionShadowPaint.setColor(0xCC000000);
+            canvas.drawText(label, tx, ty, mCaptionShadowPaint);
+            mCaptionShadowPaint.setStyle(Paint.Style.FILL);
+            mCaptionShadowPaint.setColor(0xCC000000);
             canvas.drawText(label, tx, ty, mCaptionTextPaint);
         }
         if (active) {

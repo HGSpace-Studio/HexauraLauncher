@@ -8,7 +8,7 @@
     <string name="login_online_username_hint">用戶名</string>
     <string name="login_online_login_label">登入</string>
     <!-- Hint -->
-    <string name="hint_control_mapping">"點按頂部中央齒輪以打開上下文菜單⚙\n點擊按鈕進行自訂：編輯、調整大小、刪除或更改其按鍵綁定。"</string>
+    <string name="hint_control_mapping">點擊按鍵編輯 · 點擊或拖動右側浮窗球打開選單</string>
     <!-- Warnings -->
     <string name="warning_remove_account">此帳號將被移除！</string>
     <!-- AlertDialog title -->

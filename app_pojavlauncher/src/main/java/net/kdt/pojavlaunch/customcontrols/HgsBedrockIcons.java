@@ -77,7 +77,7 @@ public final class HgsBedrockIcons {
             "new_dismount_dismount_horse"
     };
     private static final String[] LABELS = {
-            "空白贴图",
+            "自定义文字",
             "鼠标",
             "键盘",
             "设置",

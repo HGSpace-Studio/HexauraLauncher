@@ -1,19 +1,16 @@
 package net.kdt.pojavlaunch.customcontrols.handleview;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
-import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.text.Editable;
-import android.text.InputType;
-import android.text.TextWatcher;
+import android.graphics.drawable.StateListDrawable;
+import android.view.Gravity;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.HorizontalScrollView;
+import android.view.Window;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import net.kdt.pojavlaunch.LwjglGlfwKeycode;
@@ -24,7 +21,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** Standard on-screen keyboard picker for binding control buttons to keyboard/mouse keys. */
+/** Floating full standard landscape keyboard picker for binding control buttons to keys / mouse. */
 public final class HgsKeyPickerDialog {
     public interface Listener {
         void onKeySelected(int keycode, String label);
@@ -91,11 +88,11 @@ public final class HgsKeyPickerDialog {
     public static String displayName(int keycode) {
         switch (keycode) {
             case ControlData.SPECIALBTN_KEYBOARD: return "键盘开关";
-            case ControlData.SPECIALBTN_TOGGLECTRL: return "切换按键显示";
+            case ControlData.SPECIALBTN_TOGGLECTRL: return "模式切换";
             case ControlData.SPECIALBTN_MOUSEPRI: return "鼠标左键";
             case ControlData.SPECIALBTN_MOUSESEC: return "鼠标右键";
             case ControlData.SPECIALBTN_MOUSEMID: return "鼠标中键";
-            case ControlData.SPECIALBTN_VIRTUALMOUSE: return "虚拟鼠标";
+            case ControlData.SPECIALBTN_VIRTUALMOUSE: return "鼠标显示";
             case ControlData.SPECIALBTN_SCROLLUP: return "滚轮上";
             case ControlData.SPECIALBTN_SCROLLDOWN: return "滚轮下";
             case ControlData.SPECIALBTN_MENU: return "游戏菜单";
@@ -113,219 +110,240 @@ public final class HgsKeyPickerDialog {
         return v == null ? LwjglGlfwKeycode.GLFW_KEY_UNKNOWN : v;
     }
 
-    public static void show(Context context, int slot, int currentKey, Listener listener) {
-        float d = context.getResources().getDisplayMetrics().density;
-        LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding((int)(14*d), (int)(10*d), (int)(14*d), (int)(8*d));
-
-        TextView tip = new TextView(context);
-        tip.setText("键盘映射 · 第 " + (slot + 1) + " 个按键（点击下方键盘，或直接用输入法打字）");
-        tip.setTextColor(0xFFF5D9A6);
-        tip.setTextSize(14f);
-        root.addView(tip);
-
-        EditText input = new EditText(context);
-        input.setHint("点这里唤起系统键盘：输入 A / E / F5 / space / shift ...");
-        input.setHintTextColor(0xFF888888);
-        input.setTextColor(Color.WHITE);
-        input.setSingleLine(true);
-        input.setTextSize(14f);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        root.addView(input, ilp);
-
-        ScrollView scroll = new ScrollView(context);
-        scroll.addView(root);
-        AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle("选择按键映射")
-                .setView(scroll)
-                .setNegativeButton("取消", null)
-                .create();
-
-        input.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) {
-                String text = s.toString().trim();
-                if (text.isEmpty()) return;
-                Integer code = parseTypedKey(text);
-                if (code != null) {
-                    input.setText("");
-                    listener.onKeySelected(code, displayName(code));
-                    dialog.dismiss();
-                }
-            }
-        });
-        input.setOnClickListener(v -> {
-            InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
-        });
-
-        addSection(root, context, "键盘");
-        addRow(root, context, new String[][]{
-                {"Esc", "GLFW_KEY_ESCAPE"}, {"F1", "GLFW_KEY_F1"}, {"F2", "GLFW_KEY_F2"}, {"F3", "GLFW_KEY_F3"},
-                {"F4", "GLFW_KEY_F4"}, {"F5", "GLFW_KEY_F5"}, {"F6", "GLFW_KEY_F6"}, {"F7", "GLFW_KEY_F7"},
-                {"F8", "GLFW_KEY_F8"}, {"F9", "GLFW_KEY_F9"}, {"F10", "GLFW_KEY_F10"}, {"F11", "GLFW_KEY_F11"},
-                {"F12", "GLFW_KEY_F12"}, {"退格", "GLFW_KEY_BACKSPACE"}
-        }, currentKey, listener, dialog);
-        addRow(root, context, new String[][]{
-                {"Tab", "GLFW_KEY_TAB"}, {"Q", "GLFW_KEY_Q"}, {"W", "GLFW_KEY_W"}, {"E", "GLFW_KEY_E"},
-                {"R", "GLFW_KEY_R"}, {"T", "GLFW_KEY_T"}, {"Y", "GLFW_KEY_Y"}, {"U", "GLFW_KEY_U"},
-                {"I", "GLFW_KEY_I"}, {"O", "GLFW_KEY_O"}, {"P", "GLFW_KEY_P"}, {"[", "GLFW_KEY_LEFT_BRACKET"},
-                {"]", "GLFW_KEY_RIGHT_BRACKET"}, {"\\", "GLFW_KEY_BACKSLASH"}
-        }, currentKey, listener, dialog);
-        addRow(root, context, new String[][]{
-                {"Caps", "GLFW_KEY_CAPS_LOCK"}, {"A", "GLFW_KEY_A"}, {"S", "GLFW_KEY_S"}, {"D", "GLFW_KEY_D"},
-                {"F", "GLFW_KEY_F"}, {"G", "GLFW_KEY_G"}, {"H", "GLFW_KEY_H"}, {"J", "GLFW_KEY_J"},
-                {"K", "GLFW_KEY_K"}, {"L", "GLFW_KEY_L"}, {";", "GLFW_KEY_SEMICOLON"}, {"'", "GLFW_KEY_APOSTROPHE"},
-                {"回车", "GLFW_KEY_ENTER"}
-        }, currentKey, listener, dialog);
-        addRow(root, context, new String[][]{
-                {"左Shift", "GLFW_KEY_LEFT_SHIFT"}, {"Z", "GLFW_KEY_Z"}, {"X", "GLFW_KEY_X"}, {"C", "GLFW_KEY_C"},
-                {"V", "GLFW_KEY_V"}, {"B", "GLFW_KEY_B"}, {"N", "GLFW_KEY_N"}, {"M", "GLFW_KEY_M"},
-                {",", "GLFW_KEY_COMMA"}, {".", "GLFW_KEY_PERIOD"}, {"/", "GLFW_KEY_SLASH"},
-                {"右Shift", "GLFW_KEY_RIGHT_SHIFT"}, {"↑", "GLFW_KEY_UP"}
-        }, currentKey, listener, dialog);
-        addRow(root, context, new String[][]{
-                {"左Ctrl", "GLFW_KEY_LEFT_CONTROL"}, {"左Alt", "GLFW_KEY_LEFT_ALT"}, {"空格", "GLFW_KEY_SPACE"},
-                {"右Alt", "GLFW_KEY_RIGHT_ALT"}, {"右Ctrl", "GLFW_KEY_RIGHT_CONTROL"},
-                {"←", "GLFW_KEY_LEFT"}, {"↓", "GLFW_KEY_DOWN"}, {"→", "GLFW_KEY_RIGHT"}
-        }, currentKey, listener, dialog);
-        addRow(root, context, new String[][]{
-                {"1", "GLFW_KEY_1"}, {"2", "GLFW_KEY_2"}, {"3", "GLFW_KEY_3"}, {"4", "GLFW_KEY_4"},
-                {"5", "GLFW_KEY_5"}, {"6", "GLFW_KEY_6"}, {"7", "GLFW_KEY_7"}, {"8", "GLFW_KEY_8"},
-                {"9", "GLFW_KEY_9"}, {"0", "GLFW_KEY_0"}, {"Insert", "GLFW_KEY_INSERT"}, {"Delete", "GLFW_KEY_DELETE"},
-                {"Home", "GLFW_KEY_HOME"}, {"End", "GLFW_KEY_END"}, {"PgUp", "GLFW_KEY_PAGE_UP"}, {"PgDn", "GLFW_KEY_PAGE_DOWN"}
-        }, currentKey, listener, dialog);
-
-        addSection(root, context, "鼠标");
-        addSpecialRow(root, context, new String[][]{
-                {"鼠标左键", String.valueOf(ControlData.SPECIALBTN_MOUSEPRI)},
-                {"鼠标中键", String.valueOf(ControlData.SPECIALBTN_MOUSEMID)},
-                {"鼠标右键", String.valueOf(ControlData.SPECIALBTN_MOUSESEC)},
-                {"滚轮上", String.valueOf(ControlData.SPECIALBTN_SCROLLUP)},
-                {"滚轮下", String.valueOf(ControlData.SPECIALBTN_SCROLLDOWN)},
-                {"后退", String.valueOf(ControlData.SPECIALBTN_MOUSEBCK)},
-                {"前进", String.valueOf(ControlData.SPECIALBTN_MOUSEFWD)}
-        }, currentKey, listener, dialog);
-
-        addSection(root, context, "特殊功能");
-        addSpecialRow(root, context, new String[][]{
-                {"键盘开关", String.valueOf(ControlData.SPECIALBTN_KEYBOARD)},
-                {"切换按键显示", String.valueOf(ControlData.SPECIALBTN_TOGGLECTRL)},
-                {"虚拟鼠标", String.valueOf(ControlData.SPECIALBTN_VIRTUALMOUSE)},
-                {"游戏菜单", String.valueOf(ControlData.SPECIALBTN_MENU)},
-                {"清除映射", String.valueOf(LwjglGlfwKeycode.GLFW_KEY_UNKNOWN)}
-        }, currentKey, listener, dialog);
-
-        dialog.show();
+    private static int dp(Context ctx, float v) {
+        return Math.round(v * ctx.getResources().getDisplayMetrics().density);
     }
 
-    private static Integer parseTypedKey(String text) {
-        String t = text.trim().toLowerCase(Locale.ROOT);
-        if (t.length() == 1) {
-            char c = t.charAt(0);
-            if (c >= 'a' && c <= 'z') { Integer v = NAME_TO_VALUE.get("GLFW_KEY_" + Character.toUpperCase(c)); if (v != null) return v; }
-            if (c >= '0' && c <= '9') { Integer v = NAME_TO_VALUE.get("GLFW_KEY_" + c); if (v != null) return v; }
-            switch (c) {
-                case ' ': return key("GLFW_KEY_SPACE");
-                case '-': return key("GLFW_KEY_MINUS");
-                case '=': return key("GLFW_KEY_EQUAL");
-                case '[': return key("GLFW_KEY_LEFT_BRACKET");
-                case ']': return key("GLFW_KEY_RIGHT_BRACKET");
-                case '\\': return key("GLFW_KEY_BACKSLASH");
-                case ';': return key("GLFW_KEY_SEMICOLON");
-                case '\'': return key("GLFW_KEY_APOSTROPHE");
-                case ',': return key("GLFW_KEY_COMMA");
-                case '.': return key("GLFW_KEY_PERIOD");
-                case '/': return key("GLFW_KEY_SLASH");
-            }
-        }
-        String up = t.toUpperCase(Locale.ROOT).replace(' ', '_');
-        if (up.equals("ESC")) up = "ESCAPE";
-        if (up.equals("回车")) return key("GLFW_KEY_ENTER");
-        if (up.equals("空格")) return key("GLFW_KEY_SPACE");
-        if (up.equals("退格")) return key("GLFW_KEY_BACKSPACE");
-        if (up.equals("SHIFT")) return key("GLFW_KEY_LEFT_SHIFT");
-        if (up.equals("CTRL") || up.equals("CONTROL")) return key("GLFW_KEY_LEFT_CONTROL");
-        if (up.equals("ALT")) return key("GLFW_KEY_LEFT_ALT");
-        Integer v = NAME_TO_VALUE.get("GLFW_KEY_" + up);
-        if (v != null) return v;
-        return null;
+    private static Drawable keyBackground(Context ctx, boolean selected, boolean accent) {
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int color = selected ? 0xFFF0BE62 : (accent ? 0xFF27231E : 0xFF2F2C28);
+        int pressed = selected ? 0xFFE2AD4F : 0xFF49443C;
+        int stroke = selected ? 0xFFFFFFFF : (accent ? 0xFF7A6440 : 0xFF57524A);
+        GradientDrawable normal = new GradientDrawable();
+        normal.setCornerRadius(8 * d);
+        normal.setColor(color);
+        normal.setStroke(Math.max(1, dp(ctx, 1)), stroke);
+        GradientDrawable pr = new GradientDrawable();
+        pr.setCornerRadius(8 * d);
+        pr.setColor(pressed);
+        pr.setStroke(Math.max(1, dp(ctx, 1)), stroke);
+        StateListDrawable sl = new StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_pressed}, pr);
+        sl.addState(new int[]{}, normal);
+        return sl;
     }
 
-    private static void addSection(LinearLayout root, Context ctx, String title) {
+    private static TextView makeKey(Context ctx, String label, boolean selected, float heightDp, float textSp, boolean accent) {
         TextView tv = new TextView(ctx);
-        tv.setText(title);
-        tv.setTextColor(0xFF9FC49B);
-        tv.setTextSize(12f);
-        float d = ctx.getResources().getDisplayMetrics().density;
-        tv.setPadding(0, (int)(8 * d), 0, (int)(3 * d));
-        root.addView(tv);
+        tv.setText(label);
+        tv.setAllCaps(false);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTextSize(textSp);
+        tv.setTextColor(selected ? 0xFF1B1308 : (accent ? 0xFFF0D9A8 : 0xFFFFFFFF));
+        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tv.setIncludeFontPadding(false);
+        tv.setMinWidth(0);
+        tv.setMinimumWidth(0);
+        tv.setMinHeight(0);
+        tv.setMinimumHeight(0);
+        tv.setPadding(dp(ctx, 2), 0, dp(ctx, 2), 0);
+        tv.setBackground(keyBackground(ctx, selected, accent));
+        tv.setClickable(true);
+        tv.setFocusable(false);
+        return tv;
     }
 
-    private static Button makeKeyButton(Context ctx, String label, boolean selected, View.OnClickListener click) {
-        float d = ctx.getResources().getDisplayMetrics().density;
-        Button b = new Button(ctx);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextSize(11f);
-        b.setTextColor(selected ? 0xFF1A1208 : 0xFFFFFFFF);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumHeight(0);
-        b.setPadding((int)(5*d), 0, (int)(5*d), 0);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(6 * d);
-        bg.setColor(selected ? 0xFFF0BE62 : 0xFF2E2E2E);
-        bg.setStroke((int)(1*d), selected ? 0xFFFFFFFF : 0xFF777777);
-        b.setBackground(bg);
-        b.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (int)(32 * d)));
-        b.setOnClickListener(click);
-        return b;
+    private static void addKey(LinearLayout row, Context ctx, String label, int code, float weight,
+                               float heightDp, float textSp, int currentKey, Listener listener, Dialog dialog, boolean accent) {
+        TextView tv = makeKey(ctx, label, code == currentKey, heightDp, textSp, accent);
+        tv.setOnClickListener(v -> {
+            listener.onKeySelected(code, displayName(code));
+            dialog.dismiss();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(ctx, heightDp), weight);
+        int m = dp(ctx, 2.5f);
+        lp.setMargins(m, dp(ctx, 3), m, 0);
+        row.addView(tv, lp);
     }
 
-    private static void addRow(LinearLayout root, Context ctx, String[][] keys, int currentKey, Listener listener, AlertDialog dialog) {
-        float d = ctx.getResources().getDisplayMetrics().density;
+    private static LinearLayout newRow(Context ctx) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        for (String[] pair : keys) {
-            int code = key(pair[1]);
-            Button b = makeKeyButton(ctx, pair[0], code == currentKey, v -> {
-                listener.onKeySelected(code, displayName(code));
-                dialog.dismiss();
-            });
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
-            lp.setMargins((int)(2*d), (int)(2*d), (int)(2*d), (int)(2*d));
-            row.addView(b, lp);
-        }
-        HorizontalScrollView hsv = new HorizontalScrollView(ctx);
-        hsv.setHorizontalScrollBarEnabled(false);
-        hsv.addView(row);
-        root.addView(hsv);
+        row.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return row;
     }
 
-    private static void addSpecialRow(LinearLayout root, Context ctx, String[][] keys, int currentKey, Listener listener, AlertDialog dialog) {
-        float d = ctx.getResources().getDisplayMetrics().density;
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        for (String[] pair : keys) {
-            int code = Integer.parseInt(pair[1]);
-            Button b = makeKeyButton(ctx, pair[0], code == currentKey, v -> {
-                listener.onKeySelected(code, displayName(code));
-                dialog.dismiss();
-            });
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
-            lp.setMargins((int)(2*d), (int)(2*d), (int)(2*d), (int)(2*d));
-            row.addView(b, lp);
+    public static void show(Context context, int slot, int currentKey, Listener listener) {
+        final Dialog dialog = new Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        FrameLayout overlay = new FrameLayout(context);
+        overlay.setBackgroundColor(0xB8000000);
+
+        LinearLayout panel = new LinearLayout(context);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setCornerRadius(dp(context, 22));
+        panelBg.setColor(0xFF1C1A17);
+        panelBg.setStroke(dp(context, 2), 0xFF6C5838);
+        panel.setBackground(panelBg);
+        panel.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 10));
+        panel.setElevation(dp(context, 14));
+
+        // ---- header: tabs + cancel (no instruction paragraphs)
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView tabKeyboard = makeKey(context, "键盘", true, 36, 16f, false);
+        TextView tabSpecial = makeKey(context, "鼠标 · 特殊", false, 36, 16f, false);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 36));
+        tlp.setMargins(dp(context, 2), 0, dp(context, 2), 0);
+        header.addView(tabKeyboard, tlp);
+        LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 36));
+        tlp2.setMargins(dp(context, 2), 0, dp(context, 2), 0);
+        header.addView(tabSpecial, tlp2);
+
+        View spacer = new View(context);
+        header.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView cancel = makeKey(context, "取消", false, 36, 15f, true);
+        cancel.setPadding(dp(context, 16), 0, dp(context, 16), 0);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        header.addView(cancel, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 36)));
+        panel.addView(header, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // ---- keyboard page
+        LinearLayout keyboardPage = new LinearLayout(context);
+        keyboardPage.setOrientation(LinearLayout.VERTICAL);
+        keyboardPage.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        final float MAIN_H = 50f, F_H = 34f, MAIN_TXT = 17f, F_TXT = 12.5f;
+
+        LinearLayout fRow = newRow(context);
+        addKey(fRow, context, "Esc", key("GLFW_KEY_ESCAPE"), 1.25f, F_H, F_TXT, currentKey, listener, dialog, false);
+        for (int i = 1; i <= 12; i++) {
+            addKey(fRow, context, "F" + i, key("GLFW_KEY_F" + i), 1f, F_H, F_TXT, currentKey, listener, dialog, false);
         }
-        HorizontalScrollView hsv = new HorizontalScrollView(ctx);
-        hsv.setHorizontalScrollBarEnabled(false);
-        hsv.addView(row);
-        root.addView(hsv);
+        keyboardPage.addView(fRow);
+
+        LinearLayout numRow = newRow(context);
+        String[] numLabels = {"`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="};
+        String[] numCodes = {"GRAVE_ACCENT", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "MINUS", "EQUAL"};
+        for (int i = 0; i < numLabels.length; i++) {
+            String nm = numCodes[i];
+            String glfw = nm.length() == 1 && Character.isDigit(nm.charAt(0)) ? "GLFW_KEY_" + nm
+                    : (nm.equals("GRAVE_ACCENT") ? "GLFW_KEY_GRAVE_ACCENT" : "GLFW_KEY_" + nm);
+            addKey(numRow, context, numLabels[i], key(glfw), 1f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        }
+        addKey(numRow, context, "⌫", key("GLFW_KEY_BACKSPACE"), 1.8f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        keyboardPage.addView(numRow);
+
+        LinearLayout qRow = newRow(context);
+        addKey(qRow, context, "Tab", key("GLFW_KEY_TAB"), 1.35f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        String[] qLabels = {"Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\"};
+        String[] qCodes = {"Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "LEFT_BRACKET", "RIGHT_BRACKET", "BACKSLASH"};
+        for (int i = 0; i < qLabels.length; i++) {
+            String glfw = qCodes[i].length() == 1 ? "GLFW_KEY_" + qCodes[i] : "GLFW_KEY_" + qCodes[i];
+            addKey(qRow, context, qLabels[i], key(glfw), 1f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        }
+        keyboardPage.addView(qRow);
+
+        LinearLayout aRow = newRow(context);
+        addKey(aRow, context, "Caps", key("GLFW_KEY_CAPS_LOCK"), 1.5f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        String[] aLabels = {"A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"};
+        String[] aCodes = {"A", "S", "D", "F", "G", "H", "J", "K", "L", "SEMICOLON", "APOSTROPHE"};
+        for (int i = 0; i < aLabels.length; i++) {
+            addKey(aRow, context, aLabels[i], key("GLFW_KEY_" + aCodes[i]), 1f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        }
+        addKey(aRow, context, "回车", key("GLFW_KEY_ENTER"), 1.7f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        keyboardPage.addView(aRow);
+
+        LinearLayout zRow = newRow(context);
+        addKey(zRow, context, "Shift", key("GLFW_KEY_LEFT_SHIFT"), 1.7f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        String[] zLabels = {"Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"};
+        String[] zCodes = {"Z", "X", "C", "V", "B", "N", "M", "COMMA", "PERIOD", "SLASH"};
+        for (int i = 0; i < zLabels.length; i++) {
+            addKey(zRow, context, zLabels[i], key("GLFW_KEY_" + zCodes[i]), 1f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        }
+        addKey(zRow, context, "Shift", key("GLFW_KEY_RIGHT_SHIFT"), 1.7f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(zRow, context, "↑", key("GLFW_KEY_UP"), 0.9f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        keyboardPage.addView(zRow);
+
+        LinearLayout bRow = newRow(context);
+        addKey(bRow, context, "Ctrl", key("GLFW_KEY_LEFT_CONTROL"), 1.2f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "Alt", key("GLFW_KEY_LEFT_ALT"), 1.0f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "空格", key("GLFW_KEY_SPACE"), 4.2f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "Alt", key("GLFW_KEY_RIGHT_ALT"), 1.0f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "Ctrl", key("GLFW_KEY_RIGHT_CONTROL"), 1.2f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "←", key("GLFW_KEY_LEFT"), 0.9f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "↓", key("GLFW_KEY_DOWN"), 0.9f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        addKey(bRow, context, "→", key("GLFW_KEY_RIGHT"), 0.9f, MAIN_H, MAIN_TXT, currentKey, listener, dialog, false);
+        keyboardPage.addView(bRow);
+
+        panel.addView(keyboardPage);
+
+        // ---- mouse / special page
+        LinearLayout specialPage = new LinearLayout(context);
+        specialPage.setOrientation(LinearLayout.VERTICAL);
+        specialPage.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        specialPage.setVisibility(View.GONE);
+
+        final float SP_H = 58f, SP_TXT = 18f;
+        LinearLayout s1 = newRow(context);
+        addKey(s1, context, "鼠标左键", ControlData.SPECIALBTN_MOUSEPRI, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s1, context, "鼠标中键", ControlData.SPECIALBTN_MOUSEMID, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s1, context, "鼠标右键", ControlData.SPECIALBTN_MOUSESEC, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s1, context, "滚轮上", ControlData.SPECIALBTN_SCROLLUP, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        specialPage.addView(s1);
+
+        LinearLayout s2 = newRow(context);
+        addKey(s2, context, "滚轮下", ControlData.SPECIALBTN_SCROLLDOWN, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s2, context, "鼠标后退", ControlData.SPECIALBTN_MOUSEBCK, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s2, context, "鼠标前进", ControlData.SPECIALBTN_MOUSEFWD, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        specialPage.addView(s2);
+
+        LinearLayout s3 = newRow(context);
+        addKey(s3, context, "键盘开关", ControlData.SPECIALBTN_KEYBOARD, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s3, context, "模式切换", ControlData.SPECIALBTN_TOGGLECTRL, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s3, context, "鼠标显示", ControlData.SPECIALBTN_VIRTUALMOUSE, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        addKey(s3, context, "游戏菜单", ControlData.SPECIALBTN_MENU, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        specialPage.addView(s3);
+
+        LinearLayout s4 = newRow(context);
+        addKey(s4, context, "清除映射", LwjglGlfwKeycode.GLFW_KEY_UNKNOWN, 1f, SP_H, SP_TXT, currentKey, listener, dialog, true);
+        specialPage.addView(s4);
+
+        panel.addView(specialPage);
+
+        final boolean[] onKeyboard = {true};
+        View.OnClickListener tabClick = v -> {
+            boolean wantKeyboard = (v == tabKeyboard);
+            onKeyboard[0] = wantKeyboard;
+            keyboardPage.setVisibility(wantKeyboard ? View.VISIBLE : View.GONE);
+            specialPage.setVisibility(wantKeyboard ? View.GONE : View.VISIBLE);
+            styleTab(tabKeyboard, wantKeyboard);
+            styleTab(tabSpecial, !wantKeyboard);
+        };
+        tabKeyboard.setOnClickListener(tabClick);
+        tabSpecial.setOnClickListener(tabClick);
+
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        plp.setMargins(dp(context, 14), dp(context, 6), dp(context, 14), dp(context, 6));
+        overlay.addView(panel, plp);
+        dialog.setContentView(overlay);
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+    }
+
+    private static void styleTab(TextView tab, boolean selected) {
+        Context ctx = tab.getContext();
+        tab.setBackground(keyBackground(ctx, selected, false));
+        tab.setTextColor(selected ? 0xFF1B1308 : 0xFFFFFFFF);
     }
 
     private HgsKeyPickerDialog() {}
