@@ -26,6 +26,10 @@ public final class HgsBootstrap {
     private static final String PACK_ASSET = "hlauncher/xiaoxie-1.0.mrpack";
     private static final String PACK_NAME = "小蟹优化-1.0";
     private static final String PREF_DONE = "hgs_bundled_pack_v1";
+    private static final String PREF_MAINMENU_VER = "hgs_mainmenu_ui_ver";
+    private static final int MAINMENU_VER = 120;
+    private static final String MAINMENU_ASSET = "hlauncher/hgspace-mainmenu-1.2.0.jar";
+    private static final String MAINMENU_FILE = "hgspace-mainmenu-1.2.0.jar";
 
     private HgsBootstrap() {
     }
@@ -87,6 +91,50 @@ public final class HgsBootstrap {
                         Toast.makeText(activity, "内置整合包安装失败: " + throwable.getMessage(), Toast.LENGTH_LONG).show());
             }
         });
+    }
+
+    /** Push the updated HGSpace main-menu UI mod into already-installed 小蟹优化 instances. */
+    public static void ensureMainMenuUpdated(LauncherActivity activity) {
+        SharedPreferences pref = LauncherPreferences.DEFAULT_PREF;
+        if (pref == null || pref.getInt(PREF_MAINMENU_VER, 0) >= MAINMENU_VER) return;
+        try {
+            LauncherProfiles.load();
+            if (LauncherProfiles.mainProfileJson == null || LauncherProfiles.mainProfileJson.profiles == null) return;
+            boolean updatedAny = false;
+            for (Map.Entry<String, MinecraftProfile> entry : LauncherProfiles.mainProfileJson.profiles.entrySet()) {
+                MinecraftProfile profile = entry.getValue();
+                if (profile == null) continue;
+                String name = profile.name == null ? "" : profile.name;
+                String dir = profile.gameDir == null ? "" : profile.gameDir;
+                if (!name.contains("小蟹优化") && !dir.contains("小蟹优化")) continue;
+                File gameDir = Tools.getGameDirPath(profile);
+                File modsDir = new File(gameDir, "mods");
+                if (!modsDir.exists() && !modsDir.mkdirs()) continue;
+                File target = new File(modsDir, MAINMENU_FILE);
+                File[] existing = modsDir.listFiles((d, n) -> n.startsWith("hgspace-mainmenu-") && n.endsWith(".jar"));
+                if (existing != null) {
+                    for (File old : existing) {
+                        if (!old.getName().equals(MAINMENU_FILE)) {
+                            try { old.delete(); } catch (Throwable ignored) {}
+                        }
+                    }
+                }
+                if (!target.exists() || target.length() < 1000) {
+                    try (InputStream in = activity.getAssets().open(MAINMENU_ASSET);
+                         OutputStream out = new FileOutputStream(target)) {
+                        byte[] buffer = new byte[16384];
+                        int read;
+                        while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                    }
+                }
+                updatedAny = true;
+            }
+            if (updatedAny || pref.getBoolean(PREF_DONE, false)) {
+                pref.edit().putInt(PREF_MAINMENU_VER, MAINMENU_VER).apply();
+            }
+        } catch (Throwable throwable) {
+            Log.w(TAG, "Unable to update hgspace-mainmenu mod", throwable);
+        }
     }
 
     private static String findProfileKey() {

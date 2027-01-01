@@ -1,3 +1,17 @@
+# Hexaura Launcher 1.6.5
+
+## 下载
+
+- `HexauraLauncher-1.6.5.apk`（380,294,686 字节，约 363 MB，Android 7.0+，arm64 推荐）
+- SHA-256：`39bd3e8463aa420ab21cedeeb1dab462004d76e42b2ef3069ec8d31219f34c07`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 移除 1.6.4 的调试信息条；保留 TextureView 横屏修复（Android 17 / OriginOS 真机已验证画面方向正常）。
+- 更新内置主界面模组 hgspace-mainmenu 1.2.0：放大主界面按钮、Logo、右侧 3D 皮肤与底部按钮，观感更充实；升级启动器后会自动更新已安装小蟹优化整合包内的旧版主界面模组。
+
+
 # Hexaura Launcher 1.6.4
 
 ## 下载

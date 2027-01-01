@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.6.4 >/dev/null 2>&1; then
+          if gh release view v1.6.5 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            YfRXd mbRkZ aGpLv Zyv3V Msd1D b6jOk W7FKP DRYzu 4XWfv 2IeJd 7u11c 6VR0s
-            HRP0t LwJ0h Jq2Tl xvqCq A7sD2 XtuZT xHJlP Geo4k DTtx1 Gx33h KhKxc
+            4gXZT fNrcB gNyBU XOxy2 q10lq RdjVK aL6Qp HAeHv 0Sx3P aRYO9 zEfVZ gpRVN
+            3NMGa nZ2oT Xi0IS rID00 MSCUZ tdIDw zoWYV cXuJU G0fmw 4kYJK 4LEfb
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 22); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.6.4.apk
-          echo "0a6f3a93308a89b172e875058fa2087e6106993c87aa5998ecd1996ad519463d  HexauraLauncher-1.6.4.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.6.5.apk
+          echo "39bd3e8463aa420ab21cedeeb1dab462004d76e42b2ef3069ec8d31219f34c07  HexauraLauncher-1.6.5.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.6.4 \
-            HexauraLauncher-1.6.4.apk \
-            --title "Hexaura Launcher 1.6.4 · 改用 TextureView 修复 Android 17 横屏旋转" \
+          gh release create v1.6.5 \
+            HexauraLauncher-1.6.5.apk \
+            --title "Hexaura Launcher 1.6.5 · 移除调试条并放大哈蟹岛主界面 UI" \
             --notes-file docs/RELEASE_NOTES.md

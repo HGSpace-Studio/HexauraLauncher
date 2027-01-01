@@ -694,13 +694,6 @@ typedef SDL_Window *(*sdlGetWindowFromEventFn)(const SDL_Event *);
 typedef SDL_Window *(*sdlGetWindowFromIDFn)(SDL_WindowID);
 typedef void *(*sdlLoadFunctionFn)(void *, const char *);
 typedef void *(*sdlEglGetProcAddressFn)(const char *);
-typedef bool (*sdlGetWindowSizeInPixelsFn)(SDL_Window *, int *, int *);
-static sdlGetWindowSizeInPixelsFn p_SDL_GetWindowSizeInPixels = NULL;
-static bool proxy_SDL_GetWindowSizeInPixels(SDL_Window *window, int *w, int *h) {
-    bool r = p_SDL_GetWindowSizeInPixels(window, w, h);
-    LOGI("SDL_Hook: GetWindowSizeInPixels -> %dx%d", w ? *w : -1, h ? *h : -1);
-    return r;
-}
 
 static sdlLoadFunctionFn p_SDL_LoadFunction = NULL;
 static sdlEglGetProcAddressFn p_SDL_EGLGetProcAddress = NULL;
@@ -783,10 +776,6 @@ void *sdlDlsymProxy(const char *symbol, void *real) {
     if (strcmp(symbol, "SDL_GetWindowFromID") == 0) {
         if (p_SDL_GetWindowFromID == NULL) p_SDL_GetWindowFromID = (sdlGetWindowFromIDFn) real;
         return (void *) proxy_SDL_GetWindowFromID;
-    }
-    if (strcmp(symbol, "SDL_GetWindowSizeInPixels") == 0) {
-        if (p_SDL_GetWindowSizeInPixels == NULL) p_SDL_GetWindowSizeInPixels = (sdlGetWindowSizeInPixelsFn) real;
-        return (void *) proxy_SDL_GetWindowSizeInPixels;
     }
     if (strcmp(symbol, "SDL_LoadFunction") == 0) {
         if (p_SDL_LoadFunction == NULL) p_SDL_LoadFunction = (sdlLoadFunctionFn) real;

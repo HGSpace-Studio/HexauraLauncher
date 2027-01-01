@@ -373,6 +373,7 @@ public class LauncherActivity extends BaseActivity {
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
 
         HgsBootstrap.ensureInstalled(this);
+        HgsBootstrap.ensureMainMenuUpdated(this);
     }
 
     @Override
