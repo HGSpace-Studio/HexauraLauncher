@@ -22,7 +22,7 @@ public class HgsPlayTimeActivity extends HgsPortraitActivity {
         super.onCreate(savedInstanceState);
         LinearLayout root = HgsUi.column(this);
         root.setBackgroundColor(HgsUi.BG);
-        root.addView(HgsUi.topBar(this, "游玩时长统计", true, true, true));
+        root.addView(HgsUi.topBar(this, "游戏时长统计", true, true, true));
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         mContent = HgsUi.contentColumn(this);
@@ -46,18 +46,24 @@ public class HgsPlayTimeActivity extends HgsPortraitActivity {
         int launches = HgsPlayTimeManager.getLaunchCount(this);
         LinearLayout head = HgsUi.section(this);
         head.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView totalLabel = HgsUi.text(this, "累计游玩时长", 13f, HgsUi.MUTED, false);
+        TextView totalLabel = HgsUi.text(this, "累计游戏时长", 13f, HgsUi.MUTED, false);
         head.addView(totalLabel);
         TextView totalVal = HgsUi.text(this, HgsPlayTimeManager.format(total), 30f, HgsUi.GOLD_BRIGHT, true);
         totalVal.setPadding(0, HgsUi.dp(this, 8), 0, HgsUi.dp(this, 10));
         head.addView(totalVal);
-        TextView todayRow = HgsUi.text(this, "今日 " + HgsPlayTimeManager.format(today)
+        TextView todayRow = HgsUi.text(this, "今日游戏 " + HgsPlayTimeManager.format(today)
                 + (last > 0 ? " · 上次 " + HgsPlayTimeManager.formatShort(last) : ""), 13f, HgsUi.TEXT, false);
         head.addView(todayRow);
         TextView sub = HgsUi.text(this, "启动游戏 " + launches + " 次 · 平均每次 " + (launches > 0 ? HgsPlayTimeManager.format(total / launches) : "0 分钟"), 12f, HgsUi.MUTED, false);
         sub.setPadding(0, HgsUi.dp(this, 4), 0, 0);
         head.addView(sub);
         mContent.addView(head);
+
+        LinearLayout note = HgsUi.section(this);
+        TextView noteTv = HgsUi.text(this, "仅统计真正进入 Minecraft 游戏后的时间（游戏界面处于前台时累加），不包含在启动器中停留或游戏切到后台的时间。", 12f, HgsUi.MUTED, false);
+        noteTv.setLineSpacing(HgsUi.dp(this, 2), 1.12f);
+        note.addView(noteTv);
+        mContent.addView(note);
 
         LinkedHashMap<String, Long> profiles = HgsPlayTimeManager.getPerProfile(this);
         LinearLayout list = HgsUi.section(this);
@@ -97,7 +103,7 @@ public class HgsPlayTimeActivity extends HgsPortraitActivity {
         mContent.addView(list);
 
         LinearLayout resetCard = HgsUi.section(this);
-        resetCard.addView(HgsUi.rowButton(this, R.drawable.ic_zl_delete, "重置游玩统计", "清空累计时长、启动次数与按版本统计", () ->
+        resetCard.addView(HgsUi.rowButton(this, R.drawable.ic_zl_delete, "重置游戏时长统计", "清空累计时长、启动次数与按版本统计", () ->
                 new MaterialAlertDialogBuilder(this)
                         .setTitle("重置游玩统计")
                         .setMessage("确定清空所有游玩时长记录吗？")

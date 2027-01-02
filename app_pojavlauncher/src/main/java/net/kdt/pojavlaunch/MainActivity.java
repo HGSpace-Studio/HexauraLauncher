@@ -359,13 +359,18 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         contentFrame = findViewById(R.id.content_frame);
     }
 
+    private boolean mHgsPlayCountedLaunch = false;
+
     @Override
     public void onResume() {
         super.onResume();
         try {
             String prof = LauncherPreferences.DEFAULT_PREF != null
                     ? LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "default") : "default";
-            HgsPlayTimeManager.startSession(getApplicationContext(), prof);
+            // Only time spent in the game Activity counts. Increment launch count once per game launch,
+            // not every time the game returns from background.
+            HgsPlayTimeManager.startSession(getApplicationContext(), prof, !mHgsPlayCountedLaunch);
+            mHgsPlayCountedLaunch = true;
         } catch (Throwable ignored) {}
         if(PREF_ENABLE_GYRO) mGyroControl.enable();
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, 1);

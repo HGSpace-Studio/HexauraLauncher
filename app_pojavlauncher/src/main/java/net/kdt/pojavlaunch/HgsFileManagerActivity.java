@@ -32,6 +32,9 @@ import java.util.Locale;
 /** Built-in file manager for the Minecraft game directory with text editor & image viewer. */
 public class HgsFileManagerActivity extends HgsPortraitActivity {
     public static final String EXTRA_PATH = "path";
+    public static final String EXTRA_SELECT_FOLDER = "select_folder";
+    public static final String EXTRA_SELECTED_PATH = "selected_path";
+    private boolean mSelectFolder = false;
     private static final String[] TEXT_EXT = {"txt", "json", "log", "properties", "cfg", "conf", "yml", "yaml",
             "toml", "ini", "md", "js", "ts", "html", "css", "xml", "sh", "lang", "mcmeta", "csv", "json5", "pdn"};
     private File mCurrentDir;
@@ -42,12 +45,13 @@ public class HgsFileManagerActivity extends HgsPortraitActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         String path = getIntent().getStringExtra(EXTRA_PATH);
+        mSelectFolder = getIntent().getBooleanExtra(EXTRA_SELECT_FOLDER, false);
         if (path == null) path = Tools.DIR_GAME_NEW;
         mCurrentDir = new File(path);
         if (!mCurrentDir.isDirectory()) mCurrentDir = new File(Tools.DIR_GAME_NEW);
         LinearLayout root = HgsUi.column(this);
         root.setBackgroundColor(HgsUi.BG);
-        root.addView(HgsUi.topBar(this, "文件管理", true, true, true));
+        root.addView(HgsUi.topBar(this, mSelectFolder ? "选择游戏目录" : "文件管理", true, true, !mSelectFolder));
         int pad = HgsUi.dp(this, 10);
         mPathView = HgsUi.text(this, "", 12f, HgsUi.MUTED, false);
         mPathView.setPadding(pad, HgsUi.dp(this, 6), pad, HgsUi.dp(this, 4));
@@ -56,6 +60,19 @@ public class HgsFileManagerActivity extends HgsPortraitActivity {
         root.addView(mPathView);
         LinearLayout actions = HgsUi.row(this);
         actions.setPadding(pad, 0, pad, HgsUi.dp(this, 6));
+        if (mSelectFolder) {
+            TextView choose = HgsUi.text(this, "✓ 选择当前文件夹", 13f, HgsUi.ON_PRIMARY, true);
+            choose.setPadding(HgsUi.dp(this, 12), HgsUi.dp(this, 7), HgsUi.dp(this, 12), HgsUi.dp(this, 7));
+            choose.setBackground(HgsUi.round(HgsUi.GOLD, HgsUi.GOLD, 16, this, 1));
+            choose.setOnClickListener(v -> {
+                Intent out = new Intent();
+                out.putExtra(EXTRA_SELECTED_PATH, mCurrentDir.getAbsolutePath());
+                setResult(RESULT_OK, out);
+                finish();
+            });
+            actions.addView(choose);
+            actions.addView(HgsUi.space(this, 0));
+        }
         actions.addView(chip("新建文件夹", v -> createFolderDialog()));
         actions.addView(HgsUi.space(this, 0));
         actions.addView(chip("新建文件", v -> createFileDialog()));

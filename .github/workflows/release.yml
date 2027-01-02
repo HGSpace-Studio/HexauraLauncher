@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2.7.3 >/dev/null 2>&1; then
+          if gh release view v2.8.0 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -50,32 +50,32 @@ jobs:
             done
             rm -rf "$dir"
           }
-          download_asset "HexauraLauncher-2.7.3.apk" \
-            O1ndQ TFdhR 6V0tE YZ27H ZbW6Q NXjHc LUZuq CvwWN JYYGq qec1A 3UTC6 LlBKi mxg8t xdsdD \
-            QuHjD 7n54I jx3Q2 6kP6Q DdmPU NJGYE 9klHv OlKx0
-          download_asset "HexauraLauncher-arm64-v8a-2.7.3.apk" \
-            O1ndQ Eidz2 J8gsc mDoSx H9YCq udSEM vuBsw LPFyy zXkht 8gDDV 4lX1f EKbDq YMydX vEA4I \
-            3sjhP h9exH uakiG fVaq6 4Vugd kcqqI
-          download_asset "HexauraLauncher-armeabi-v7a-2.7.3.apk" \
-            5r69b VVvpZ fmiO1 oplYM q2QgU iDnwi JLIgW 8oWxG GOStf ZDTVf 7Ad7L tfdIH GUj30 PfILv \
-            MhNBY 9gVB7 18Nje zuAnD JNf5f OdKd7
-          download_asset "HexauraLauncher-x86_64-2.7.3.apk" \
-            VDdm6 TGI3q kzohf 7OE9x D8lNE LoVlc 1QOHk 6RKKG maCbV p9GIx crHXI jssp3 C9X4y 3C7qY \
-            LLLH6 4lofW MiwNg AGjPP mbFg4 adT0P
-          echo "6c2e5ea3479d78a18b5bf7b58618cfcefe22eeb7753c6459be83bcfa57a104ff  HexauraLauncher-2.7.3.apk" | sha256sum -c -
-          echo "ad7fff5aba306eae340af831088f6c593fbae23ff0824f501ead43e12f5998ba  HexauraLauncher-arm64-v8a-2.7.3.apk" | sha256sum -c -
-          echo "0bb0e824066670d323dc86f843632bc15a724fd7eefab08eb67f50a6901d647a  HexauraLauncher-armeabi-v7a-2.7.3.apk" | sha256sum -c -
-          echo "69670b7323f554ece435c302f3dd08c6cc51d69555be7dd2e4fb32322112b176  HexauraLauncher-x86_64-2.7.3.apk" | sha256sum -c -
+          download_asset "HexauraLauncher-2.8.0.apk" \
+            gvsAQ 3L905 l8JN1 XPzMN LqnsW xO24B 6M11Z YVPDs oDBWc uxlnt kZlVU 8sRp9 pZy5w VXGvo \
+            8o8HB g7Kqy mMnxo TImdY iZbZf 0iQfn TQw8p QwcIY
+          download_asset "HexauraLauncher-arm64-v8a-2.8.0.apk" \
+            gvsAQ Z8AdJ 6WbeC 65v2t DMSNh x3lQ7 Nw8Bp HtUTq h02uk 8l2dh nJuTl 821Ax 1Bh2n w3JIs \
+            tk1e3 4rEMR 4onEX sBzvW yTE0T fJCTk
+          download_asset "HexauraLauncher-armeabi-v7a-2.8.0.apk" \
+            o4oDG XIGzm 8z6NO rCxQ1 FEZBi AteKw VgcQl Rl8tx w8wGm l22TG 65sT4 MueMo y1gwS NZMLw \
+            Sb9fK FMi0h 8F1NR Y0tQe k7hUs A7TRt
+          download_asset "HexauraLauncher-x86_64-2.8.0.apk" \
+            C8NEi KZiUY GaSoC JWWlw OleCu ACbya UhOjj 0GNMH 9vSIz pNLA1 ew7kp u8kWF cp6RO kOlVN \
+            AjCx8 aL7YD N1hs0 KvvSZ fknZz YRTSq
+          echo "c5556242876f5e9d1e76104529868358786c60c0c2b056fe90f2bea214768908  HexauraLauncher-2.8.0.apk" | sha256sum -c -
+          echo "5bc08efcf451297bc5591b030c22f5a0feada9dadcf0aaa66de5243d48b4969a  HexauraLauncher-arm64-v8a-2.8.0.apk" | sha256sum -c -
+          echo "b2e1fab1f69d26a6d9c8373048c14557bbe0b938080b8b3a0d09ca3bbc4ed733  HexauraLauncher-armeabi-v7a-2.8.0.apk" | sha256sum -c -
+          echo "e54dc243638215d08261e04c03148f4194137cf45d0db1a23cb56db7d110df0b  HexauraLauncher-x86_64-2.8.0.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.7.3 \
-            HexauraLauncher-2.7.3.apk \
-            HexauraLauncher-arm64-v8a-2.7.3.apk \
-            HexauraLauncher-armeabi-v7a-2.7.3.apk \
-            HexauraLauncher-x86_64-2.7.3.apk \
-            --title "Hexaura Launcher 2.7.3 · 正版官方披风管理、修复改名与账户健壮性" \
-            --notes-file docs/releases/2.7.3.md
+          gh release create v2.8.0 \
+            HexauraLauncher-2.8.0.apk \
+            HexauraLauncher-arm64-v8a-2.8.0.apk \
+            HexauraLauncher-armeabi-v7a-2.8.0.apk \
+            HexauraLauncher-x86_64-2.8.0.apk \
+            --title "Hexaura Launcher 2.8.0 · 主界面 3D 玩家皮肤、ZL2Plus 版本管理与游戏时长修正" \
+            --notes-file docs/releases/2.8.0.md

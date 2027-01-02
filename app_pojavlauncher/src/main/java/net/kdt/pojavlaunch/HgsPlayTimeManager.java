@@ -30,17 +30,23 @@ public final class HgsPlayTimeManager {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(new Date());
     }
 
-    public static synchronized void startSession(Context ctx, String profile) {
+    /**
+     * Begin an in-game timing segment. Only called from the game Activity (MainActivity),
+     * never from the launcher UI. countLaunch should be true only once per game launch.
+     */
+    public static synchronized void startSession(Context ctx, String profile, boolean countLaunch) {
         SharedPreferences p = sp(ctx);
         if (p.getLong(K_SESSION_START, 0L) != 0L) {
-            // Finalize a stale session left behind by a killed process before starting a new one.
+            // Finalize a stale segment left behind by a killed process before starting a new one.
             endSession(ctx);
+            p = sp(ctx);
         }
         String name = profile == null || profile.trim().isEmpty() ? "default" : profile.trim();
         long now = System.currentTimeMillis();
-        p.edit().putLong(K_SESSION_START, now)
-                .putString(K_SESSION_PROFILE, name)
-                .putInt(K_LAUNCHES, p.getInt(K_LAUNCHES, 0) + 1).apply();
+        SharedPreferences.Editor editor = p.edit().putLong(K_SESSION_START, now)
+                .putString(K_SESSION_PROFILE, name);
+        if (countLaunch) editor.putInt(K_LAUNCHES, p.getInt(K_LAUNCHES, 0) + 1);
+        editor.apply();
     }
 
     public static synchronized void endSession(Context ctx) {

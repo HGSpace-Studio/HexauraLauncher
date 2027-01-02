@@ -53,6 +53,7 @@ import java.util.zip.ZipOutputStream;
 
 /** ZL2Plus-style portrait download center: categories, filters, pagination, ID lookup, saves manager. */
 public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemAdapter.SearchResultCallback {
+    public static final String EXTRA_CATEGORY = "start_category";
     private static final String[] CATS = {"模组", "资源包", "存档", "光影包", "按ID搜索", "整合包"};
     private static final int[] CAT_ICONS = {
             R.drawable.ic_zl_mods, R.drawable.ic_zl_folder, R.drawable.ic_zl_saves,
@@ -126,7 +127,11 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         buildSearchPage();
         buildSavesPage();
         buildRail();
-        selectCategory(0);
+        int startCategory = getIntent() != null ? getIntent().getIntExtra(EXTRA_CATEGORY, 0) : 0;
+        if (startCategory < 0 || startCategory >= CATS.length) startCategory = 0;
+        mCategory = startCategory;
+        buildRail();
+        selectCategory(mCategory);
     }
 
     @Override

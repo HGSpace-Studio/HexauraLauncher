@@ -256,10 +256,16 @@ public final class HgsThemeManager {
             scrim.setBackgroundColor(Color.argb(alpha, Color.red(theme.bg), Color.green(theme.bg), Color.blue(theme.bg)));
         }
         ImageView logo = root.findViewById(R.id.home_account_avatar);
-        if (logo != null) logo.setBackground(rounded(theme.variant, theme.outline, 16, context, 1));
+        if (logo != null) logo.setBackground(rounded(theme.variant, theme.outline, 14, context, 1));
         colorText(root.findViewById(R.id.home_account_name), theme.text);
         colorText(root.findViewById(R.id.home_account_type), theme.secondary);
         tintImage(root.findViewById(R.id.home_account_chevron), theme.primary);
+        styleCard(root, R.id.home_account_card, theme, context);
+        View accCardView = root.findViewById(R.id.home_account_card);
+        if (accCardView instanceof MaterialCardView) {
+            ((MaterialCardView) accCardView).setRadius(dp(context, 24));
+        }
+        colorText(root.findViewById(R.id.home_skin_hint), theme.secondary);
         styleCard(root, R.id.servers_card, theme, context);
         styleCard(root, R.id.saves_card, theme, context);
         styleCard(root, R.id.resource_center_button, theme, context);

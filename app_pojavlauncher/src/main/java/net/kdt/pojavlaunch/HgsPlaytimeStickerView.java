@@ -183,11 +183,11 @@ public class HgsPlaytimeStickerView extends FrameLayout {
         long total = HgsPlayTimeManager.getTotalMillis(ctx);
         long today = HgsPlayTimeManager.getTodayMillis(ctx);
         int launches = HgsPlayTimeManager.getLaunchCount(ctx);
-        mTotal.setText("累计游玩 " + HgsPlayTimeManager.format(total));
+        mTotal.setText("游戏时长 " + HgsPlayTimeManager.format(total));
         mTotal.setTextColor(t.text);
-        mMeta.setText("今日 " + HgsPlayTimeManager.format(today) + " · 已启动 " + launches + " 次");
+        mMeta.setText("今日游戏 " + HgsPlayTimeManager.format(today) + " · 已启动 " + launches + " 次");
         mMeta.setTextColor(t.secondary);
         mAction.setTextColor(t.primary);
-        setContentDescription(greet + "，" + name + "，累计游玩 " + HgsPlayTimeManager.format(total));
+        setContentDescription(greet + "，" + name + "，累计游戏时长 " + HgsPlayTimeManager.format(total));
     }
 }

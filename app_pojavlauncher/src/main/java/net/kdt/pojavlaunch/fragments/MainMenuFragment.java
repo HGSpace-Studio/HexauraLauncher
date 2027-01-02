@@ -22,7 +22,10 @@ import com.kdt.mcgui.mcVersionSpinner;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.HgsData;
+import net.kdt.pojavlaunch.HgsProfileEditActivity;
+import net.kdt.pojavlaunch.HgsProfilesActivity;
 import net.kdt.pojavlaunch.HgsPlaytimeStickerView;
+import net.kdt.pojavlaunch.HgsSkin3DView;
 import net.kdt.pojavlaunch.HgsServerPing;
 import net.kdt.pojavlaunch.HgsThemeManager;
 import net.kdt.pojavlaunch.LauncherActivity;
@@ -70,6 +73,7 @@ public class MainMenuFragment extends Fragment {
         View mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
+        mVersionSpinner.setOnClickListener(v -> startActivity(new Intent(requireContext(), HgsProfilesActivity.class)));
 
         mSavesContainer = view.findViewById(R.id.saves_container);
         mMoreContainer = view.findViewById(R.id.more_container);
@@ -101,7 +105,16 @@ public class MainMenuFragment extends Fragment {
             runInstallerWithConfirmation(true);
             return true;
         });
-        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
+        mEditProfileButton.setOnClickListener(v -> {
+            String key = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+            if (key == null || key.isEmpty()) {
+                startActivity(new Intent(requireContext(), HgsProfilesActivity.class));
+                return;
+            }
+            Intent i = new Intent(requireContext(), HgsProfileEditActivity.class);
+            i.putExtra(HgsProfileEditActivity.EXTRA_PROFILE_KEY, key);
+            startActivity(i);
+        });
         mPlayButton.setOnClickListener(v -> {
             LauncherActivity.pendingQuickPlayWorld = null;
             LauncherActivity.pendingQuickPlayServer = null;
@@ -240,7 +253,9 @@ public class MainMenuFragment extends Fragment {
         android.widget.TextView name = mRootView.findViewById(R.id.home_account_name);
         android.widget.TextView type = mRootView.findViewById(R.id.home_account_type);
         if (avatar == null || name == null || type == null) return;
+        HgsSkin3DView skinView = mRootView.findViewById(R.id.home_skin_view);
         net.kdt.pojavlaunch.value.MinecraftAccount acc = net.kdt.pojavlaunch.PojavProfile.getCurrentProfileContent(requireContext(), null);
+        if (skinView != null) skinView.setUsername(acc == null ? "" : acc.username);
         if (acc == null) {
             name.setText("未登录账户");
             type.setText("点击登录 / 管理账户");
