@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.7.6 >/dev/null 2>&1; then
+          if gh release view v1.7.7 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            F7F2Z ueEfU Vtg8J fQ9SU XBDet cGK3c 2nrwE qfJgr 3191Z nS6Gz PIR38 hT6uf
-            bAyrv cq6Zm ty2mH Uc63q Q8HyG ghQkx gZmnN YEDAF IgIi4 NlVxZ QaXBx
+            yxbqe O70uI jBYVe kVlzu x6tW0 wf4BP 6ve4x EXWn9 itAIj Zncln ctSzx EBTbn
+            zI7tn yuY3H n4bVV cr4Gx oNU8F dZJlz DK9vQ v7ScA qli7N 8thYv MhHnA
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 22); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.7.6.apk
-          echo "031b117bffdfa12ebdb275910450f8487d18c233c13b364269f189db9082100c  HexauraLauncher-1.7.6.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.7.7.apk
+          echo "908ccc8b709fadbc5e6590024d727db4f667907455689b98b0e1725eae7279bb  HexauraLauncher-1.7.7.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.7.6 \
-            HexauraLauncher-1.7.6.apk \
-            --title "Hexaura Launcher 1.7.6 · 修复浮窗球残影，缩小去描边半透明贴边" \
+          gh release create v1.7.7 \
+            HexauraLauncher-1.7.7.apk \
+            --title "Hexaura Launcher 1.7.7 · 修复游戏内浮窗球消失与拖动残影" \
             --notes-file docs/RELEASE_NOTES.md

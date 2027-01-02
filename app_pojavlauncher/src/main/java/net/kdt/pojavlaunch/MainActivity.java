@@ -225,6 +225,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         bindValues();
         if (mDrawerPullButton != null) {
             mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
+            if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         }
         mControlLayout.setMenuListener(this);
 
@@ -327,7 +328,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable th) {
             Tools.showError(this, th);
         }
-        mDrawerPullButton.setVisibility((LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN || mControlLayout.hasMenuButton()) ? View.GONE : View.VISIBLE);
+        mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
+        if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         mControlLayout.toggleControlVisible();
     }
 
@@ -556,6 +558,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         navDrawer.setAdapter(ingameControlsEditorArrayAdapter);
         navDrawer.setOnItemClickListener(ingameControlsEditorListener);
         mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
+        if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         isInEditor = true;
     }
 
@@ -707,7 +710,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     minecraftProfile.controlFile == null
                             ? LauncherPreferences.PREF_DEFAULTCTRL_PATH
                             : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
-            mDrawerPullButton.setVisibility((LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN || mControlLayout.hasMenuButton()) ? View.GONE : View.VISIBLE);
+            mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
+        if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         } catch (IOException e) {
             Tools.showError(this,e);
         }

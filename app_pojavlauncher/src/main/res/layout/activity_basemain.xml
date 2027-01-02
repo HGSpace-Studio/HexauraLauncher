@@ -70,9 +70,8 @@
 
 			<net.kdt.pojavlaunch.customcontrols.handleview.DrawerPullButton
 				android:id="@+id/drawer_button"
-				android:layout_width="32dp"
-				android:layout_height="32dp"
-				android:layout_gravity="top|start"/>
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"/>
 			<net.kdt.pojavlaunch.customcontrols.mouse.HotbarView
 				android:id="@+id/hotbar_view"
 				android:layout_width="0px"
