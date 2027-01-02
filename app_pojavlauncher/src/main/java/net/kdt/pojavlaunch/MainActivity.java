@@ -246,6 +246,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 // Shitty hack to make OSMZink smoothly transition into kopper
                 if (minecraftProfile.pojavRendererName.equals("vulkan_zink")) Tools.LOCAL_RENDERER = "opengles3_desktopgl_zink_kopper";
             }
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                String globalRenderer = LauncherPreferences.DEFAULT_PREF.getString("hgs_global_renderer", "");
+                if (globalRenderer != null && !globalRenderer.isEmpty()) {
+                    Tools.LOCAL_RENDERER = globalRenderer;
+                }
+            }
 
             setTitle("Minecraft " + minecraftProfile.lastVersionId);
 

@@ -30,6 +30,13 @@ public class MinecraftAccount {
     public String xuid;
     public long expiresAt;
     public String skinFaceBase64;
+    public String authType = "offline";
+    public String authServerUrl = "";
+    public String nameColor = "";
+    public int chromaMode = 0;
+    public String capeId = "";
+    public String capeName = "";
+    public String capeBase64 = "";
     private Bitmap mFaceCache;
     
     void updateSkinFace(String uuid) {

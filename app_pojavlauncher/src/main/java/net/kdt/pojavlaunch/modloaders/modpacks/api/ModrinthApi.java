@@ -41,9 +41,32 @@ public class ModrinthApi implements ModpackApi{
 
     @Override
     public SearchResult searchMod(SearchFilters searchFilters, SearchResult previousPageResult) {
-        ModrinthSearchResult modrinthSearchResult = (ModrinthSearchResult) previousPageResult;
+        // Direct project ID / slug lookup ("按 ID 搜索")
+        if (searchFilters.projectId != null && !searchFilters.projectId.trim().isEmpty()) {
+            ModrinthSearchResult lookup = new ModrinthSearchResult();
+            JsonObject project = mApiHandler.get("project/" + searchFilters.projectId.trim(), JsonObject.class);
+            if (project == null) {
+                lookup.results = new ModItem[0];
+                lookup.totalResultCount = 0;
+                return lookup;
+            }
+            String type = project.has("project_type") ? project.get("project_type").getAsString() : "mod";
+            ModItem item = new ModItem(
+                    Constants.SOURCE_MODRINTH,
+                    "modpack".equals(type),
+                    project.get("id").getAsString(),
+                    project.has("title") && !project.get("title").isJsonNull() ? project.get("title").getAsString() : searchFilters.projectId.trim(),
+                    project.has("description") && !project.get("description").isJsonNull() ? project.get("description").getAsString() : "",
+                    project.has("icon_url") && !project.get("icon_url").isJsonNull() ? project.get("icon_url").getAsString() : null
+            );
+            item.projectType = type;
+            lookup.results = new ModItem[]{item};
+            lookup.totalResultCount = 1;
+            lookup.previousOffset = 1;
+            return lookup;
+        }
 
-        // Fixes an issue where the offset being equal or greater than total_hits is ignored
+        ModrinthSearchResult modrinthSearchResult = (ModrinthSearchResult) previousPageResult;
         if (modrinthSearchResult != null && modrinthSearchResult.previousOffset >= modrinthSearchResult.totalResultCount) {
             ModrinthSearchResult emptyResult = new ModrinthSearchResult();
             emptyResult.results = new ModItem[0];
@@ -52,46 +75,55 @@ public class ModrinthApi implements ModpackApi{
             return emptyResult;
         }
 
-
         String projectType = searchFilters.projectType != null && !searchFilters.projectType.isEmpty()
                 ? searchFilters.projectType : (searchFilters.isModpack ? "modpack" : "mod");
-        // Build the facets filters
         HashMap<String, Object> params = new HashMap<>();
         StringBuilder facetString = new StringBuilder();
         facetString.append("[");
         facetString.append(String.format("[\"project_type:%s\"]", projectType));
-        if(searchFilters.mcVersion != null && !searchFilters.mcVersion.isEmpty())
+        if (searchFilters.mcVersion != null && !searchFilters.mcVersion.isEmpty())
             facetString.append(String.format(",[\"versions:%s\"]", searchFilters.mcVersion));
-        if("mod".equals(projectType))
-            facetString.append(",[\"categories:fabric\"]");
+        if ("mod".equals(projectType) || "modpack".equals(projectType)) {
+            String loader = searchFilters.loader == null ? "" : searchFilters.loader.trim();
+            if (loader.isEmpty() && "mod".equals(projectType)) loader = "fabric";
+            if (!loader.isEmpty() && !"any".equalsIgnoreCase(loader)) {
+                facetString.append(String.format(",[\"categories:%s\"]", loader));
+            }
+        }
+        if (searchFilters.category != null && !searchFilters.category.trim().isEmpty()) {
+            facetString.append(String.format(",[\"categories:%s\"]", searchFilters.category.trim()));
+        }
         facetString.append("]");
         params.put("facets", facetString.toString());
-        params.put("query", searchFilters.name);
-        params.put("limit", 50);
-        params.put("index", "relevance");
-        if(modrinthSearchResult != null)
-            params.put("offset", modrinthSearchResult.previousOffset);
+        params.put("query", searchFilters.name == null ? "" : searchFilters.name);
+        int limit = searchFilters.limit > 0 ? Math.min(50, searchFilters.limit) : 20;
+        params.put("limit", limit);
+        String index = searchFilters.sortIndex == null || searchFilters.sortIndex.isEmpty() ? "relevance" : searchFilters.sortIndex;
+        params.put("index", index);
+        int offset = searchFilters.offset > 0 ? searchFilters.offset : (modrinthSearchResult != null ? modrinthSearchResult.previousOffset : 0);
+        if (offset > 0) params.put("offset", offset);
 
         JsonObject response = mApiHandler.get("search", params, JsonObject.class);
-        if(response == null) return null;
+        if (response == null) return null;
         JsonArray responseHits = response.getAsJsonArray("hits");
-        if(responseHits == null) return null;
+        if (responseHits == null) return null;
 
         ModItem[] items = new ModItem[responseHits.size()];
         for(int i=0; i<responseHits.size(); ++i){
             JsonObject hit = responseHits.get(i).getAsJsonObject();
+            String icon = hit.has("icon_url") && !hit.get("icon_url").isJsonNull() ? hit.get("icon_url").getAsString() : null;
             items[i] = new ModItem(
                     Constants.SOURCE_MODRINTH,
                     hit.get("project_type").getAsString().equals("modpack"),
                     hit.get("project_id").getAsString(),
                     hit.get("title").getAsString(),
                     hit.get("description").getAsString(),
-                    hit.get("icon_url").getAsString()
+                    icon
             );
             items[i].projectType = hit.get("project_type").getAsString();
         }
         if(modrinthSearchResult == null) modrinthSearchResult = new ModrinthSearchResult();
-        modrinthSearchResult.previousOffset += responseHits.size();
+        modrinthSearchResult.previousOffset = offset + responseHits.size();
         modrinthSearchResult.results = items;
         modrinthSearchResult.totalResultCount = response.get("total_hits").getAsInt();
         return modrinthSearchResult;

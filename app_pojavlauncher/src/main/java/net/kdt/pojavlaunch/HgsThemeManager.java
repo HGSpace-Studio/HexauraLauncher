@@ -41,6 +41,21 @@ public final class HgsThemeManager {
         public final String displayName;
         public final int bg, surface, variant, outline, primary, onPrimary, accent, text, secondary;
 
+        Theme(String id, String displayName, int bg, int surface, int variant, int outline,
+              int primary, int onPrimary, int accent, int text, int secondary) {
+            this.id = id;
+            this.displayName = displayName;
+            this.bg = bg;
+            this.surface = surface;
+            this.variant = variant;
+            this.outline = outline;
+            this.primary = primary;
+            this.onPrimary = onPrimary;
+            this.accent = accent;
+            this.text = text;
+            this.secondary = secondary;
+        }
+
         Theme(String id, String displayName, String bg, String surface, String variant, String outline,
               String primary, String onPrimary, String accent, String text, String secondary) {
             this.id = id;
@@ -74,11 +89,35 @@ public final class HgsThemeManager {
     private HgsThemeManager() {
     }
 
+    private static int mixColor(int c1, int c2, float ratio) {
+        int r = Math.round(Color.red(c1) * (1 - ratio) + Color.red(c2) * ratio);
+        int g = Math.round(Color.green(c1) * (1 - ratio) + Color.green(c2) * ratio);
+        int b = Math.round(Color.blue(c1) * (1 - ratio) + Color.blue(c2) * ratio);
+        return Color.rgb(r, g, b);
+    }
+
+    public static Theme createCustomTheme(int primary) {
+        return new Theme("custom", "自定义", 0xFF0B0A09, 0xFF12100E,
+                mixColor(0xFF12100E, primary, 0.20f), mixColor(0xFF2E2822, primary, 0.38f),
+                primary, 0xFF17110A, mixColor(primary, 0xFFFFFFFF, 0.18f),
+                0xFFE8E0D4, mixColor(0xFF9B8F80, primary, 0.45f));
+    }
+
+    public static int customColorFromPrefs() {
+        int color = 0xFFB8935A;
+        if (LauncherPreferences.DEFAULT_PREF != null) {
+            String hex = LauncherPreferences.DEFAULT_PREF.getString("hgs_custom_color", "#B8935A");
+            try { color = Color.parseColor(hex); } catch (Throwable ignored) {}
+        }
+        return color;
+    }
+
     public static Theme getTheme(Context context) {
         String id = "crab";
         if (LauncherPreferences.DEFAULT_PREF != null) {
             id = LauncherPreferences.DEFAULT_PREF.getString(PREF_THEME, "crab");
         }
+        if ("custom".equals(id)) return createCustomTheme(customColorFromPrefs());
         for (Theme theme : THEMES) {
             if (theme.id.equals(id)) return theme;
         }
@@ -93,6 +132,7 @@ public final class HgsThemeManager {
     }
 
     public static String themeName(String id) {
+        if ("custom".equals(id)) return "自定义";
         return getThemeById(id).displayName;
     }
 
@@ -157,12 +197,26 @@ public final class HgsThemeManager {
         ImageView background = root.findViewById(R.id.home_background_image);
         View scrim = root.findViewById(R.id.home_background_scrim);
         Bitmap custom = loadCustomBackground(context);
+        int bgOpacity = 80;
+        int bgBlur = 0;
+        if (LauncherPreferences.DEFAULT_PREF != null) {
+            bgOpacity = LauncherPreferences.DEFAULT_PREF.getInt("hgs_bg_opacity", 80);
+            bgBlur = LauncherPreferences.DEFAULT_PREF.getInt("hgs_bg_blur", 0);
+        }
         if (background != null) {
             if (custom != null) background.setImageBitmap(custom);
             else background.setImageResource(R.drawable.hgs_default_background);
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                if (bgBlur > 0) {
+                    float radius = bgBlur * context.getResources().getDisplayMetrics().density;
+                    background.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(radius, radius, android.graphics.Shader.TileMode.CLAMP));
+                } else {
+                    background.setRenderEffect(null);
+                }
+            }
         }
         if (scrim != null) {
-            int alpha = custom != null ? 220 : 192;
+            int alpha = Math.max(40, Math.min(255, Math.round(255f * (bgOpacity / 100f) * (custom != null ? 0.94f : 0.82f))));
             scrim.setBackgroundColor(Color.argb(alpha, Color.red(theme.bg), Color.green(theme.bg), Color.blue(theme.bg)));
         }
         ImageView logo = root.findViewById(R.id.home_logo);

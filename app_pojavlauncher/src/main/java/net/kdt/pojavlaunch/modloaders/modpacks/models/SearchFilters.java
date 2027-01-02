@@ -10,5 +10,11 @@ public class SearchFilters {
     public String projectType = "mod";
     public String name;
     @Nullable public String mcVersion;
+    public String sortIndex = "relevance";
+    public String loader = "";
+    public String category = "";
+    public String projectId = "";
+    public int offset = 0;
+    public int limit = 20;
 
 }

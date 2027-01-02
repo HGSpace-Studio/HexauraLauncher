@@ -381,6 +381,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 }else{
                     mSearchResultCallback.onSearchFinished();
                 }
+                if (result != null) mSearchResultCallback.onSearchResult(result);
                 mCurrentResult = result;
                 if(finalModItems == null) {
                     mModItems = MOD_ITEMS_EMPTY;
@@ -405,5 +406,6 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         int ERROR_NO_RESULTS = 1;
         void onSearchFinished();
         void onSearchError(int error);
+        default void onSearchResult(SearchResult result) {}
     }
 }

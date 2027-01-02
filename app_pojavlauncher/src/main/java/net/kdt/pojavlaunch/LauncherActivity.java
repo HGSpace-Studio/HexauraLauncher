@@ -35,6 +35,8 @@ import androidx.fragment.app.FragmentManager;
 
 import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcAccountSpinner;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
@@ -172,15 +174,7 @@ public class LauncherActivity extends BaseActivity {
     };
 
     /* Listener for the settings fragment */
-    private final View.OnClickListener mSettingButtonListener = v -> {
-        Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
-        if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
-        } else{
-            // The setting button doubles as a home button now
-            Tools.backToMainMenu(this);
-        }
-    };
+    private final View.OnClickListener mSettingButtonListener = v -> startActivity(new Intent(this, HgsSettingsActivity.class));
 
     private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
         if(ProgressLayout.hasProcesses()){
@@ -356,6 +350,19 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
 
         mSettingsButton.setOnClickListener(mSettingButtonListener);
+        View topFolder = findViewById(R.id.top_folder_button);
+        if (topFolder != null) topFolder.setOnClickListener(v -> {
+            LauncherProfiles.load();
+            MinecraftProfile prof = LauncherProfiles.getCurrentProfile();
+            File dir = prof == null ? new File(Tools.DIR_GAME_NEW) : Tools.getGameDirPath(prof);
+            Tools.openPath(this, dir, false);
+        });
+        View topAccounts = findViewById(R.id.top_accounts_button);
+        if (topAccounts != null) topAccounts.setOnClickListener(v -> startActivity(new Intent(this, HgsAccountActivity.class)));
+        View topDownload = findViewById(R.id.top_download_button);
+        if (topDownload != null) topDownload.setOnClickListener(v -> startActivity(new Intent(this, HgsDownloadActivity.class)));
+        HgsUi.applyLauncherFullscreen(this);
+        HgsLogCleaner.cleanup(getApplicationContext());
         ProgressKeeper.addTaskCountListener(mProgressLayout);
         ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
@@ -382,8 +389,21 @@ public class LauncherActivity extends BaseActivity {
         super.onResume();
         HgsUpdateManager.onActivityResume(this);
         HgsThemeManager.applyLauncherActivity(this);
+        HgsUi.applyLauncherFullscreen(this);
+        if (mAccountSpinner != null) mAccountSpinner.refreshAccounts();
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
+    }
+
+    public void openSettingsQuick() {
+        startActivity(new Intent(this, HgsSettingsActivity.class));
+    }
+
+    public void openGameDirectoryQuick() {
+        LauncherProfiles.load();
+        MinecraftProfile prof = LauncherProfiles.getCurrentProfile();
+        File dir = prof == null ? new File(Tools.DIR_GAME_NEW) : Tools.getGameDirPath(prof);
+            Tools.openPath(this, dir, false);
     }
 
     @Override

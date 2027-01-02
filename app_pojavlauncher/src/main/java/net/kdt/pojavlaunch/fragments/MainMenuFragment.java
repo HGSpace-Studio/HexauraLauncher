@@ -118,10 +118,7 @@ public class MainMenuFragment extends Fragment {
     }
 
     private void openResourceCenter() {
-        Bundle args = new Bundle();
-        args.putBoolean("hgs_resource_center", true);
-        args.putString("hgs_project_type", "mod");
-        Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, args);
+        startActivity(new Intent(requireContext(), net.kdt.pojavlaunch.HgsDownloadActivity.class));
     }
 
     private void applyExpanded(LinearLayout container, ImageView arrow, boolean expanded) {

@@ -291,6 +291,10 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         });
     }
 
+    public void refreshAccounts() {
+        reloadAccounts(true, 0);
+    }
+
     /**
      * Reload the spinner, from memory or from scratch. A default account can be selected
      * @param fromFiles Whether we use files as the source of truth

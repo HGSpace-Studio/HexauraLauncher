@@ -555,6 +555,15 @@ public final class Tools {
         // ctx.appendlnToLog("full args: "+javaArgList.toString());
         String args = LauncherPreferences.PREF_CUSTOM_JAVA_ARGS;
         if(Tools.isValidString(minecraftProfile.javaArgs)) args = minecraftProfile.javaArgs;
+        if (minecraftAccount != null && minecraftAccount.authServerUrl != null && !minecraftAccount.authServerUrl.trim().isEmpty()) {
+            String agentArg = HgsAuthServer.launchAgentArg(activity, minecraftAccount);
+            if (agentArg != null) {
+                javaArgList.add(0, agentArg);
+            } else {
+                Tools.dialogOnUiThread(activity, "验证服务器", "无法下载 authlib-injector，请检查网络后重试");
+                return;
+            }
+        }
         FFmpegPlugin.discover(activity);
         JREUtils.launchJavaVM(activity, runtime, gamedir, javaArgList, args);
         // If we returned, this means that the JVM exit dialog has been shown and we don't need to be active anymore.

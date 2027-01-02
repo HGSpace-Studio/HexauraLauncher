@@ -66,10 +66,10 @@
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 1.7.8**
-- APK 文件名：`HexauraLauncher-1.7.8.apk`（380,374,105 字节，约 363 MB，arm64 推荐）
-- SHA-256：`2163c3fb49a6f8da70d5f844a6ee61d529da27bab378eb0fc9da02d6e94cd1e6`
-- GitHub Release：[v1.7.8 · Hexaura Launcher 1.7.8](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.7.8)
+- 最新版本：**Hexaura Launcher 2.0.0**
+- APK 文件名：`HexauraLauncher-2.0.0.apk`（380,428,904 字节，约 363 MB，arm64 推荐）
+- SHA-256：`6fce79ee6f3f3c4135f4743aecbaf5a77274775fca15e9fda209b0d0fab9888d`
+- GitHub Release：[v2.0.0 · Hexaura Launcher 2.0.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.0.0)
 - 上一版：[v1.4.0 · Hexaura Launcher 1.4.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v1.4.0)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
