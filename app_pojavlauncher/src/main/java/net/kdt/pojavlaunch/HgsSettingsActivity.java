@@ -34,8 +34,8 @@ import java.util.List;
 public class HgsSettingsActivity extends HgsPortraitActivity {
     private static final String[] CAT_NAMES = {"启动器", "游戏", "控制", "渲染器", "Java", "手柄", "关于"};
     private static final int[] CAT_ICONS = {
-            R.drawable.ic_hgs_studio, R.drawable.ic_hgs_play, R.drawable.ic_hgs_controls,
-            R.drawable.ic_hgs_video, R.drawable.ic_hgs_java, R.drawable.ic_hgs_gamepad, R.drawable.ic_hgs_settings
+            R.drawable.ic_zl_launcher, R.drawable.ic_zl_game, R.drawable.ic_zl_control,
+            R.drawable.ic_zl_renderer, R.drawable.ic_zl_java, R.drawable.ic_zl_gamepad, R.drawable.ic_zl_info
     };
     private static final int[] CUSTOM_COLORS = {
             0xFFB8935A, 0xFFE86A6A, 0xFFF29B4B, 0xFF7E9B7A, 0xFF58D6FF,
@@ -51,6 +51,8 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null) importBackground(uri); });
     private final ActivityResultLauncher<String[]> mCursorPicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null) importCursor(uri); });
+    private final ActivityResultLauncher<String[]> mVideoPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null) importVideo(uri); });
     private final ActivityResultLauncher<String> mExportLauncher = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("application/json"), uri -> {
                 if (uri != null) exportSettings(uri);
@@ -174,10 +176,13 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         }));
         appearance.addView(HgsUi.divider(this));
         appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_folder_open, "自定义启动器背景图片", "从相册选择一张图片作为主界面背景", () -> mBgPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_save, "恢复默认背景", "使用像素星月海岛默认背景", () -> {
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "自定义启动器视频背景", "从相册选择 MP4 视频作为主界面动态背景（循环播放，可静音）", () -> mVideoPicker.launch(new String[]{"video/*"})));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_save, "恢复默认背景", "清除自定义图片/视频背景，使用像素星月海岛默认背景", () -> {
             HgsThemeManager.clearCustomBackground(this);
             toast("已恢复默认像素星月海岛背景");
         }));
+        int videoVol = sp().getInt("hgs_bg_video_volume", 0);
+        appearance.addView(HgsUi.rowSlider(this, "视频背景音量", "0 为静音（默认），返回主界面后生效", videoVol, 0, 100, 5, v -> v + "%", v -> putInt("hgs_bg_video_volume", v)));
         int opacity = sp().getInt("hgs_bg_opacity", 80);
         appearance.addView(HgsUi.rowSlider(this, "背景元素不透明度", "越低越能透出背景画面", opacity, 20, 100, 5, v -> v + "%", v -> putInt("hgs_bg_opacity", v)));
         int blur = sp().getInt("hgs_bg_blur", 0);
@@ -211,6 +216,8 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
 
         LinearLayout adv = HgsUi.section(this);
         adv.addView(HgsUi.header(this, "高级"));
+        adv.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_perf, "游玩时长统计", "累计游玩时长、启动次数与各版本统计", () -> startActivity(new Intent(this, HgsPlayTimeActivity.class))));
+        adv.addView(HgsUi.divider(this));
         adv.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_settings, "完整高级设置（旧版页面）", "视频、控制、Java、手柄映射、实验性等全部原生选项", () -> {
             Intent i = new Intent(this, HgsLegacyPrefActivity.class);
             i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment");
@@ -307,8 +314,6 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         check.addView(HgsUi.rowSwitch(this, "检查游戏文件完整性", "启动前校验已下载文件的 SHA1", sp().getBoolean("checkLibraries", true), v -> putBool("checkLibraries", v)));
         check.addView(HgsUi.divider(this));
         check.addView(HgsUi.rowSwitch(this, "校验版本清单", "下载版本时校验版本 JSON 清单", sp().getBoolean("verifyManifest", true), v -> putBool("verifyManifest", v)));
-        check.addView(HgsUi.divider(this));
-        check.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_apk, "执行 .jar / 安装模组加载器", "运行 Java 安装器、Forge / Fabric / OptiFine 等", () -> Tools.installMod(this, false)));
         mContent.addView(check);
     }
 
@@ -471,8 +476,6 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_studio, "关于小蟹启动器", "开发者、官网、QQ 群与免责声明", () -> startActivity(new Intent(this, HgsAboutActivity.class))));
         about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_globe, "官方网站", "www.hgspace.work", () -> Tools.openURL(this, "https://www.hgspace.work")));
         about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_globe, "GitHub 项目", "github.com/HGSpace-Studio/HexauraLauncher", () -> Tools.openURL(this, "https://github.com/HGSpace-Studio/HexauraLauncher")));
-        about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_logs, "分享启动器日志", "", () -> Tools.shareLog(this)));
-        about.addView(HgsUi.divider(this));
         about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_shield, "免责声明", "本应用与 Microsoft / Mojang 无关", () -> new MaterialAlertDialogBuilder(this)
                 .setTitle("免责声明")
                 .setMessage("Hexaura Launcher 与 Microsoft、Mojang 或 Minecraft 官方无任何关联。Minecraft 是 Microsoft 的商标。请使用正版账号游玩。")
@@ -516,6 +519,16 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             toast("自定义鼠标指针已应用");
         } catch (Exception e) {
             toast("指针设置失败：" + e.getMessage());
+        }
+    }
+
+    private void importVideo(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new Exception("无法读取视频");
+            HgsThemeManager.saveCustomVideo(getApplicationContext(), in);
+            toast("视频背景已设置，返回主界面即可看到");
+        } catch (Exception e) {
+            toast("视频背景设置失败：" + e.getMessage());
         }
     }
 

@@ -54,8 +54,8 @@ import java.util.zip.ZipOutputStream;
 public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemAdapter.SearchResultCallback {
     private static final String[] CATS = {"模组", "资源包", "存档", "光影包", "按ID搜索", "整合包"};
     private static final int[] CAT_ICONS = {
-            R.drawable.ic_hgs_apk, R.drawable.ic_hgs_save, R.drawable.ic_hgs_folder_open,
-            R.drawable.ic_hgs_display, R.drawable.ic_hgs_globe, R.drawable.ic_hgs_download
+            R.drawable.ic_zl_mods, R.drawable.ic_zl_folder, R.drawable.ic_zl_saves,
+            R.drawable.ic_zl_shader, R.drawable.ic_zl_search, R.drawable.ic_zl_modpack
     };
     private static final String[] CAT_TYPES = {"mod", "resourcepack", "saves", "shader", "id", "modpack"};
     private static final String[] SORT_NAMES = {"相关度", "下载量", "关注量", "最新发布", "最近更新"};

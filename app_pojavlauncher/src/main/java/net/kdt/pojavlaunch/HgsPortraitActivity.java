@@ -23,6 +23,7 @@ public abstract class HgsPortraitActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         HgsThemeManager.applyThemeOverlay(this);
+        HgsUi.applyTheme(this);
         HgsUi.tintStatusBar(this);
     }
 }

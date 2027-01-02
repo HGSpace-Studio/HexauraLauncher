@@ -352,11 +352,12 @@ public class LauncherActivity extends BaseActivity {
         mSettingsButton.setOnClickListener(mSettingButtonListener);
         View topFolder = findViewById(R.id.top_folder_button);
         if (topFolder != null) topFolder.setOnClickListener(v -> {
-            LauncherProfiles.load();
-            MinecraftProfile prof = LauncherProfiles.getCurrentProfile();
-            File dir = prof == null ? new File(Tools.DIR_GAME_NEW) : Tools.getGameDirPath(prof);
-            Tools.openPath(this, dir, false);
+            Intent i = new Intent(this, HgsFileManagerActivity.class);
+            i.putExtra(HgsFileManagerActivity.EXTRA_PATH, getCurrentGameDir().getAbsolutePath());
+            startActivity(i);
         });
+        View topGallery = findViewById(R.id.top_gallery_button);
+        if (topGallery != null) topGallery.setOnClickListener(v -> startActivity(new Intent(this, HgsGalleryActivity.class)));
         View topAccounts = findViewById(R.id.top_accounts_button);
         if (topAccounts != null) topAccounts.setOnClickListener(v -> startActivity(new Intent(this, HgsAccountActivity.class)));
         View topDownload = findViewById(R.id.top_download_button);
@@ -389,6 +390,7 @@ public class LauncherActivity extends BaseActivity {
         super.onResume();
         HgsUpdateManager.onActivityResume(this);
         HgsThemeManager.applyLauncherActivity(this);
+        HgsUi.applyTheme(this);
         HgsUi.applyLauncherFullscreen(this);
         if (mAccountSpinner != null) mAccountSpinner.refreshAccounts();
         ContextExecutor.setActivity(this);
@@ -399,11 +401,16 @@ public class LauncherActivity extends BaseActivity {
         startActivity(new Intent(this, HgsSettingsActivity.class));
     }
 
-    public void openGameDirectoryQuick() {
+    public File getCurrentGameDir() {
         LauncherProfiles.load();
         MinecraftProfile prof = LauncherProfiles.getCurrentProfile();
-        File dir = prof == null ? new File(Tools.DIR_GAME_NEW) : Tools.getGameDirPath(prof);
-            Tools.openPath(this, dir, false);
+        return prof == null ? new File(Tools.DIR_GAME_NEW) : Tools.getGameDirPath(prof);
+    }
+
+    public void openGameDirectoryQuick() {
+        Intent i = new Intent(this, HgsFileManagerActivity.class);
+        i.putExtra(HgsFileManagerActivity.EXTRA_PATH, getCurrentGameDir().getAbsolutePath());
+        startActivity(i);
     }
 
     @Override

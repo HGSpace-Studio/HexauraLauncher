@@ -48,6 +48,7 @@ public class MainMenuFragment extends Fragment {
     private boolean mSavesExpanded = false, mMoreExpanded = false;
     private int mPingGeneration = 0;
     private View mRootView;
+    private android.widget.VideoView mBgVideo;
     private String mPrimaryServerIp = "land.hgspace.work";
 
     public MainMenuFragment() {
@@ -114,7 +115,14 @@ public class MainMenuFragment extends Fragment {
         applyExpanded(mSavesContainer, mSavesArrow, mSavesExpanded);
         applyExpanded(mMoreContainer, mMoreArrow, mMoreExpanded);
         HgsThemeManager.applyMainMenu(view, requireContext());
+        mBgVideo = view.findViewById(R.id.home_background_video);
         refreshLists();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (mBgVideo != null && mBgVideo.isPlaying()) mBgVideo.pause();
     }
 
     private void openResourceCenter() {
@@ -202,6 +210,10 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (mRootView != null) HgsThemeManager.applyMainMenu(mRootView, requireContext());
+        if (mBgVideo != null && mRootView != null) {
+            View container = mRootView.findViewById(R.id.home_background_video_container);
+            if (container != null && container.getVisibility() == View.VISIBLE) mBgVideo.start();
+        }
         mVersionSpinner.reloadProfiles();
         refreshLists();
     }

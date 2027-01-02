@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2.0.0 >/dev/null 2>&1; then
+          if gh release view v2.2.0 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            sxpaU UFZDz 1Z87P 1rX06 qZaOM wNQIC WGIbr mrssu iLqIL mWGR7 H6O37 HvI15
-            6dLoO Peply Hqdrq stdtn 35Vob ASYKZ QTpYT DYt76 oWvOs EHuuw 3VcPI
+            pFZb3 jXEuD xIpI7 ousJJ u0ODd NgOKU WiCC0 KUC8M H3ffo dGR8r SiZWZ CMKo4
+            mJQLk SyG0i gAbMU BJuCI y8Mfh w3zCl 1B2Us weWuq ZEXvD w1XaZ
           )
           n=0
           for id in "${urls[@]}"; do
@@ -41,18 +41,18 @@ jobs:
             n=$((n+1))
           done
           wait
-          for i in $(seq 0 22); do
+          for i in $(seq 0 21); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-2.0.0.apk
-          echo "6fce79ee6f3f3c4135f4743aecbaf5a77274775fca15e9fda209b0d0fab9888d  HexauraLauncher-2.0.0.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 > HexauraLauncher-2.2.0.apk
+          echo "1f9f052d9fc6a2e4fe533423604c48cb217b85836be0c949e4371edaad01732a  HexauraLauncher-2.2.0.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.0.0 \
-            HexauraLauncher-2.0.0.apk \
-            --title "Hexaura Launcher 2.0.0 · ZL2Plus 化竖屏大改：账户中心、下载中心、设置中心" \
+          gh release create v2.2.0 \
+            HexauraLauncher-2.2.0.apk \
+            --title "Hexaura Launcher 2.2.0 · 三架构通用包，ZL2 化入口整理，截屏视频/文件管理/视频背景/时长统计" \
             --notes-file docs/RELEASE_NOTES.md

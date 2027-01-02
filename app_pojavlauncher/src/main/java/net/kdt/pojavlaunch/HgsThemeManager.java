@@ -35,6 +35,8 @@ public final class HgsThemeManager {
     public static final String PREF_CURSOR = "hgs_mouse_cursor";
     public static final String PREF_BACKGROUND_CUSTOM = "hgs_background_custom";
     private static final String BACKGROUND_FILE = "hgs_background.img";
+    public static final String PREF_BACKGROUND_VIDEO = "hgs_background_video";
+    private static final String BACKGROUND_VIDEO_FILE = "hgs_background.mp4";
 
     public static final class Theme {
         public final String id;
@@ -197,6 +199,40 @@ public final class HgsThemeManager {
         ImageView background = root.findViewById(R.id.home_background_image);
         View scrim = root.findViewById(R.id.home_background_scrim);
         Bitmap custom = loadCustomBackground(context);
+        boolean hasVideo = hasCustomVideo(context);
+        View videoContainer = root.findViewById(R.id.home_background_video_container);
+        android.widget.VideoView videoView = root.findViewById(R.id.home_background_video);
+        if (videoContainer != null && videoView != null) {
+            if (hasVideo) {
+                videoContainer.setVisibility(View.VISIBLE);
+                String path = videoBackgroundFile(context).getAbsolutePath();
+                if (!path.equals(videoView.getTag())) {
+                    videoView.setTag(path);
+                    videoView.setVideoPath(path);
+                }
+                final float volume = (LauncherPreferences.DEFAULT_PREF != null
+                        ? LauncherPreferences.DEFAULT_PREF.getInt("hgs_bg_video_volume", 0) : 0) / 100f;
+                videoView.setOnPreparedListener(mp -> {
+                    mp.setLooping(true);
+                    mp.setVolume(volume, volume);
+                    if (videoContainer instanceof android.widget.FrameLayout && mp.getVideoWidth() > 0 && mp.getVideoHeight() > 0) {
+                        int cw = videoContainer.getWidth(), ch = videoContainer.getHeight();
+                        if (cw > 0 && ch > 0) {
+                            float sc = Math.max(cw / (float) mp.getVideoWidth(), ch / (float) mp.getVideoHeight());
+                            android.widget.FrameLayout.LayoutParams vlp = new android.widget.FrameLayout.LayoutParams(
+                                    Math.round(mp.getVideoWidth() * sc), Math.round(mp.getVideoHeight() * sc));
+                            vlp.gravity = android.view.Gravity.CENTER;
+                            videoView.setLayoutParams(vlp);
+                        }
+                    }
+                    videoView.start();
+                });
+            } else {
+                videoContainer.setVisibility(View.GONE);
+                if (videoView.isPlaying()) videoView.stopPlayback();
+                videoView.setTag(null);
+            }
+        }
         int bgOpacity = 80;
         int bgBlur = 0;
         if (LauncherPreferences.DEFAULT_PREF != null) {
@@ -216,7 +252,7 @@ public final class HgsThemeManager {
             }
         }
         if (scrim != null) {
-            int alpha = Math.max(40, Math.min(255, Math.round(255f * (bgOpacity / 100f) * (custom != null ? 0.94f : 0.82f))));
+            int alpha = Math.max(40, Math.min(255, Math.round(255f * (bgOpacity / 100f) * ((custom != null || hasVideo) ? 0.90f : 0.82f))));
             scrim.setBackgroundColor(Color.argb(alpha, Color.red(theme.bg), Color.green(theme.bg), Color.blue(theme.bg)));
         }
         ImageView logo = root.findViewById(R.id.home_logo);
@@ -414,16 +450,48 @@ public final class HgsThemeManager {
         File target = backgroundFile(context);
         if (target.exists()) target.delete();
         if (!temp.renameTo(target)) throw new IOException("无法保存背景图片");
+        File oldVideo = videoBackgroundFile(context);
+        if (oldVideo.exists()) oldVideo.delete();
         if (LauncherPreferences.DEFAULT_PREF != null) {
-            LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_BACKGROUND_CUSTOM, true).apply();
+            LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_BACKGROUND_CUSTOM, true)
+                    .putBoolean(PREF_BACKGROUND_VIDEO, false).apply();
         }
     }
 
     public static void clearCustomBackground(Context context) {
         File file = backgroundFile(context);
         if (file.exists()) file.delete();
+        File video = videoBackgroundFile(context);
+        if (video.exists()) video.delete();
         if (LauncherPreferences.DEFAULT_PREF != null) {
-            LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_BACKGROUND_CUSTOM, false).apply();
+            LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_BACKGROUND_CUSTOM, false)
+                    .putBoolean(PREF_BACKGROUND_VIDEO, false).apply();
+        }
+    }
+
+    public static File videoBackgroundFile(Context context) {
+        return new File(context.getFilesDir(), BACKGROUND_VIDEO_FILE);
+    }
+
+    public static boolean hasCustomVideo(Context context) {
+        if (LauncherPreferences.DEFAULT_PREF != null && !LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_BACKGROUND_VIDEO, false)) return false;
+        File file = videoBackgroundFile(context);
+        return file.isFile() && file.length() > 0;
+    }
+
+    public static void saveCustomVideo(Context context, InputStream input) throws IOException {
+        File temp = new File(context.getFilesDir(), BACKGROUND_VIDEO_FILE + ".tmp");
+        try (InputStream in = input; FileOutputStream out = new FileOutputStream(temp)) {
+            byte[] buffer = new byte[65536];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+        }
+        File target = videoBackgroundFile(context);
+        if (target.exists()) target.delete();
+        if (!temp.renameTo(target)) throw new IOException("无法保存背景视频");
+        if (LauncherPreferences.DEFAULT_PREF != null) {
+            LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_BACKGROUND_VIDEO, true)
+                    .putBoolean(PREF_BACKGROUND_CUSTOM, true).apply();
         }
     }
 

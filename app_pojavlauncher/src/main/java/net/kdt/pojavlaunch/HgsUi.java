@@ -30,15 +30,30 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 /** Shared ZL-style portrait UI builders used by the redesigned Hexaura screens. */
 public final class HgsUi {
-    public static final int BG = 0xFF0B0A09;
-    public static final int SURFACE = 0xFF12100E;
-    public static final int VARIANT = 0xFF1A1714;
-    public static final int OUTLINE = 0xFF2E2822;
-    public static final int GOLD = 0xFFB8935A;
-    public static final int GOLD_BRIGHT = 0xFFF0BE62;
-    public static final int TEXT = 0xFFE8E0D4;
-    public static final int MUTED = 0xFF9B8F80;
-    public static final int GREEN = 0xFF7E9B7A;
+    public static int BG = 0xFF0B0A09;
+    public static int SURFACE = 0xFF12100E;
+    public static int VARIANT = 0xFF1A1714;
+    public static int OUTLINE = 0xFF2E2822;
+    public static int GOLD = 0xFFB8935A;
+    public static int GOLD_BRIGHT = 0xFFF0BE62;
+    public static int TEXT = 0xFFE8E0D4;
+    public static int MUTED = 0xFF9B8F80;
+    public static int GREEN = 0xFF7E9B7A;
+
+    public static void applyTheme(Context ctx) {
+        try {
+            HgsThemeManager.Theme t = HgsThemeManager.getTheme(ctx);
+            BG = t.bg;
+            SURFACE = t.surface;
+            VARIANT = t.variant;
+            OUTLINE = t.outline;
+            GOLD = t.primary;
+            GOLD_BRIGHT = t.primary;
+            TEXT = t.text;
+            MUTED = t.secondary;
+            GREEN = t.accent;
+        } catch (Throwable ignored) {}
+    }
 
     private HgsUi() {}
 
@@ -251,7 +266,7 @@ public final class HgsUi {
     public static LinearLayout topBar(Activity activity, String title, boolean showBack, boolean showHome, boolean showQuickIcons) {
         Context ctx = activity;
         LinearLayout bar = row(ctx);
-        bar.setBackgroundColor(0xFF0F0D0B);
+        bar.setBackgroundColor(SURFACE);
         bar.setPadding(dp(ctx, 8), 0, dp(ctx, 8), 0);
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 58));
         bar.setLayoutParams(barLp);
@@ -277,25 +292,31 @@ public final class HgsUi {
         tlp.setMarginStart(dp(ctx, 8));
         bar.addView(titleView, tlp);
         if (showQuickIcons) {
-            int[] icons = {R.drawable.ic_zl_folder, R.drawable.ic_zl_accounts, R.drawable.ic_hgs_download, R.drawable.ic_hgs_settings};
+            int[] icons = {R.drawable.ic_zl_folder, R.drawable.ic_zl_gallery, R.drawable.ic_zl_accounts, R.drawable.ic_zl_download, R.drawable.ic_zl_settings};
             for (int i = 0; i < icons.length; i++) {
                 final int idx = i;
                 ImageView iv = icon(ctx, icons[i], idx == icons.length - 1 ? GOLD_BRIGHT : 0xFFB7AEA1);
-                iv.setPadding(dp(ctx, 12), dp(ctx, 15), dp(ctx, 12), dp(ctx, 15));
+                iv.setPadding(dp(ctx, 10), dp(ctx, 15), dp(ctx, 10), dp(ctx, 15));
                 iv.setOnClickListener(v -> {
                     if (idx == 0) {
                         if (activity instanceof LauncherActivity) ((LauncherActivity) activity).openGameDirectoryQuick();
-                        else Tools.openPath(ctx, new File(Tools.DIR_GAME_HOME), false);
+                        else {
+                            Intent i2 = new Intent(ctx, HgsFileManagerActivity.class);
+                            i2.putExtra(HgsFileManagerActivity.EXTRA_PATH, Tools.DIR_GAME_NEW);
+                            ctx.startActivity(i2);
+                        }
                     } else if (idx == 1) {
-                        ctx.startActivity(new Intent(ctx, HgsAccountActivity.class));
+                        ctx.startActivity(new Intent(ctx, HgsGalleryActivity.class));
                     } else if (idx == 2) {
-                        ctx.startActivity(new Intent(ctx, HgsDownloadActivity.class));
+                        ctx.startActivity(new Intent(ctx, HgsAccountActivity.class));
                     } else if (idx == 3) {
+                        ctx.startActivity(new Intent(ctx, HgsDownloadActivity.class));
+                    } else if (idx == 4) {
                         if (activity instanceof LauncherActivity) ((LauncherActivity) activity).openSettingsQuick();
                         else if (!(activity instanceof HgsSettingsActivity)) ctx.startActivity(new Intent(ctx, HgsSettingsActivity.class));
                     }
                 });
-                bar.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 52)));
+                bar.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 38), dp(ctx, 52)));
             }
         }
         return bar;
@@ -303,7 +324,7 @@ public final class HgsUi {
 
     public static LinearLayout rail(Context ctx) {
         LinearLayout rail = column(ctx);
-        rail.setBackgroundColor(0xFF0F0D0B);
+        rail.setBackgroundColor(SURFACE);
         rail.setPadding(dp(ctx, 6), dp(ctx, 8), dp(ctx, 6), dp(ctx, 8));
         rail.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 76), ViewGroup.LayoutParams.MATCH_PARENT));
         return rail;
@@ -340,7 +361,7 @@ public final class HgsUi {
     }
 
     public static void tintStatusBar(Activity activity) {
-        activity.getWindow().setStatusBarColor(0xFF0F0D0B);
+        activity.getWindow().setStatusBarColor(SURFACE);
         activity.getWindow().setNavigationBarColor(BG);
     }
 
