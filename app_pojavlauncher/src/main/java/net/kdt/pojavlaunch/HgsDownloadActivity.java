@@ -175,9 +175,11 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
             mPageLabel.setText("按 ID 搜索");
             mPrevBtn.setVisibility(View.GONE);
             mNextBtn.setVisibility(View.GONE);
+            mAdapter.clearResults();
+            mProgress.setVisibility(View.GONE);
             mStatusText.setVisibility(View.VISIBLE);
-            mStatusText.setText("输入项目 ID 或 slug 后回车搜索");
-            mAdapter.performSearchQuery(new SearchFilters());
+            mStatusText.setTextColor(HgsUi.MUTED);
+            mStatusText.setText("输入 Modrinth 项目 ID 或 slug 后回车搜索");
         } else {
             mPrevBtn.setVisibility(View.VISIBLE);
             mNextBtn.setVisibility(View.VISIBLE);
@@ -262,7 +264,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
     private TextView smallBtn(String label, View.OnClickListener click) {
         TextView tv = HgsUi.text(this, label, 13f, HgsUi.TEXT, true);
         tv.setPadding(HgsUi.dp(this, 12), HgsUi.dp(this, 6), HgsUi.dp(this, 12), HgsUi.dp(this, 6));
-        tv.setBackgroundResource(R.drawable.bg_zl_chip);
+        tv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 16, this, 1));
         tv.setOnClickListener(click);
         return tv;
     }
@@ -285,7 +287,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
     private void addChip(String text) {
         TextView tv = HgsUi.text(this, text, 12f, HgsUi.GOLD_BRIGHT, false);
         tv.setPadding(HgsUi.dp(this, 10), HgsUi.dp(this, 5), HgsUi.dp(this, 10), HgsUi.dp(this, 5));
-        tv.setBackgroundResource(R.drawable.bg_zl_chip);
+        tv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 16, this, 1));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginEnd(HgsUi.dp(this, 6));
         lp.topMargin = HgsUi.dp(this, 6);
@@ -364,6 +366,15 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
     }
 
     private void runSearch() {
+        if ("id".equals(mType) && (mProjectId == null || mProjectId.trim().isEmpty())) {
+            mAdapter.clearResults();
+            mProgress.setVisibility(View.GONE);
+            mStatusText.setVisibility(View.VISIBLE);
+            mStatusText.setTextColor(HgsUi.MUTED);
+            mStatusText.setText("输入 Modrinth 项目 ID 或 slug 后回车搜索");
+            mPageLabel.setText("按 ID 搜索");
+            return;
+        }
         SearchFilters f = new SearchFilters();
         f.projectType = "saves".equals(mType) ? "mod" : mType;
         f.isModpack = "modpack".equals(mType);
@@ -403,8 +414,14 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
     public void onSearchResult(SearchResult result) {
         if (result != null) {
             mTotal = result.totalResultCount;
+            if (mTotal > 0) mStatusText.setVisibility(View.GONE);
             if ("id".equals(mType)) {
                 mPageLabel.setText(mTotal > 0 ? "找到 1 个项目" : "未找到项目");
+                if (mTotal == 0) {
+                    mStatusText.setVisibility(View.VISIBLE);
+                    mStatusText.setTextColor(HgsUi.MUTED);
+                    mStatusText.setText("未找到该项目，请检查 ID 或 slug");
+                }
             } else {
                 int pages = Math.max(1, (mTotal + PAGE_SIZE - 1) / PAGE_SIZE);
                 if (mPage > pages) mPage = pages;

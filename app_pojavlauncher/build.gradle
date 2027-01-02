@@ -107,8 +107,8 @@ android {
         applicationId "studio.hgspace.hlauncher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 2002000
-        versionName "2.2.0"
+        versionCode 2003000
+        versionName "2.3.0"
         multiDexEnabled true //important
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'

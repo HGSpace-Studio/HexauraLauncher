@@ -165,11 +165,7 @@ public class LauncherActivity extends BaseActivity {
 
     /* Listener for the auth method selection screen */
     private final ExtraListener<Boolean> mSelectAuthMethod = (key, value) -> {
-        Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
-        // Allow starting the add account only from the main menu, should it be moved to fragment itself ?
-        if(!(fragment instanceof MainMenuFragment)) return false;
-
-        Tools.swapFragment(this, SelectAuthFragment.class, SelectAuthFragment.TAG, null);
+        startActivity(new Intent(this, HgsAccountActivity.class));
         return false;
     };
 
@@ -358,10 +354,9 @@ public class LauncherActivity extends BaseActivity {
         });
         View topGallery = findViewById(R.id.top_gallery_button);
         if (topGallery != null) topGallery.setOnClickListener(v -> startActivity(new Intent(this, HgsGalleryActivity.class)));
-        View topAccounts = findViewById(R.id.top_accounts_button);
-        if (topAccounts != null) topAccounts.setOnClickListener(v -> startActivity(new Intent(this, HgsAccountActivity.class)));
         View topDownload = findViewById(R.id.top_download_button);
         if (topDownload != null) topDownload.setOnClickListener(v -> startActivity(new Intent(this, HgsDownloadActivity.class)));
+        applyTopBarTheme();
         HgsUi.applyLauncherFullscreen(this);
         HgsLogCleaner.cleanup(getApplicationContext());
         ProgressKeeper.addTaskCountListener(mProgressLayout);
@@ -392,9 +387,24 @@ public class LauncherActivity extends BaseActivity {
         HgsThemeManager.applyLauncherActivity(this);
         HgsUi.applyTheme(this);
         HgsUi.applyLauncherFullscreen(this);
+        applyTopBarTheme();
         if (mAccountSpinner != null) mAccountSpinner.refreshAccounts();
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
+    }
+
+    private void applyTopBarTheme() {
+        HgsThemeManager.Theme theme = HgsThemeManager.getTheme(this);
+        int color = theme.text;
+        int[] ids = {R.id.top_folder_button, R.id.top_gallery_button, R.id.top_download_button, R.id.setting_button};
+        for (int id : ids) {
+            View v = findViewById(id);
+            if (v instanceof com.google.android.material.button.MaterialButton) {
+                ((com.google.android.material.button.MaterialButton) v).setIconTint(android.content.res.ColorStateList.valueOf(color));
+            }
+        }
+        View brandTitle = findViewById(R.id.top_brand_title);
+        if (brandTitle instanceof android.widget.TextView) ((android.widget.TextView) brandTitle).setTextColor(color);
     }
 
     public void openSettingsQuick() {

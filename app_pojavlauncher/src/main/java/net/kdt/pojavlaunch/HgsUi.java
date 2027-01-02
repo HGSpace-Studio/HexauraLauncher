@@ -39,6 +39,15 @@ public final class HgsUi {
     public static int TEXT = 0xFFE8E0D4;
     public static int MUTED = 0xFF9B8F80;
     public static int GREEN = 0xFF7E9B7A;
+    public static int ON_PRIMARY = 0xFF17110A;
+    public static int PRIMARY_CONTAINER = 0xFF2A2318;
+
+    private static int mix(int c1, int c2, float ratio) {
+        int r = Math.round(android.graphics.Color.red(c1) * (1 - ratio) + android.graphics.Color.red(c2) * ratio);
+        int g = Math.round(android.graphics.Color.green(c1) * (1 - ratio) + android.graphics.Color.green(c2) * ratio);
+        int b = Math.round(android.graphics.Color.blue(c1) * (1 - ratio) + android.graphics.Color.blue(c2) * ratio);
+        return android.graphics.Color.rgb(r, g, b);
+    }
 
     public static void applyTheme(Context ctx) {
         try {
@@ -52,6 +61,8 @@ public final class HgsUi {
             TEXT = t.text;
             MUTED = t.secondary;
             GREEN = t.accent;
+            ON_PRIMARY = t.onPrimary;
+            PRIMARY_CONTAINER = mix(t.surface, t.primary, 0.22f);
         } catch (Throwable ignored) {}
     }
 
@@ -115,9 +126,9 @@ public final class HgsUi {
 
     public static LinearLayout section(Context ctx) {
         LinearLayout card = column(ctx);
-        card.setBackground(round(0xE612100E, 0xFF2E2822, 18, ctx, 1));
-        int pad = dp(ctx, 16);
-        card.setPadding(pad, dp(ctx, 12), pad, dp(ctx, 12));
+        card.setBackground(round(SURFACE, OUTLINE, 24, ctx, 1));
+        int pad = dp(ctx, 18);
+        card.setPadding(pad, dp(ctx, 14), pad, dp(ctx, 14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(ctx, 12);
         card.setLayoutParams(lp);
@@ -154,17 +165,13 @@ public final class HgsUi {
             texts.addView(sub);
         }
         r.addView(texts);
-        SwitchCompat sw = new SwitchCompat(ctx);
+        com.google.android.material.materialswitch.MaterialSwitch sw = new com.google.android.material.materialswitch.MaterialSwitch(ctx);
         sw.setChecked(checked);
-        sw.setThumbTintList(ColorStateList.valueOf(checked ? GOLD : 0xFF7A7166));
-        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0x66B8935A : 0xFF2A2620));
         sw.setClickable(false);
         r.addView(sw);
         r.setOnClickListener(v -> {
             boolean nv = !sw.isChecked();
             sw.setChecked(nv);
-            sw.setThumbTintList(ColorStateList.valueOf(nv ? GOLD : 0xFF7A7166));
-            sw.setTrackTintList(ColorStateList.valueOf(nv ? 0x66B8935A : 0xFF2A2620));
             onChange.accept(nv);
         });
         return r;
@@ -185,13 +192,15 @@ public final class HgsUi {
             box.addView(text(ctx, summary, 12f, MUTED, false));
         }
         SeekBar sb = new SeekBar(ctx);
+        sb.setBackgroundColor(0x00000000);
         int steps = Math.max(1, (max - min) / step);
         sb.setMax(steps);
-        int progress = Math.max(0, Math.min(steps, Math.round((value - min) / (float) step)));
+        int progress = Math.max(0, Math.min(steps, Math.round((Math.max(min, Math.min(max, value)) - min) / (float) step)));
         sb.setProgress(progress);
         sb.setProgressTintList(ColorStateList.valueOf(GOLD));
-        sb.setThumbTintList(ColorStateList.valueOf(GOLD_BRIGHT));
-        sb.setPadding(0, dp(ctx, 8), 0, 0);
+        sb.setProgressBackgroundTintList(ColorStateList.valueOf(mix(VARIANT, OUTLINE, 0.45f)));
+        sb.setThumbTintList(ColorStateList.valueOf(GOLD));
+        sb.setPadding(0, dp(ctx, 10), 0, 0);
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int p, boolean fromUser) {
                 int v = min + p * step;
@@ -201,7 +210,7 @@ public final class HgsUi {
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {}
         });
-        box.addView(sb);
+        box.addView(sb, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 36)));
         return box;
     }
 
@@ -266,7 +275,7 @@ public final class HgsUi {
     public static LinearLayout topBar(Activity activity, String title, boolean showBack, boolean showHome, boolean showQuickIcons) {
         Context ctx = activity;
         LinearLayout bar = row(ctx);
-        bar.setBackgroundColor(SURFACE);
+        bar.setBackgroundColor(BG);
         bar.setPadding(dp(ctx, 8), 0, dp(ctx, 8), 0);
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 58));
         bar.setLayoutParams(barLp);
@@ -292,10 +301,10 @@ public final class HgsUi {
         tlp.setMarginStart(dp(ctx, 8));
         bar.addView(titleView, tlp);
         if (showQuickIcons) {
-            int[] icons = {R.drawable.ic_zl_folder, R.drawable.ic_zl_gallery, R.drawable.ic_zl_accounts, R.drawable.ic_zl_download, R.drawable.ic_zl_settings};
+            int[] icons = {R.drawable.ic_zl_folder, R.drawable.ic_zl_gallery, R.drawable.ic_zl_download, R.drawable.ic_zl_settings};
             for (int i = 0; i < icons.length; i++) {
                 final int idx = i;
-                ImageView iv = icon(ctx, icons[i], idx == icons.length - 1 ? GOLD_BRIGHT : 0xFFB7AEA1);
+                ImageView iv = icon(ctx, icons[i], TEXT);
                 iv.setPadding(dp(ctx, 10), dp(ctx, 15), dp(ctx, 10), dp(ctx, 15));
                 iv.setOnClickListener(v -> {
                     if (idx == 0) {
@@ -308,15 +317,13 @@ public final class HgsUi {
                     } else if (idx == 1) {
                         ctx.startActivity(new Intent(ctx, HgsGalleryActivity.class));
                     } else if (idx == 2) {
-                        ctx.startActivity(new Intent(ctx, HgsAccountActivity.class));
-                    } else if (idx == 3) {
                         ctx.startActivity(new Intent(ctx, HgsDownloadActivity.class));
-                    } else if (idx == 4) {
+                    } else if (idx == 3) {
                         if (activity instanceof LauncherActivity) ((LauncherActivity) activity).openSettingsQuick();
                         else if (!(activity instanceof HgsSettingsActivity)) ctx.startActivity(new Intent(ctx, HgsSettingsActivity.class));
                     }
                 });
-                bar.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 38), dp(ctx, 52)));
+                bar.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 42), dp(ctx, 54)));
             }
         }
         return bar;
@@ -324,7 +331,7 @@ public final class HgsUi {
 
     public static LinearLayout rail(Context ctx) {
         LinearLayout rail = column(ctx);
-        rail.setBackgroundColor(SURFACE);
+        rail.setBackgroundColor(BG);
         rail.setPadding(dp(ctx, 6), dp(ctx, 8), dp(ctx, 6), dp(ctx, 8));
         rail.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 76), ViewGroup.LayoutParams.MATCH_PARENT));
         return rail;
@@ -334,11 +341,10 @@ public final class HgsUi {
         LinearLayout item = column(ctx);
         item.setGravity(Gravity.CENTER_HORIZONTAL);
         item.setPadding(0, dp(ctx, 10), 0, dp(ctx, 8));
-        item.setBackgroundResource(R.drawable.bg_zl_rail_item);
-        item.setSelected(selected);
-        ImageView iv = icon(ctx, iconRes, selected ? GOLD_BRIGHT : 0xFFB7AEA1);
-        item.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 26), dp(ctx, 26)));
-        TextView tv = text(ctx, label, 11f, selected ? TEXT : MUTED, selected);
+        if (selected) item.setBackground(round(PRIMARY_CONTAINER, mix(SURFACE, GOLD, 0.35f), 20, ctx, 1));
+        ImageView iv = icon(ctx, iconRes, selected ? GOLD : MUTED);
+        item.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 24), dp(ctx, 24)));
+        TextView tv = text(ctx, label, 11f, selected ? GOLD : MUTED, selected);
         tv.setGravity(Gravity.CENTER);
         tv.setPadding(0, dp(ctx, 4), 0, 0);
         item.addView(tv);

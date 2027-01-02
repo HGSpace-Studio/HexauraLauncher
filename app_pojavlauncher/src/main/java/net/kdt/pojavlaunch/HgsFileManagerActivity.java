@@ -73,7 +73,7 @@ public class HgsFileManagerActivity extends HgsPortraitActivity {
     private TextView chip(String label, View.OnClickListener c) {
         TextView tv = HgsUi.text(this, label, 13f, HgsUi.TEXT, true);
         tv.setPadding(HgsUi.dp(this, 11), HgsUi.dp(this, 6), HgsUi.dp(this, 11), HgsUi.dp(this, 6));
-        tv.setBackgroundResource(R.drawable.bg_zl_chip);
+        tv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 16, this, 1));
         tv.setOnClickListener(c);
         return tv;
     }

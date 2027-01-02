@@ -144,11 +144,12 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
 
     private LinearLayout pageIntro(String text) {
         LinearLayout card = HgsUi.section(this);
-        card.setBackground(HgsUi.round(0xFF161A22, 0xFF2A3342, 16, this, 1));
+        card.setBackground(HgsUi.round(HgsUi.PRIMARY_CONTAINER, 0, 22, this, 0));
         LinearLayout r = HgsUi.row(this);
-        r.addView(HgsUi.text(this, "ⓘ", 18f, 0xFF8FB4D0, true));
-        TextView tv = HgsUi.text(this, " " + text, 12.5f, 0xFFB7C8D8, false);
+        r.addView(HgsUi.icon(this, R.drawable.ic_zl_info, HgsUi.GOLD), new LinearLayout.LayoutParams(HgsUi.dp(this, 20), HgsUi.dp(this, 20)));
+        TextView tv = HgsUi.text(this, " " + text, 12.5f, HgsUi.TEXT, false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(HgsUi.dp(this, 10));
         r.addView(tv, lp);
         card.addView(r);
         return card;
@@ -169,15 +170,15 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         appearance.addView(HgsUi.header(this, "颜色主题"));
         appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_color, "颜色主题", "当前：" + currentThemeName(), this::showThemePicker));
         appearance.addView(HgsUi.divider(this));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_logo, "自定义启动器 Logo", "从相册选择图片替换主界面像素小蟹 Logo", () -> mLogoPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_save, "恢复默认 Logo", "清除自定义 Logo，恢复像素小蟹图标", () -> {
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_launcher, "自定义启动器 Logo", "从相册选择图片替换主界面像素小蟹 Logo", () -> mLogoPicker.launch(new String[]{"image/*"})));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认 Logo", "清除自定义 Logo，恢复像素小蟹图标", () -> {
             HgsCustomAssets.clearCustomLogo(this);
             toast("已恢复默认像素小蟹 Logo");
         }));
         appearance.addView(HgsUi.divider(this));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_folder_open, "自定义启动器背景图片", "从相册选择一张图片作为主界面背景", () -> mBgPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "自定义启动器视频背景", "从相册选择 MP4 视频作为主界面动态背景（循环播放，可静音）", () -> mVideoPicker.launch(new String[]{"video/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_save, "恢复默认背景", "清除自定义图片/视频背景，使用像素星月海岛默认背景", () -> {
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "自定义启动器背景图片", "从相册选择一张图片作为主界面背景", () -> mBgPicker.launch(new String[]{"image/*"})));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_video, "自定义启动器视频背景", "从相册选择 MP4 视频作为主界面动态背景（循环播放，可静音）", () -> mVideoPicker.launch(new String[]{"video/*"})));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认背景", "清除自定义图片/视频背景，使用像素星月海岛默认背景", () -> {
             HgsThemeManager.clearCustomBackground(this);
             toast("已恢复默认像素星月海岛背景");
         }));
@@ -188,8 +189,8 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         int blur = sp().getInt("hgs_bg_blur", 0);
         appearance.addView(HgsUi.rowSlider(this, "背景模糊效果", "Android 12+ 实时模糊背景（0 为关闭）", blur, 0, 40, 2, v -> v + "dp", v -> putInt("hgs_bg_blur", v)));
         appearance.addView(HgsUi.divider(this));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_cursor_pixel_crab, "自定义鼠标指针图片", "从相册选择 PNG 图片作为游戏内鼠标指针", () -> mCursorPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_save, "恢复默认指针", "恢复透明（基岩触控）指针", () -> {
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_pointer, "自定义鼠标指针图片", "从相册选择 PNG 图片作为游戏内鼠标指针", () -> mCursorPicker.launch(new String[]{"image/*"})));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认指针", "恢复透明（基岩触控）指针", () -> {
             HgsCustomAssets.clearCustomCursor(this);
             putStr("hgs_mouse_cursor", "transparent");
             toast("已清除自定义指针");
@@ -205,20 +206,20 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
 
         LinearLayout download = HgsUi.section(this);
         download.addView(HgsUi.header(this, "下载与日志"));
-        download.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_download, "文件下载源", "当前：" + ("cn".equals(sp().getString("downloadSource", "default")) ? "优先使用镜像源（自动测速）" : "优先使用官方源"), this::showDownloadSourceDialog));
+        download.addView(HgsUi.rowButton(this, R.drawable.ic_zl_download, "文件下载源", "当前：" + ("cn".equals(sp().getString("downloadSource", "default")) ? "优先使用镜像源（自动测速）" : "优先使用官方源"), this::showDownloadSourceDialog));
         int retention = sp().getInt("hgs_log_retention", 7);
         download.addView(HgsUi.rowSlider(this, "日志保留天数", "超过天数的启动器日志会自动清理", retention, 1, 14, 1, v -> v + " 天", v -> {
             putInt("hgs_log_retention", v);
             HgsLogCleaner.cleanup(getApplicationContext());
         }));
-        download.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_logs, "分享启动器日志", "导出最近的日志文件并分享", () -> Tools.shareLog(this)));
+        download.addView(HgsUi.rowButton(this, R.drawable.ic_zl_log, "分享启动器日志", "导出最近的日志文件并分享", () -> Tools.shareLog(this)));
         mContent.addView(download);
 
         LinearLayout adv = HgsUi.section(this);
         adv.addView(HgsUi.header(this, "高级"));
-        adv.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_perf, "游玩时长统计", "累计游玩时长、启动次数与各版本统计", () -> startActivity(new Intent(this, HgsPlayTimeActivity.class))));
+        adv.addView(HgsUi.rowButton(this, R.drawable.ic_zl_time, "游玩时长统计", "累计游玩时长、启动次数与各版本统计", () -> startActivity(new Intent(this, HgsPlayTimeActivity.class))));
         adv.addView(HgsUi.divider(this));
-        adv.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_settings, "完整高级设置（旧版页面）", "视频、控制、Java、手柄映射、实验性等全部原生选项", () -> {
+        adv.addView(HgsUi.rowButton(this, R.drawable.ic_zl_settings, "原生高级选项（旧版页面）", "视频、控制、Java、手柄映射、实验性等全部原生选项", () -> {
             Intent i = new Intent(this, HgsLegacyPrefActivity.class);
             i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment");
             startActivity(i);
@@ -303,7 +304,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         sec.addView(HgsUi.divider(this));
         sec.addView(HgsUi.rowEditText(this, "自定义 JVM 参数", sp().getString("javaArgs", ""), InputType.TYPE_CLASS_TEXT, v -> putStr("javaArgs", v)));
         sec.addView(HgsUi.divider(this));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_java, "Java 运行时管理", "下载、导入或删除 Java 运行时（JRE 8 / 17 / 21 / 25）", () -> {
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, "Java 运行时管理", "下载、导入或删除 Java 运行时（JRE 8 / 17 / 21 / 25）", () -> {
             Intent i = new Intent(this, HgsLegacyPrefActivity.class);
             i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceJavaFragment");
             startActivity(i);
@@ -390,7 +391,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         zink.addView(HgsUi.rowSwitch(this, "强制在高性能核心运行", "将 Minecraft 渲染线程绑定到高性能大核", sp().getBoolean("bigCoreAffinity", false), v -> putBool("bigCoreAffinity", v)));
         zink.addView(HgsUi.rowSwitch(this, "着色器日志记录", "将转换后的着色器代码输出到日志文件", sp().getBoolean("dump_shaders", false), v -> putBool("dump_shaders", v)));
         zink.addView(HgsUi.divider(this));
-        zink.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_misc, "MobileGlues 高级渲染设置", "GLSL 缓存、ANGLE、计算着色器扩展等", () -> {
+        zink.addView(HgsUi.rowButton(this, R.drawable.ic_zl_renderer, "MobileGlues 高级渲染设置", "GLSL 缓存、ANGLE、计算着色器扩展等", () -> {
             Intent i = new Intent(this, HgsLegacyPrefActivity.class);
             i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceVideoFragment");
             startActivity(i);
@@ -424,7 +425,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         mContent.addView(pageIntro("Java 运行时与 JVM 参数；Hexaura 内置 arm64 JRE 8 / 17 / 21 / 25。"));
         LinearLayout sec = HgsUi.section(this);
         sec.addView(HgsUi.header(this, "Java 运行时"));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_java, "管理 Java 运行时", "刷新 / 导入 / 查看已安装的 Java 运行时", () -> {
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, "管理 Java 运行时", "刷新 / 导入 / 查看已安装的 Java 运行时", () -> {
             Intent i = new Intent(this, HgsLegacyPrefActivity.class);
             i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceJavaFragment");
             startActivity(i);
@@ -436,7 +437,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         mContent.addView(sec);
         LinearLayout sec2 = HgsUi.section(this);
         sec2.addView(HgsUi.header(this, "安装器与工具"));
-        sec2.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_apk, "执行 Jar / 安装模组加载器", "Fabric / Forge / NeoForge / OptiFine / Quilt", () -> Tools.installMod(this, false)));
+        sec2.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, "执行 Jar / 安装模组加载器", "Fabric / Forge / NeoForge / OptiFine / Quilt", () -> Tools.installMod(this, false)));
         mContent.addView(sec2);
     }
 
@@ -449,7 +450,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         sec.addView(HgsUi.rowSlider(this, "摇杆死区缩放", "调整外接手柄摇杆的死区范围", dz, 50, 200, 5, v -> v + "%", v -> putInt("gamepad_deadzone_scale", v)));
         sec.addView(HgsUi.rowSwitch(this, "强制通过 SDL 传递手柄事件", "手柄通过 SDL 事件直通给游戏", sp().getBoolean("gamepadPassthruForced", false), v -> putBool("gamepadPassthruForced", v)));
         sec.addView(HgsUi.divider(this));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_gamepad, "手柄按键映射", "打开完整控制设置进行手柄按键重映射", () -> {
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gamepad, "手柄按键映射", "打开完整控制设置进行手柄按键重映射", () -> {
             Intent i = new Intent(this, HgsLegacyPrefActivity.class);
             i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceControlFragment");
             startActivity(i);
@@ -473,10 +474,10 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         mContent.addView(head);
         LinearLayout about = HgsUi.section(this);
         about.addView(HgsUi.header(this, "关于与链接"));
-        about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_studio, "关于小蟹启动器", "开发者、官网、QQ 群与免责声明", () -> startActivity(new Intent(this, HgsAboutActivity.class))));
-        about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_globe, "官方网站", "www.hgspace.work", () -> Tools.openURL(this, "https://www.hgspace.work")));
-        about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_globe, "GitHub 项目", "github.com/HGSpace-Studio/HexauraLauncher", () -> Tools.openURL(this, "https://github.com/HGSpace-Studio/HexauraLauncher")));
-        about.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_shield, "免责声明", "本应用与 Microsoft / Mojang 无关", () -> new MaterialAlertDialogBuilder(this)
+        about.addView(HgsUi.rowButton(this, R.drawable.ic_zl_launcher, "关于小蟹启动器", "开发者、官网、QQ 群与免责声明", () -> startActivity(new Intent(this, HgsAboutActivity.class))));
+        about.addView(HgsUi.rowButton(this, R.drawable.ic_zl_info, "官方网站", "www.hgspace.work", () -> Tools.openURL(this, "https://www.hgspace.work")));
+        about.addView(HgsUi.rowButton(this, R.drawable.ic_zl_search, "GitHub 项目", "github.com/HGSpace-Studio/HexauraLauncher", () -> Tools.openURL(this, "https://github.com/HGSpace-Studio/HexauraLauncher")));
+        about.addView(HgsUi.rowButton(this, R.drawable.ic_zl_info, "免责声明", "本应用与 Microsoft / Mojang 无关", () -> new MaterialAlertDialogBuilder(this)
                 .setTitle("免责声明")
                 .setMessage("Hexaura Launcher 与 Microsoft、Mojang 或 Minecraft 官方无任何关联。Minecraft 是 Microsoft 的商标。请使用正版账号游玩。")
                 .setPositiveButton("确定", null).show()));
@@ -487,8 +488,8 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
     private TextView chip(String label, android.view.View.OnClickListener click) {
         TextView tv = HgsUi.text(this, label, 14f, HgsUi.TEXT, true);
         tv.setGravity(Gravity.CENTER);
-        tv.setBackgroundResource(R.drawable.bg_zl_chip);
-        tv.setPadding(HgsUi.dp(this, 14), HgsUi.dp(this, 11), HgsUi.dp(this, 14), HgsUi.dp(this, 11));
+        tv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 16, this, 1));
+        tv.setPadding(HgsUi.dp(this, 16), HgsUi.dp(this, 11), HgsUi.dp(this, 16), HgsUi.dp(this, 11));
         tv.setOnClickListener(click);
         return tv;
     }

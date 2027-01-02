@@ -70,6 +70,19 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         mSearchResultCallback = callback;
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    public void clearResults() {
+        if (mTaskInProgress != null) {
+            mTaskInProgress.cancel(true);
+            mTaskInProgress = null;
+        }
+        mModItems = MOD_ITEMS_EMPTY;
+        mCurrentResult = null;
+        mLastPage = true;
+        mSearchFilters = null;
+        notifyDataSetChanged();
+    }
+
     public void performSearchQuery(SearchFilters searchFilters) {
         if(mTaskInProgress != null) {
             mTaskInProgress.cancel(true);

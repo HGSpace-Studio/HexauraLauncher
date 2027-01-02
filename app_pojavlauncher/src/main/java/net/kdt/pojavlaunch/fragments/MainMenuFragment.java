@@ -58,6 +58,8 @@ public class MainMenuFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         mRootView = view;
+        View accountCard = view.findViewById(R.id.home_account_card);
+        if (accountCard != null) accountCard.setOnClickListener(v -> startActivity(new Intent(requireContext(), net.kdt.pojavlaunch.HgsAccountActivity.class)));
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
         Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
@@ -116,6 +118,7 @@ public class MainMenuFragment extends Fragment {
         applyExpanded(mMoreContainer, mMoreArrow, mMoreExpanded);
         HgsThemeManager.applyMainMenu(view, requireContext());
         mBgVideo = view.findViewById(R.id.home_background_video);
+        refreshAccountCard();
         refreshLists();
     }
 
@@ -215,7 +218,43 @@ public class MainMenuFragment extends Fragment {
             if (container != null && container.getVisibility() == View.VISIBLE) mBgVideo.start();
         }
         mVersionSpinner.reloadProfiles();
+        refreshAccountCard();
         refreshLists();
+    }
+
+    private void refreshAccountCard() {
+        if (mRootView == null) return;
+        android.widget.ImageView avatar = mRootView.findViewById(R.id.home_account_avatar);
+        android.widget.TextView name = mRootView.findViewById(R.id.home_account_name);
+        android.widget.TextView type = mRootView.findViewById(R.id.home_account_type);
+        if (avatar == null || name == null || type == null) return;
+        net.kdt.pojavlaunch.value.MinecraftAccount acc = net.kdt.pojavlaunch.PojavProfile.getCurrentProfileContent(requireContext(), null);
+        if (acc == null) {
+            name.setText("未登录账户");
+            type.setText("点击登录 / 管理账户");
+            avatar.setPadding((int)(5 * getResources().getDisplayMetrics().density), (int)(5 * getResources().getDisplayMetrics().density),
+                    (int)(5 * getResources().getDisplayMetrics().density), (int)(5 * getResources().getDisplayMetrics().density));
+            avatar.setImageResource(R.drawable.ic_hgs_logo);
+            return;
+        }
+        name.setText(acc.username);
+        String t;
+        if (acc.isMicrosoft) t = "Microsoft 正版";
+        else if (acc.authServerUrl != null && !acc.authServerUrl.isEmpty()) {
+            if (net.kdt.pojavlaunch.HgsAuthServer.ELY_BY_ALI.equalsIgnoreCase(net.kdt.pojavlaunch.HgsAuthServer.normalizeAli(acc.authServerUrl))) t = "Ely.by";
+            else t = "验证服务器";
+        } else t = "离线账户";
+        type.setText(t + " · 点击管理账户");
+        android.graphics.Bitmap face = null;
+        try { face = acc.getSkinFace(); } catch (Throwable ignored) {}
+        if (face != null) {
+            avatar.setPadding(0, 0, 0, 0);
+            avatar.setImageBitmap(face);
+        } else {
+            avatar.setPadding((int)(5 * getResources().getDisplayMetrics().density), (int)(5 * getResources().getDisplayMetrics().density),
+                    (int)(5 * getResources().getDisplayMetrics().density), (int)(5 * getResources().getDisplayMetrics().density));
+            avatar.setImageResource(R.drawable.ic_hgs_logo);
+        }
     }
 
     private void runInstallerWithConfirmation(boolean isCustomArgs) {

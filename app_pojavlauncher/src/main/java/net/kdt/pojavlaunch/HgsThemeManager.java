@@ -255,21 +255,11 @@ public final class HgsThemeManager {
             int alpha = Math.max(40, Math.min(255, Math.round(255f * (bgOpacity / 100f) * ((custom != null || hasVideo) ? 0.90f : 0.82f))));
             scrim.setBackgroundColor(Color.argb(alpha, Color.red(theme.bg), Color.green(theme.bg), Color.blue(theme.bg)));
         }
-        ImageView logo = root.findViewById(R.id.home_logo);
-        if (logo != null) {
-            logo.setBackground(rounded(theme.variant, theme.outline, 14, context, 2));
-            Bitmap customLogo = HgsCustomAssets.loadCustomLogo(context);
-            if (customLogo != null) {
-                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                logo.setImageBitmap(customLogo);
-                logo.setPadding(dp(context, 4), dp(context, 4), dp(context, 4), dp(context, 4));
-            } else {
-                logo.setImageResource(R.drawable.ic_hgs_logo);
-                logo.setPadding(dp(context, 7), dp(context, 7), dp(context, 7), dp(context, 7));
-            }
-        }
-        colorText(root.findViewById(R.id.home_title), theme.text);
-        colorText(root.findViewById(R.id.home_subtitle), theme.secondary);
+        ImageView logo = root.findViewById(R.id.home_account_avatar);
+        if (logo != null) logo.setBackground(rounded(theme.variant, theme.outline, 16, context, 1));
+        colorText(root.findViewById(R.id.home_account_name), theme.text);
+        colorText(root.findViewById(R.id.home_account_type), theme.secondary);
+        tintImage(root.findViewById(R.id.home_account_chevron), theme.primary);
         styleCard(root, R.id.servers_card, theme, context);
         styleCard(root, R.id.saves_card, theme, context);
         styleCard(root, R.id.resource_center_button, theme, context);

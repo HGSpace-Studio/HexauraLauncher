@@ -20,18 +20,45 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <com.kdt.mcgui.mcAccountSpinner
-                android:id="@+id/account_spinner"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="2dp"
-                android:dropDownWidth="280dp"
-                android:dropDownVerticalOffset="52dp"
+            <LinearLayout
+                android:id="@+id/top_brand"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/top_bar_actions" />
+                app:layout_constraintStart_toStartOf="parent">
+
+                <ImageView
+                    android:id="@+id/top_brand_logo"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_logo_tile"
+                    android:contentDescription="@string/app_name"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_hgs_logo" />
+
+                <TextView
+                    android:id="@+id/top_brand_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:singleLine="true"
+                    android:text="Hexaura Launcher"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <com.kdt.mcgui.mcAccountSpinner
+                android:id="@+id/account_spinner"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:alpha="0"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
 
             <LinearLayout
                 android:id="@+id/top_bar_actions"
@@ -62,17 +89,6 @@
                     android:layout_height="40dp"
                     android:contentDescription="截屏与视频"
                     app:icon="@drawable/ic_zl_gallery"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconSize="21dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/top_accounts_button"
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:contentDescription="账户列表"
-                    app:icon="@drawable/ic_zl_accounts"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="21dp" />

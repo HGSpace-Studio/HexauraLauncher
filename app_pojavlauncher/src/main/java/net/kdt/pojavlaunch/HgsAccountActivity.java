@@ -153,8 +153,8 @@ public class HgsAccountActivity extends HgsPortraitActivity {
         }
         // add account button
         LinearLayout addCard = HgsUi.section(this);
-        addCard.setBackground(HgsUi.round(0xFF2A2318, HgsUi.GOLD, 18, this, 1.2f));
-        TextView add = HgsUi.text(this, "＋ 添加账户", 17f, HgsUi.GOLD_BRIGHT, true);
+        addCard.setBackground(HgsUi.round(HgsUi.GOLD, 0, 26, this, 0));
+        TextView add = HgsUi.text(this, "＋ 添加账户", 17f, HgsUi.ON_PRIMARY, true);
         add.setGravity(Gravity.CENTER);
         add.setPadding(0, HgsUi.dp(this, 14), 0, HgsUi.dp(this, 14));
         addCard.addView(add);
@@ -175,8 +175,8 @@ public class HgsAccountActivity extends HgsPortraitActivity {
     private TextView chipButton(String label, int iconRes, View.OnClickListener click) {
         TextView tv = HgsUi.text(this, label, 14f, HgsUi.TEXT, true);
         tv.setGravity(Gravity.CENTER);
-        tv.setBackgroundResource(R.drawable.bg_zl_chip);
-        tv.setPadding(HgsUi.dp(this, 14), HgsUi.dp(this, 12), HgsUi.dp(this, 14), HgsUi.dp(this, 12));
+        tv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 16, this, 1));
+        tv.setPadding(HgsUi.dp(this, 14), HgsUi.dp(this, 11), HgsUi.dp(this, 14), HgsUi.dp(this, 11));
         tv.setOnClickListener(click);
         return tv;
     }
