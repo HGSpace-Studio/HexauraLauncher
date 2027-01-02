@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2.4.0 >/dev/null 2>&1; then
+          if gh release view v2.5.0 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            NbM8t Ao8YK VJ3iv 8jULF 9Kukb xQKcl UTuur B91DJ lRTqH GMsHE PyG12 aEA30
-            iujMW A5iXe gnKFz Ik19K GGjbH 5uvTR XI1Xh DknO3 LEv3M rtGGz
+            syD8v lcC1w 7mgRg OqAp9 LWfc7 Yl0fG okM18 QnYQs hERJN 5DjYV ATyYj ujob3
+            rP9HX IHaLS MSPfP nB0rt Cz3Ux sSnDK ZFALx 6JMl9 7RtAd mwkGp
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 21); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 > HexauraLauncher-2.4.0.apk
-          echo "9425ae233e9acbb10b006b6f09a8d65e31c00aa72aa9398bcf012ea88a9e17f1  HexauraLauncher-2.4.0.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 > HexauraLauncher-2.5.0.apk
+          echo "3cfea53098a019d1fc84a12a0ac3088ed6118c065381ea43ece05642943781ff  HexauraLauncher-2.5.0.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.4.0 \
-            HexauraLauncher-2.4.0.apk \
-            --title "Hexaura Launcher 2.4.0 · 合并外观设置、移除自定义 Logo" \
+          gh release create v2.5.0 \
+            HexauraLauncher-2.5.0.apk \
+            --title "Hexaura Launcher 2.5.0 · 自绘图标、挖孔屏安全区、修复设置图标与截屏页文字" \
             --notes-file docs/RELEASE_NOTES.md

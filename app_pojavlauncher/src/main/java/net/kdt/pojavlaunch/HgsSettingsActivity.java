@@ -269,7 +269,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         for (int i = 0; i < ids.length; i++) {
             final String id = ids[i];
             boolean sel = id.equals(sp().getString("hgs_mouse_cursor", "transparent"));
-            box.addView(HgsUi.rowButton(this, sel ? R.drawable.ic_zl_restore : R.drawable.ic_zl_pointer, (sel ? "● " : "○ ") + labels[i], "", () -> {
+            box.addView(HgsUi.rowButton(this, sel ? R.drawable.ic_zl_check : R.drawable.ic_zl_pointer, (sel ? "● " : "○ ") + labels[i], "", () -> {
                 putStr("hgs_mouse_cursor", id);
                 if (holder[0] != null) holder[0].dismiss();
                 showCategory(mCategory);

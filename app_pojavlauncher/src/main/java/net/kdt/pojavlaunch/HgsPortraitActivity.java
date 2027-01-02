@@ -26,4 +26,16 @@ public abstract class HgsPortraitActivity extends BaseActivity {
         HgsUi.applyTheme(this);
         HgsUi.tintStatusBar(this);
     }
+
+    @Override
+    public void setContentView(android.view.View view) {
+        super.setContentView(view);
+        HgsUi.applySafeArea(this);
+    }
+
+    @Override
+    public void setContentView(int layoutResID) {
+        super.setContentView(layoutResID);
+        HgsUi.applySafeArea(this);
+    }
 }

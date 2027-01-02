@@ -283,7 +283,7 @@ public final class HgsUi {
             ImageView back = icon(ctx, R.drawable.ic_zl_back, TEXT);
             back.setPadding(dp(ctx, 12), dp(ctx, 14), dp(ctx, 12), dp(ctx, 14));
             back.setOnClickListener(v -> activity.finish());
-            bar.addView(back, new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 52)));
+            bar.addView(back, new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 52)));
         }
         if (showHome) {
             ImageView home = icon(ctx, R.drawable.ic_zl_home, TEXT);
@@ -293,12 +293,12 @@ public final class HgsUi {
                 i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 ctx.startActivity(i);
             });
-            bar.addView(home, new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 52)));
+            bar.addView(home, new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 52)));
         }
-        TextView titleView = text(ctx, title, 20f, TEXT, true);
+        TextView titleView = text(ctx, title, 19f, TEXT, true);
         titleView.setSingleLine(true);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.setMarginStart(dp(ctx, 8));
+        tlp.setMarginStart(dp(ctx, 4));
         bar.addView(titleView, tlp);
         if (showQuickIcons) {
             int[] icons = {R.drawable.ic_zl_folder, R.drawable.ic_zl_gallery, R.drawable.ic_zl_download, R.drawable.ic_zl_settings};
@@ -323,7 +323,7 @@ public final class HgsUi {
                         else if (!(activity instanceof HgsSettingsActivity)) ctx.startActivity(new Intent(ctx, HgsSettingsActivity.class));
                     }
                 });
-                bar.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 42), dp(ctx, 54)));
+                bar.addView(iv, new LinearLayout.LayoutParams(dp(ctx, 38), dp(ctx, 54)));
             }
         }
         return bar;
@@ -369,6 +369,24 @@ public final class HgsUi {
     public static void tintStatusBar(Activity activity) {
         activity.getWindow().setStatusBarColor(SURFACE);
         activity.getWindow().setNavigationBarColor(BG);
+    }
+
+
+    public static void applySafeArea(Activity activity) {
+        View content = activity.findViewById(android.R.id.content);
+        if (content == null) return;
+        final int pl = content.getPaddingLeft(), pt = content.getPaddingTop(), pr = content.getPaddingRight(), pb = content.getPaddingBottom();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            androidx.core.graphics.Insets cut = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            androidx.core.graphics.Insets bars = insets.getInsetsIgnoringVisibility(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            int top = Math.max(cut.top, bars.top);
+            int bottom = Math.max(cut.bottom, bars.bottom);
+            int left = Math.max(cut.left, bars.left);
+            int right = Math.max(cut.right, bars.right);
+            v.setPadding(pl + left, pt + top, pr + right, pb + bottom);
+            return insets;
+        });
+        androidx.core.view.ViewCompat.requestApplyInsets(content);
     }
 
     public static void applyLauncherFullscreen(Activity activity) {

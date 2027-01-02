@@ -63,8 +63,7 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
         bar.addView(chip("刷新", v -> refresh()));
         root.addView(bar);
         mCount = HgsUi.text(this, "", 12f, HgsUi.MUTED, false);
-        mCount.setPadding(pad, 0, pad, HgsUi.dp(this, 4));
-        root.addView(mCount);
+        mCount.setVisibility(View.GONE);
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         mContent = HgsUi.contentColumn(this);
@@ -130,7 +129,7 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
             mItems.add(f);
             if (mItems.size() >= 120) break;
         }
-        mCount.setText("共 " + mItems.size() + " 项 · 扫描目录：" + root.getAbsolutePath() + "/screenshots、replays、recordings 等 · 长按可删除");
+
         renderGrid();
     }
 

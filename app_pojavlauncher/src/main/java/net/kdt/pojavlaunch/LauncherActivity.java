@@ -148,7 +148,7 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            int iconRes = f instanceof MainMenuFragment ? R.drawable.ic_hgs_settings : R.drawable.ic_hgs_home;
+            int iconRes = f instanceof MainMenuFragment ? R.drawable.ic_zl_settings : R.drawable.ic_zl_home;
             if (mSettingsButton instanceof ImageButton) {
                 ((ImageButton) mSettingsButton).setImageDrawable(ContextCompat.getDrawable(getBaseContext(), iconRes));
             } else if (mSettingsButton instanceof com.google.android.material.button.MaterialButton) {
@@ -303,6 +303,7 @@ public class LauncherActivity extends BaseActivity {
         HgsUpdateManager.cleanupOldUpdates(getApplicationContext());
         HgsUpdateManager.autoCheck(this);
         setContentView(R.layout.activity_pojav_launcher);
+        HgsUi.applySafeArea(this);
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...
         if(fragmentManager.getBackStackEntryCount() < 1) {

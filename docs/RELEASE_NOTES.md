@@ -1,3 +1,18 @@
+# Hexaura Launcher 2.5.0
+
+## 下载
+
+- `HexauraLauncher-2.5.0.apk`（363,219,994 字节，约 346 MB，Android 7.0+，支持 armeabi-v7a / arm64-v8a / x86_64）
+- SHA-256：`3cfea53098a019d1fc84a12a0ac3088ed6118c065381ea43ece05642943781ff`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 修复主界面设置图标未替换问题。
+- 删除截屏与视频页顶部路径/计数长文本。
+- 竖屏界面挖孔屏/刘海/手势条安全区适配。
+- 全部图标改为自主绘制的矢量图标。
+
 # Hexaura Launcher 2.4.0
 
 ## 下载
