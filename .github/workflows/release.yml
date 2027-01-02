@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.7.4 >/dev/null 2>&1; then
+          if gh release view v1.7.5 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            neV8f ShT3y C2P8V v55tz Fc1YK sbvw1 HOMZx pzRrZ 0eRGU zSH4Z J3O8G 4JxoY
-            5uuja PNYIh NzPdh GFVAi A41Ob i15UU PFGlp mfKXA p6gJS OnDAH xTUI8
+            d68Mb K56Vx Y8A17 auy22 zluff sbvw1 HOMZx pzRrZ 0eRGU zSH4Z J3O8G 4JxoY
+            5uuja PNYIh f5E05 2mKQX wema6 EJtMn NssvW B0v7G qQf7W 3r6qx ChAnf
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 22); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.7.4.apk
-          echo "b0ed864786af118135c5dfa86f7c69f0a9dfa8948d532bb7e57be21caf9bb8bc  HexauraLauncher-1.7.4.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 part_22 > HexauraLauncher-1.7.5.apk
+          echo "844309e30f4444e3ca44d516d492bfe59dcce8f4c489dc05a0783a7e58814e36  HexauraLauncher-1.7.5.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.7.4 \
-            HexauraLauncher-1.7.4.apk \
-            --title "Hexaura Launcher 1.7.4 · 迷你贴边浮窗球、美术素材玩家自定义" \
+          gh release create v1.7.5 \
+            HexauraLauncher-1.7.5.apk \
+            --title "Hexaura Launcher 1.7.5 · 默认键位重排：8 个 44dp 紧凑图标" \
             --notes-file docs/RELEASE_NOTES.md
