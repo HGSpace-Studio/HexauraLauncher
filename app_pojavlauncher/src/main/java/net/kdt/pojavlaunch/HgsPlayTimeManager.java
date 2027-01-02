@@ -1,16 +1,13 @@
 package net.kdt.pojavlaunch;
 
-import android.media.MediaMetadataRetriever;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Map;
 
-/** Tracks total / per-profile play time of the in-game Activity. */
+/** Tracks total / today / last-session / per-profile play time of the in-game Activity. */
 public final class HgsPlayTimeManager {
     private static final String PREF = "hgs_playtime";
     private static final String K_TOTAL = "total_ms";
@@ -18,6 +15,10 @@ public final class HgsPlayTimeManager {
     private static final String K_SESSION_START = "session_start";
     private static final String K_SESSION_PROFILE = "session_profile";
     private static final String K_PROFILES = "profiles_json";
+    private static final String K_TODAY = "today_ms";
+    private static final String K_TODAY_DATE = "today_date";
+    private static final String K_LAST = "last_session_ms";
+    private static final long MAX_SESSION_MS = 12L * 3600L * 1000L;
 
     private HgsPlayTimeManager() {}
 
@@ -25,11 +26,19 @@ public final class HgsPlayTimeManager {
         return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
+    private static String todayKey() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(new Date());
+    }
+
     public static synchronized void startSession(Context ctx, String profile) {
         SharedPreferences p = sp(ctx);
-        if (p.getLong(K_SESSION_START, 0L) != 0L) return;
+        if (p.getLong(K_SESSION_START, 0L) != 0L) {
+            // Finalize a stale session left behind by a killed process before starting a new one.
+            endSession(ctx);
+        }
         String name = profile == null || profile.trim().isEmpty() ? "default" : profile.trim();
-        p.edit().putLong(K_SESSION_START, System.currentTimeMillis())
+        long now = System.currentTimeMillis();
+        p.edit().putLong(K_SESSION_START, now)
                 .putString(K_SESSION_PROFILE, name)
                 .putInt(K_LAUNCHES, p.getInt(K_LAUNCHES, 0) + 1).apply();
     }
@@ -38,10 +47,13 @@ public final class HgsPlayTimeManager {
         SharedPreferences p = sp(ctx);
         long start = p.getLong(K_SESSION_START, 0L);
         if (start <= 0L) return;
-        long elapsed = Math.max(0L, System.currentTimeMillis() - start);
-        if (elapsed > 24L * 3600L * 1000L) elapsed = 24L * 3600L * 1000L;
+        long now = System.currentTimeMillis();
+        long elapsed = Math.max(0L, Math.min(MAX_SESSION_MS, now - start));
         long total = p.getLong(K_TOTAL, 0L) + elapsed;
         String profile = p.getString(K_SESSION_PROFILE, "default");
+        String today = todayKey();
+        long todayMs = today.equals(p.getString(K_TODAY_DATE, "")) ? p.getLong(K_TODAY, 0L) : 0L;
+        todayMs += elapsed;
         String json = p.getString(K_PROFILES, "{}");
         try {
             org.json.JSONObject obj = new org.json.JSONObject(json);
@@ -49,6 +61,8 @@ public final class HgsPlayTimeManager {
             json = obj.toString();
         } catch (Exception ignored) {}
         p.edit().putLong(K_TOTAL, total).putString(K_PROFILES, json)
+                .putLong(K_TODAY, todayMs).putString(K_TODAY_DATE, today)
+                .putLong(K_LAST, elapsed)
                 .putLong(K_SESSION_START, 0L).putString(K_SESSION_PROFILE, "").apply();
     }
 
@@ -56,8 +70,24 @@ public final class HgsPlayTimeManager {
         SharedPreferences p = sp(ctx);
         long total = p.getLong(K_TOTAL, 0L);
         long start = p.getLong(K_SESSION_START, 0L);
-        if (start > 0L) total += Math.max(0L, System.currentTimeMillis() - start);
+        if (start > 0L) {
+            total += Math.max(0L, Math.min(MAX_SESSION_MS, System.currentTimeMillis() - start));
+        }
         return total;
+    }
+
+    public static long getTodayMillis(Context ctx) {
+        SharedPreferences p = sp(ctx);
+        long today = todayKey().equals(p.getString(K_TODAY_DATE, "")) ? p.getLong(K_TODAY, 0L) : 0L;
+        long start = p.getLong(K_SESSION_START, 0L);
+        if (start > 0L) {
+            today += Math.max(0L, Math.min(MAX_SESSION_MS, System.currentTimeMillis() - start));
+        }
+        return today;
+    }
+
+    public static long getLastSessionMillis(Context ctx) {
+        return sp(ctx).getLong(K_LAST, 0L);
     }
 
     public static int getLaunchCount(Context ctx) {

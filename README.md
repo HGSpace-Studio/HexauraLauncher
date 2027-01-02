@@ -10,26 +10,27 @@
 
 ![Hexaura Launcher 主界面](docs/images/home.png)
 
-## 最新版本 · 2.6.0
+## 最新版本 · 2.7.0
 
-- 移除全部旧版设置界面（`PreferenceFragment`），渲染器、Java 运行时管理、手柄映射等全部迁移到新版竖屏设置中心。
-- 新增 MobileGlues 高级渲染设置、运行时管理器（下载 / 导入 / 设为默认 / 删除）、手柄按键映射新页面与重置。
-- 补齐控制与兼容性选项，去除重复入口，分类切换自动回到顶部。
-- 文档重构：每个版本单独一份更新说明，见 [版本归档](docs/releases/README.md) 与 [项目总览](docs/OVERVIEW.md)。
+- 主界面新增「游玩时长贴纸」：每次打开应用都会展示按时段变化的问候语（早上好 / 中午好 / 下午好 / 晚上好）+ 用户名，以及累计 / 今日游玩时长与启动次数，点击可进入统计。
+- 修复顶栏主页按钮返回、下载中心按 ID 搜索重复追加、存档 zip 导出、文件管理器刷新、截屏视频页选中态与高清查看、账户操作按钮可见性等体验问题。
+- 全新「关于小蟹启动器」页与统一自绘线性图标；继续保留全部旧版设置界面已移除的新版设置中心。
+- 每个版本单独一份更新说明：见 [版本归档](docs/releases/README.md) 与 [项目总览](docs/OVERVIEW.md)。
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 2.6.0**
-- APK：`HexauraLauncher-2.6.0.apk`（363,205,708 字节，约 346 MB，Android 7.0+，支持 ARMv7 / ARMv8 / x86_64）
-- SHA-256：`0bf37371e13e15f493c6a2e3a2eca7fafbd7ae611fcf8f579f9c286b2e0834b2`
-- GitHub Release：[v2.6.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.6.0)
+- 最新版本：**Hexaura Launcher 2.7.0**
+- APK：`HexauraLauncher-2.7.0.apk`（363,215,782 字节，约 346 MB，Android 7.0+，支持 ARMv7 / ARMv8 / x86_64）
+- SHA-256：`ef58c61a9a75c391868342b9b5927a626a8649a4e6a358cc5eb9fe9f97bf2cf5`
+- GitHub Release：[v2.7.0](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.7.0)
 - 所有版本：[Releases](https://github.com/HGSpace-Studio/HexauraLauncher/releases) · [版本索引](docs/releases/README.md)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
 
 ## 核心功能
 
-- **ZL2Plus 风格竖屏 UI**：左侧分类栏 + 卡片式设置中心、账户中心、下载中心；内置文件管理器与文本编辑器；截屏与录制模组视频汇总库；游玩时长统计；主页支持图片 / 视频背景。
+- **主界面与体验**：账户卡片 + 带胶带装饰的游玩时长贴纸（时段问候语 + 用户名 + 累计 / 今日时长 / 启动次数，每次打开自动刷新）；图片 / 视频背景；暗夜暖阳等 5 套主题与自定义主题色。
+- **ZL2Plus 风格竖屏 UI**：左侧分类栏 + 卡片式设置中心、账户中心、下载中心；内置文件管理器与文本编辑器；截屏与录制模组视频汇总库；游玩时长统计（今日 / 上次 / 按版本）。
 - **账户与下载**：Microsoft / 离线 / Ely.by / 添加验证服务器（authlib-injector）；账户导入导出、彩色名称、彩虹用户名、披风衣柜；Modrinth 模组 / 资源包 / 光影 / 整合包搜索筛选分页、按 ID 查询、整合包导入与存档管理。
 - **控制与渲染**：8 个 44dp 紧凑默认基岩键位、浮窗标准全键盘、FCL / ZL2 键位导入、触控 / 鼠标 / 陀螺仪 / 手柄设置；MobileGlues、Zink、系统 GLES、ANGLE 渲染器与 MobileGlues 高级渲染设置。
 - **Java 与更新**：内置 arm64 JRE，支持下载 / 导入 / 管理外部运行时；GitHub 发行版自动检查（多镜像回退、APK 包名 / 版本 / 签名校验）。

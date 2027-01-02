@@ -118,6 +118,14 @@ public class HgsAccountActivity extends HgsPortraitActivity {
         super.onResume();
         HgsUi.applyLauncherFullscreen(this);
         renderAccounts();
+        mHandler.removeCallbacks(mChromaTick);
+        mHandler.post(mChromaTick);
+    }
+
+    @Override
+    protected void onPause() {
+        mHandler.removeCallbacks(mChromaTick);
+        super.onPause();
     }
 
     @Override
@@ -186,7 +194,7 @@ public class HgsAccountActivity extends HgsPortraitActivity {
         LinearLayout top = HgsUi.row(this);
         ImageView avatar = new ImageView(this);
         avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        avatar.setBackground(HgsUi.round(0xFF1F1A15, HgsUi.OUTLINE, 14, this, 1));
+        avatar.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 14, this, 1));
         Bitmap face = null;
         try { face = acc.getSkinFace(); } catch (Throwable ignored) {}
         if (face != null) avatar.setImageBitmap(face);
@@ -211,7 +219,7 @@ public class HgsAccountActivity extends HgsPortraitActivity {
             if (HgsAuthServer.ELY_BY_ALI.equalsIgnoreCase(HgsAuthServer.normalizeAli(acc.authServerUrl))) type = "Ely.by";
             else type = "验证服务器 · " + shortHost(acc.authServerUrl);
         } else if (!"offline".equals(acc.authType)) type = "离线账户";
-        TextView typeView = HgsUi.text(this, type + (current ? "  ·  当前账户" : ""), 12f, current ? HgsUi.GOLD_BRIGHT : HgsUi.MUTED, false);
+        TextView typeView = HgsUi.text(this, type + (current ? " · 当前账户" : ""), 12f, current ? HgsUi.GOLD_BRIGHT : HgsUi.MUTED, false);
         typeView.setPadding(0, HgsUi.dp(this, 4), 0, 0);
         texts.addView(typeView);
         top.addView(texts);
@@ -221,13 +229,13 @@ public class HgsAccountActivity extends HgsPortraitActivity {
             ImageView cv = new ImageView(this);
             cv.setImageBitmap(cape);
             cv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            cv.setBackground(HgsUi.round(0xFF1A1714, HgsUi.OUTLINE, 8, this, 1));
+            cv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 8, this, 1));
             cv.setPadding(HgsUi.dp(this, 2), HgsUi.dp(this, 2), HgsUi.dp(this, 2), HgsUi.dp(this, 2));
             top.addView(cv, new LinearLayout.LayoutParams(HgsUi.dp(this, 36), HgsUi.dp(this, 52)));
         }
         card.addView(top);
         card.addView(HgsUi.space(this, 10));
-        // action chips
+        // action chips: two rows so every action stays visible on narrow screens
         LinearLayout actions = HgsUi.row(this);
         actions.setGravity(Gravity.START);
         if (!current) {
@@ -235,13 +243,13 @@ public class HgsAccountActivity extends HgsPortraitActivity {
         }
         actions.addView(chipButton("彩色名称", 0, v -> showColorDialog(acc)), chipParams(0));
         actions.addView(chipButton("披风", 0, v -> showCapeDialog(acc)), chipParams(0));
-        actions.addView(chipButton("编辑", 0, v -> showEditDialog(acc)), chipParams(0));
-        actions.addView(chipButton("删除", 0, v -> confirmDelete(acc)), chipParams(0));
-        // wrap with horizontal scroll if screen narrow
-        android.widget.HorizontalScrollView hsv = new android.widget.HorizontalScrollView(this);
-        hsv.setHorizontalScrollBarEnabled(false);
-        hsv.addView(actions);
-        card.addView(hsv);
+        card.addView(actions);
+        LinearLayout actions2 = HgsUi.row(this);
+        actions2.setGravity(Gravity.START);
+        actions2.setPadding(0, HgsUi.dp(this, 7), 0, 0);
+        actions2.addView(chipButton("编辑", 0, v -> showEditDialog(acc)), chipParams(0));
+        actions2.addView(chipButton("删除", 0, v -> confirmDelete(acc)), chipParams(0));
+        card.addView(actions2);
         return card;
     }
 
@@ -285,11 +293,11 @@ public class HgsAccountActivity extends HgsPortraitActivity {
         final androidx.appcompat.app.AlertDialog[] holder = new androidx.appcompat.app.AlertDialog[1];
         box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_accounts, "Microsoft", "正版账户网页登录", () -> { if (holder[0] != null) holder[0].dismiss(); showMicrosoftLogin(); }));
         box.addView(HgsUi.divider(this));
-        box.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_play, "离线", "输入 3–16 位用户名直接游玩", () -> { if (holder[0] != null) holder[0].dismiss(); showOfflineDialog(); }));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_game, "离线", "输入 3–16 位用户名直接游玩", () -> { if (holder[0] != null) holder[0].dismiss(); showOfflineDialog(); }));
         box.addView(HgsUi.divider(this));
-        box.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_globe, "Ely.by", "Ely.by 皮肤站账号登录", () -> { if (holder[0] != null) holder[0].dismiss(); showAuthServerDialog("Ely.by 登录", HgsAuthServer.ELY_BY_ALI); }));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_globe, "Ely.by", "Ely.by 皮肤站账号登录", () -> { if (holder[0] != null) holder[0].dismiss(); showAuthServerDialog("Ely.by 登录", HgsAuthServer.ELY_BY_ALI); }));
         box.addView(HgsUi.divider(this));
-        box.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_shield, "添加验证", "自定义 authlib-injector 验证服务器", () -> { if (holder[0] != null) holder[0].dismiss(); showAuthServerDialog("添加验证服务器", ""); }));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_shield, "添加验证", "自定义 authlib-injector 验证服务器", () -> { if (holder[0] != null) holder[0].dismiss(); showAuthServerDialog("添加验证服务器", ""); }));
         holder[0] = new MaterialAlertDialogBuilder(this).setView(box).show();
     }
 

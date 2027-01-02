@@ -296,7 +296,7 @@ public final class HgsUpdateManager {
         card.setBackground(rounded(theme.surface, theme.outline, 16, 2, activity));
         int cp = dp(activity, 20);
         card.setPadding(cp, cp, cp, dp(activity, 14));
-        card.addView(buildCardHeader(activity, theme, R.drawable.ic_hgs_download, title, subtitle));
+        card.addView(buildCardHeader(activity, theme, R.drawable.ic_zl_download, title, subtitle));
         if (!TextUtils.isEmpty(message)) {
             TextView body = new TextView(activity);
             body.setText(message);
@@ -358,7 +358,7 @@ public final class HgsUpdateManager {
         card.setBackground(rounded(theme.surface, theme.outline, 16, 2, activity));
         int cp = dp(activity, 20);
         card.setPadding(cp, cp, cp, dp(activity, 14));
-        card.addView(buildCardHeader(activity, theme, R.drawable.ic_hgs_download,
+        card.addView(buildCardHeader(activity, theme, R.drawable.ic_zl_download,
                 "发现新版本", (info.tagName != null ? info.tagName : "v" + info.versionName())
                         + "  ·  当前 v" + currentVersion));
         TextView label = new TextView(activity);
@@ -653,7 +653,7 @@ public final class HgsUpdateManager {
         card.setBackground(rounded(theme.surface, theme.outline, 16, 2, activity));
         int cp = dp(activity, 20);
         card.setPadding(cp, cp, cp, cp);
-        card.addView(buildCardHeader(activity, theme, R.drawable.ic_hgs_download,
+        card.addView(buildCardHeader(activity, theme, R.drawable.ic_zl_download,
                 "正在更新到 " + info.versionName(), "Hexaura Launcher"));
         TextView status = new TextView(activity);
         status.setText("正在下载安装包… 0%");

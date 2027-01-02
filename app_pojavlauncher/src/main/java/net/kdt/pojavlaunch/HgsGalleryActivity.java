@@ -81,6 +81,12 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
         return tv;
     }
 
+    private void styleChip(TextView tv, boolean selected) {
+        tv.setTextColor(selected ? HgsUi.GOLD_BRIGHT : HgsUi.TEXT);
+        tv.setBackground(HgsUi.round(selected ? HgsUi.PRIMARY_CONTAINER : HgsUi.VARIANT,
+                selected ? HgsUi.GOLD : HgsUi.OUTLINE, 16, this, 1));
+    }
+
     private File gameDir() {
         try {
             LauncherProfiles.load();
@@ -104,6 +110,9 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
         mTabAll.setSelected(mFilter == 0);
         mTabImg.setSelected(mFilter == 1);
         mTabVid.setSelected(mFilter == 2);
+        styleChip(mTabAll, mFilter == 0);
+        styleChip(mTabImg, mFilter == 1);
+        styleChip(mTabVid, mFilter == 2);
         File root = gameDir();
         Set<File> files = new HashSet<>();
         java.util.List<File> scanRoots = new java.util.ArrayList<>();
@@ -178,16 +187,16 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
             File f = mItems.get(i);
             boolean vid = isVideo(f);
             LinearLayout card = HgsUi.column(this);
-            card.setBackground(HgsUi.round(0xFF15120F, HgsUi.OUTLINE, 14, this, 1));
+            card.setBackground(HgsUi.round(HgsUi.SURFACE, HgsUi.OUTLINE, 18, this, 1));
             card.setPadding(HgsUi.dp(this, 6), HgsUi.dp(this, 6), HgsUi.dp(this, 6), HgsUi.dp(this, 8));
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setBackground(HgsUi.round(0xFF0D0C0B, 0xFF26221D, 10, this, 1));
+            iv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 12, this, 1));
             Bitmap bmp = vid ? videoThumb(f) : imageThumb(f);
             if (bmp != null) iv.setImageBitmap(bmp);
             else {
-                iv.setImageResource(vid ? R.drawable.ic_hgs_video : R.drawable.ic_hgs_display);
-                iv.setColorFilter(0xFF5A5142);
+                iv.setImageResource(vid ? R.drawable.ic_zl_video : R.drawable.ic_zl_gallery);
+                iv.setColorFilter(HgsUi.MUTED);
                 iv.setPadding(HgsUi.dp(this, 46), HgsUi.dp(this, 46), HgsUi.dp(this, 46), HgsUi.dp(this, 46));
             }
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HgsUi.dp(this, 130));
@@ -234,6 +243,21 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
             BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
             int sample = 1;
             while (bounds.outWidth / (sample * 2) > 400 && bounds.outHeight / (sample * 2) > 400) sample *= 2;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            return BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private Bitmap imageFull(File f) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+            int sample = 1;
+            while (bounds.outWidth / sample > 2400 || bounds.outHeight / sample > 2400) sample *= 2;
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = sample;
             return BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
@@ -306,7 +330,7 @@ public class HgsGalleryActivity extends HgsPortraitActivity {
             frame.setBackgroundColor(0xFF000000);
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            Bitmap bmp = imageThumb(f);
+            Bitmap bmp = imageFull(f);
             if (bmp != null) iv.setImageBitmap(bmp);
             frame.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             frame.setOnClickListener(v -> dialog.dismiss());

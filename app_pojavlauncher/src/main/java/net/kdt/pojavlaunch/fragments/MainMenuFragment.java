@@ -22,6 +22,7 @@ import com.kdt.mcgui.mcVersionSpinner;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.HgsData;
+import net.kdt.pojavlaunch.HgsPlaytimeStickerView;
 import net.kdt.pojavlaunch.HgsServerPing;
 import net.kdt.pojavlaunch.HgsThemeManager;
 import net.kdt.pojavlaunch.LauncherActivity;
@@ -119,6 +120,13 @@ public class MainMenuFragment extends Fragment {
         HgsThemeManager.applyMainMenu(view, requireContext());
         mBgVideo = view.findViewById(R.id.home_background_video);
         refreshAccountCard();
+        View sticker = view.findViewById(R.id.home_playtime_sticker);
+        if (sticker instanceof HgsPlaytimeStickerView) {
+            ((HgsPlaytimeStickerView) sticker).refresh();
+            sticker.setAlpha(0f);
+            sticker.setTranslationY(12 * getResources().getDisplayMetrics().density);
+            sticker.animate().alpha(1f).translationY(0f).setDuration(360L).start();
+        }
         refreshLists();
     }
 
@@ -157,7 +165,7 @@ public class MainMenuFragment extends Fragment {
             HgsServerPing.Status status = HgsServerPing.fetch(appContext, pingIp);
             Tools.runOnUiThread(() -> {
                 if (!isAdded() || generation != mPingGeneration) return;
-                mServersSummary.setText(status.summary() + " · 点击直接加入");
+                mServersSummary.setText(status.online ? status.summary() + " · 点击直接加入" : "无法连接服务器 · 点击直接加入");
             });
         });
 
@@ -219,6 +227,10 @@ public class MainMenuFragment extends Fragment {
         }
         mVersionSpinner.reloadProfiles();
         refreshAccountCard();
+        if (mRootView != null) {
+            View sticker = mRootView.findViewById(R.id.home_playtime_sticker);
+            if (sticker instanceof HgsPlaytimeStickerView) ((HgsPlaytimeStickerView) sticker).refresh();
+        }
         refreshLists();
     }
 

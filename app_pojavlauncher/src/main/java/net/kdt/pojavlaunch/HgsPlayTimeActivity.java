@@ -41,6 +41,8 @@ public class HgsPlayTimeActivity extends HgsPortraitActivity {
     private void render() {
         mContent.removeAllViews();
         long total = HgsPlayTimeManager.getTotalMillis(this);
+        long today = HgsPlayTimeManager.getTodayMillis(this);
+        long last = HgsPlayTimeManager.getLastSessionMillis(this);
         int launches = HgsPlayTimeManager.getLaunchCount(this);
         LinearLayout head = HgsUi.section(this);
         head.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -49,7 +51,11 @@ public class HgsPlayTimeActivity extends HgsPortraitActivity {
         TextView totalVal = HgsUi.text(this, HgsPlayTimeManager.format(total), 30f, HgsUi.GOLD_BRIGHT, true);
         totalVal.setPadding(0, HgsUi.dp(this, 8), 0, HgsUi.dp(this, 10));
         head.addView(totalVal);
+        TextView todayRow = HgsUi.text(this, "今日 " + HgsPlayTimeManager.format(today)
+                + (last > 0 ? " · 上次 " + HgsPlayTimeManager.formatShort(last) : ""), 13f, HgsUi.TEXT, false);
+        head.addView(todayRow);
         TextView sub = HgsUi.text(this, "启动游戏 " + launches + " 次 · 平均每次 " + (launches > 0 ? HgsPlayTimeManager.format(total / launches) : "0 分钟"), 12f, HgsUi.MUTED, false);
+        sub.setPadding(0, HgsUi.dp(this, 4), 0, 0);
         head.addView(sub);
         mContent.addView(head);
 
@@ -69,21 +75,18 @@ public class HgsPlayTimeActivity extends HgsPortraitActivity {
                 LinearLayout texts = HgsUi.column(this);
                 texts.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 texts.addView(HgsUi.text(this, e.getKey(), 15f, HgsUi.TEXT, true));
-                // simple progress bar built from views
-                View barBg = new View(this);
-                barBg.setBackground(HgsUi.round(0xFF2A2620, 0, 6, this, 0));
-                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HgsUi.dp(this, 6));
-                blp.topMargin = HgsUi.dp(this, 6);
+                float frac = Math.max(0.02f, e.getValue() / (float) max);
+                LinearLayout track = HgsUi.row(this);
+                track.setBackground(HgsUi.round(HgsUi.VARIANT, 0, 6, this, 0));
+                track.setWeightSum(1f);
                 View barFill = new View(this);
                 barFill.setBackground(HgsUi.round(HgsUi.GOLD, 0, 6, this, 0));
-                float frac = e.getValue() / (float) max;
-                LinearLayout barWrap = HgsUi.row(this);
-                barWrap.setLayoutParams(blp);
-                barBg.setLayoutParams(new LinearLayout.LayoutParams(0, HgsUi.dp(this, 6), 1f));
-                barFill.setLayoutParams(new LinearLayout.LayoutParams(0, HgsUi.dp(this, 6), Math.max(0.02f, frac)));
-                barWrap.addView(barFill);
-                barWrap.setWeightSum(1f);
-                texts.addView(barWrap);
+                track.addView(barFill, new LinearLayout.LayoutParams(0, HgsUi.dp(this, 6), frac));
+                View rest = new View(this);
+                track.addView(rest, new LinearLayout.LayoutParams(0, HgsUi.dp(this, 6), Math.max(0f, 1f - frac)));
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HgsUi.dp(this, 6));
+                blp.topMargin = HgsUi.dp(this, 6);
+                texts.addView(track, blp);
                 row.addView(texts);
                 TextView val = HgsUi.text(this, HgsPlayTimeManager.format(e.getValue()), 13f, HgsUi.GOLD_BRIGHT, true);
                 val.setPadding(HgsUi.dp(this, 10), 0, 0, 0);

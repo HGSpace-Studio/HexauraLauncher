@@ -11,6 +11,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -120,6 +121,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         HgsUi.applyLauncherFullscreen(this);
         mApi = new ModrinthApi();
         mAdapter = new ModItemAdapter(getResources(), mApi, this);
+        mAdapter.setAutoLoadMore(false);
         ProgressKeeper.addTaskCountListener(mAdapter);
         buildSearchPage();
         buildSavesPage();
@@ -207,17 +209,18 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         mSearchEdit.setBackground(null);
         mSearchEdit.setPadding(HgsUi.dp(this, 6), 0, HgsUi.dp(this, 6), 0);
         searchRow.addView(mSearchEdit, new LinearLayout.LayoutParams(0, HgsUi.dp(this, 44), 1f));
-        mFilterButton = HgsUi.icon(this, R.drawable.ic_filter, HgsUi.TEXT);
+        ImageView searchBtn = HgsUi.icon(this, R.drawable.ic_zl_search, HgsUi.GOLD_BRIGHT);
+        searchBtn.setPadding(HgsUi.dp(this, 10), HgsUi.dp(this, 10), HgsUi.dp(this, 10), HgsUi.dp(this, 10));
+        searchBtn.setContentDescription("搜索");
+        searchBtn.setOnClickListener(v -> submitSearch());
+        searchRow.addView(searchBtn, new LinearLayout.LayoutParams(HgsUi.dp(this, 42), HgsUi.dp(this, 42)));
+        mFilterButton = HgsUi.icon(this, R.drawable.ic_zl_filter, HgsUi.TEXT);
         mFilterButton.setPadding(HgsUi.dp(this, 10), HgsUi.dp(this, 10), HgsUi.dp(this, 10), HgsUi.dp(this, 10));
         mFilterButton.setOnClickListener(v -> showFilterDialog());
         searchRow.addView(mFilterButton, new LinearLayout.LayoutParams(HgsUi.dp(this, 42), HgsUi.dp(this, 42)));
         card.addView(searchRow);
         mSearchEdit.setOnEditorActionListener((v, actionId, event) -> {
-            mQuery = mSearchEdit.getText().toString().trim();
-            mPage = 1;
-            if ("id".equals(mType)) mProjectId = mQuery;
-            runSearch();
-            mSearchEdit.clearFocus();
+            submitSearch();
             return true;
         });
         mProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -229,7 +232,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         mChipsRow = HgsUi.row(this);
         hsv.addView(mChipsRow);
         card.addView(hsv);
-        mImportModpackBtn = HgsUi.rowButton(this, R.drawable.ic_hgs_download, "导入整合包", "导入 .mrpack / .zip 整合包文件", () -> mImportModpackLauncher.launch(new String[]{"*/*"}));
+        mImportModpackBtn = HgsUi.rowButton(this, R.drawable.ic_zl_download, "导入整合包", "导入 .mrpack / .zip 整合包文件", () -> mImportModpackLauncher.launch(new String[]{"*/*"}));
         card.addView(mImportModpackBtn);
         mImportModpackBtn.setVisibility(View.GONE);
         mSearchPage.addView(card);
@@ -259,6 +262,20 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         listWrap.addView(mStatusText, stlp);
         mSearchPage.addView(listWrap, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         mContentArea.addView(mSearchPage);
+    }
+
+    private void submitSearch() {
+        String q = mSearchEdit.getText().toString().trim();
+        mQuery = q;
+        mPage = 1;
+        if ("id".equals(mType)) mProjectId = q;
+        runSearch();
+        mSearchEdit.clearFocus();
+        try {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(mSearchEdit.getWindowToken(), 0);
+        } catch (Throwable ignored) {}
     }
 
     private TextView smallBtn(String label, View.OnClickListener click) {
@@ -318,9 +335,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         box.addView(sortTitle);
         final int[] sortSel = {0};
         for (int i = 0; i < SORT_VALUES.length; i++) if (SORT_VALUES[i].equals(mSort)) sortSel[0] = i;
-        Spinner sortSpinner = new Spinner(this);
-        sortSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, SORT_NAMES));
-        sortSpinner.setSelection(sortSel[0]);
+        Spinner sortSpinner = makeSpinner(SORT_NAMES, sortSel[0]);
         box.addView(sortSpinner, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         final int[] loaderSel = {0};
         Spinner loaderSpinner = null;
@@ -329,9 +344,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
             lTitle.setPadding(0, HgsUi.dp(this, 10), 0, 0);
             box.addView(lTitle);
             for (int i = 0; i < LOADER_VALUES.length; i++) if (LOADER_VALUES[i].equals(mLoader == null ? "" : mLoader)) loaderSel[0] = i;
-            loaderSpinner = new Spinner(this);
-            loaderSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, LOADER_NAMES));
-            loaderSpinner.setSelection(loaderSel[0]);
+            loaderSpinner = makeSpinner(LOADER_NAMES, loaderSel[0]);
             box.addView(loaderSpinner, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         TextView cTitle = HgsUi.text(this, "分类（可留空，如 optimization / magic）", 12f, HgsUi.MUTED, false);
@@ -363,6 +376,39 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
             runSearch();
         }));
         dialog.show();
+    }
+
+    private Spinner makeSpinner(String[] names, int selection) {
+        Spinner spinner = new Spinner(this);
+        spinner.setBackground(null);
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, names) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView tv = (TextView) super.getView(position, convertView, parent);
+                tv.setTextColor(HgsUi.TEXT);
+                tv.setTextSize(14f);
+                tv.setSingleLine(true);
+                tv.setBackground(HgsUi.round(HgsUi.VARIANT, HgsUi.OUTLINE, 12, HgsDownloadActivity.this, 1));
+                tv.setPadding(HgsUi.dp(HgsDownloadActivity.this, 12), HgsUi.dp(HgsDownloadActivity.this, 9),
+                        HgsUi.dp(HgsDownloadActivity.this, 12), HgsUi.dp(HgsDownloadActivity.this, 9));
+                return tv;
+            }
+
+            @Override
+            public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                TextView tv = (TextView) super.getDropDownView(position, convertView, parent);
+                tv.setTextColor(HgsUi.TEXT);
+                tv.setTextSize(14f);
+                tv.setBackgroundColor(HgsUi.SURFACE);
+                tv.setPadding(HgsUi.dp(HgsDownloadActivity.this, 14), HgsUi.dp(HgsDownloadActivity.this, 11),
+                        HgsUi.dp(HgsDownloadActivity.this, 14), HgsUi.dp(HgsDownloadActivity.this, 11));
+                return tv;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setSelection(selection);
+        return spinner;
     }
 
     private void runSearch() {
@@ -400,10 +446,6 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
     @Override
     public void onSearchError(int error) {
         mProgress.setVisibility(View.GONE);
-        if (error == ERROR_NO_RESULTS && !"id".equals(mType)) {
-            mStatusText.setVisibility(View.GONE);
-            return;
-        }
         mStatusText.setVisibility(View.VISIBLE);
         mStatusText.setTextColor(error == ERROR_INTERNAL ? 0xFFFF6B6B : HgsUi.MUTED);
         mStatusText.setText(error == ERROR_INTERNAL ? "搜索失败，请检查网络后重试" : "没有找到结果");
@@ -461,7 +503,9 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         btns.addView(smallBtn("打开存档目录", v -> {
             File dir = new File(gameDir(), "saves");
             if (!dir.exists()) dir.mkdirs();
-            Tools.openPath(this, dir, false);
+            Intent fi = new Intent(this, HgsFileManagerActivity.class);
+            fi.putExtra(HgsFileManagerActivity.EXTRA_PATH, dir.getAbsolutePath());
+            startActivity(fi);
         }));
         top.addView(btns);
         col.addView(top);
@@ -513,7 +557,7 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
         try (OutputStream os = getContentResolver().openOutputStream(uri); ZipOutputStream zos = new ZipOutputStream(os)) {
             if (os == null) throw new Exception("无法写入文件");
             File dir = new File(new File(gameDir(), "saves"), save.folder);
-            zipDir(dir, "", zos);
+            zipDir(dir, save.folder, zos);
             Toast.makeText(this, "存档已导出", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Toast.makeText(this, "导出失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -548,8 +592,8 @@ public class HgsDownloadActivity extends HgsPortraitActivity implements ModItemA
             ZipEntry e;
             int count = 0;
             while ((e = zis.getNextEntry()) != null) {
-                String name = e.getName().replace('\\', '/');
-                if (name.contains("..")) continue;
+                String name = e.getName().replace('\\', '/').replaceFirst("^/+", "");
+                if (name.isEmpty() || name.contains("..")) continue;
                 File out = new File(savesDir, name);
                 if (e.isDirectory()) {
                     out.mkdirs();

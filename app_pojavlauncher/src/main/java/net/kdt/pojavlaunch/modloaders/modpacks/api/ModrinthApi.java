@@ -41,6 +41,13 @@ public class ModrinthApi implements ModpackApi{
 
     @Override
     public SearchResult searchMod(SearchFilters searchFilters, SearchResult previousPageResult) {
+        if (previousPageResult != null && previousPageResult.previousOffset >= previousPageResult.totalResultCount) {
+            ModrinthSearchResult emptyResult = new ModrinthSearchResult();
+            emptyResult.results = new ModItem[0];
+            emptyResult.totalResultCount = previousPageResult.totalResultCount;
+            emptyResult.previousOffset = previousPageResult.previousOffset;
+            return emptyResult;
+        }
         // Direct project ID / slug lookup ("按 ID 搜索")
         if (searchFilters.projectId != null && !searchFilters.projectId.trim().isEmpty()) {
             ModrinthSearchResult lookup = new ModrinthSearchResult();
@@ -328,6 +335,5 @@ public class ModrinthApi implements ModpackApi{
     }
 
     class ModrinthSearchResult extends SearchResult {
-        int previousOffset;
     }
 }

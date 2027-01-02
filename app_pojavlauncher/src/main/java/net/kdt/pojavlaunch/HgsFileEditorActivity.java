@@ -41,7 +41,9 @@ public class HgsFileEditorActivity extends HgsPortraitActivity {
         save.setPadding(HgsUi.dp(this, 16), HgsUi.dp(this, 8), HgsUi.dp(this, 16), HgsUi.dp(this, 8));
         save.setOnClickListener(v -> saveFile());
         toolbar.addView(save);
-        mStatus = HgsUi.text(this, mFile == null ? "" : mFile.getAbsolutePath(), 11f, HgsUi.MUTED, false);
+        mStatus = HgsUi.text(this, "", 11f, HgsUi.MUTED, false);
+        mStatus.setSingleLine(true);
+        mStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         slp.setMarginStart(HgsUi.dp(this, 10));
         toolbar.addView(mStatus, slp);
@@ -49,7 +51,7 @@ public class HgsFileEditorActivity extends HgsPortraitActivity {
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         mEditor = new EditText(this);
-        mEditor.setBackgroundColor(0xFF0F0D0B);
+        mEditor.setBackgroundColor(HgsUi.VARIANT);
         mEditor.setTextColor(HgsUi.TEXT);
         mEditor.setTextSize(13f);
         mEditor.setTypeface(Typeface.MONOSPACE);
@@ -61,6 +63,7 @@ public class HgsFileEditorActivity extends HgsPortraitActivity {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
                 mDirty = true;
+                mStatus.setText("未保存的修改");
             }
             @Override public void afterTextChanged(Editable s) {}
         });
@@ -74,7 +77,7 @@ public class HgsFileEditorActivity extends HgsPortraitActivity {
         if (mFile == null) return;
         try {
             if (!mFile.exists()) {
-                mStatus.setText("新文件 · " + mFile.getAbsolutePath());
+                mStatus.setText("新文件");
                 return;
             }
             long len = mFile.length();
@@ -96,6 +99,7 @@ public class HgsFileEditorActivity extends HgsPortraitActivity {
             mEditor.setText(text);
             mEditor.setSelection(0);
             mDirty = false;
+            mStatus.setText("已保存");
         } catch (Exception e) {
             mStatus.setText("读取失败：" + e.getMessage());
         }
@@ -110,7 +114,7 @@ public class HgsFileEditorActivity extends HgsPortraitActivity {
                 out.write(mEditor.getText().toString().getBytes(StandardCharsets.UTF_8));
             }
             mDirty = false;
-            mStatus.setText("已保存 · " + mFile.getAbsolutePath());
+            mStatus.setText("已保存");
             HgsUi.toast(this, "已保存");
         } catch (Exception e) {
             mStatus.setText("保存失败：" + e.getMessage());

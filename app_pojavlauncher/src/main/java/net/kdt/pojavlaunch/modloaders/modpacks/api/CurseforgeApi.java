@@ -315,6 +315,5 @@ public class CurseforgeApi implements ModpackApi{
     }
 
     static class CurseforgeSearchResult extends SearchResult {
-        int previousOffset;
     }
 }

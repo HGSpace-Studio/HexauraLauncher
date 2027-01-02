@@ -60,6 +60,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private SearchFilters mSearchFilters;
     private SearchResult mCurrentResult;
     private boolean mLastPage;
+    private boolean mAutoLoadMore = true;
     private boolean mTasksRunning;
 
 
@@ -127,9 +128,15 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
     }
 
+    /** Disable the automatic bottom "load more" row (used by explicit pagination UIs). */
+    public void setAutoLoadMore(boolean enabled) {
+        mAutoLoadMore = enabled;
+        notifyDataSetChanged();
+    }
+
     @Override
     public int getItemCount() {
-        if(mLastPage || mModItems.length == 0) return mModItems.length;
+        if(!mAutoLoadMore || mLastPage || mModItems.length == 0) return mModItems.length;
         return mModItems.length+1;
     }
 
@@ -395,6 +402,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     mSearchResultCallback.onSearchFinished();
                 }
                 if (result != null) mSearchResultCallback.onSearchResult(result);
+                mLastPage = result == null || result.previousOffset >= result.totalResultCount;
                 mCurrentResult = result;
                 if(finalModItems == null) {
                     mModItems = MOD_ITEMS_EMPTY;

@@ -200,7 +200,7 @@ public final class HgsUi {
         sb.setProgressTintList(ColorStateList.valueOf(GOLD));
         sb.setProgressBackgroundTintList(ColorStateList.valueOf(mix(VARIANT, OUTLINE, 0.45f)));
         sb.setThumbTintList(ColorStateList.valueOf(GOLD));
-        sb.setPadding(0, dp(ctx, 10), 0, 0);
+        sb.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), 0);
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int p, boolean fromUser) {
                 int v = min + p * step;
@@ -240,7 +240,7 @@ public final class HgsUi {
             texts.addView(sub);
         }
         r.addView(texts);
-        ImageView chev = icon(ctx, R.drawable.ic_hgs_chevron_right, 0xFF7A7166);
+        ImageView chev = icon(ctx, R.drawable.ic_zl_chevron_right, mix(MUTED, GOLD, 0.35f));
         r.addView(chev, new LinearLayout.LayoutParams(dp(ctx, 18), dp(ctx, 18)));
         r.setOnClickListener(v -> onClick.run());
         return r;
@@ -262,12 +262,26 @@ public final class HgsUi {
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         elp.topMargin = dp(ctx, 6);
         box.addView(et, elp);
+        final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable saveRunnable = () -> onSave.accept(et.getText().toString());
         et.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {
-                onSave.accept(s.toString());
+                handler.removeCallbacks(saveRunnable);
+                handler.postDelayed(saveRunnable, 350);
             }
+        });
+        et.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) {
+                handler.removeCallbacks(saveRunnable);
+                saveRunnable.run();
+            }
+        });
+        et.setOnEditorActionListener((v, actionId, event) -> {
+            handler.removeCallbacks(saveRunnable);
+            saveRunnable.run();
+            return false;
         });
         return box;
     }
@@ -289,7 +303,7 @@ public final class HgsUi {
             ImageView home = icon(ctx, R.drawable.ic_zl_home, TEXT);
             home.setPadding(dp(ctx, 12), dp(ctx, 14), dp(ctx, 12), dp(ctx, 14));
             home.setOnClickListener(v -> {
-                Intent i = new Intent(ctx, TestStorageActivity.class);
+                Intent i = new Intent(ctx, LauncherActivity.class);
                 i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 ctx.startActivity(i);
             });

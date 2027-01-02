@@ -404,7 +404,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         mContent.addView(pageIntro("鼠标灵敏度、触控、手势、陀螺仪与按键布局。"));
         LinearLayout sec = HgsUi.section(this);
         sec.addView(HgsUi.header(this, "触控与按键"));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_controls, "自定义控制键", "编辑按键布局、基岩外观、导入自定义贴图", () -> startActivity(new Intent(this, CustomControlsActivity.class))));
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_control, "自定义控制键", "编辑按键布局、基岩外观与导入贴图", () -> startActivity(new Intent(this, CustomControlsActivity.class))));
         sec.addView(HgsUi.rowSwitch(this, "隐藏按键编辑页浮窗球", "仅在按键编辑界面隐藏浮窗球；游戏中点击左下角打开菜单", sp().getBoolean("hgs_floating_ball_hidden", false), v -> putBool("hgs_floating_ball_hidden", v)));
         sec.addView(HgsUi.divider(this));
         int mouseSpeed = sp().getInt("mousespeed", 150);
@@ -459,7 +459,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             if (list.rendererIds.get(i).equals(currentRenderer)) disp = list.rendererDisplayNames[i];
         }
         final String curDisp = disp;
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_hgs_display, "全局渲染器", "当前：" + curDisp, () -> showRendererDialog(list)));
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_renderer, "全局渲染器", "当前：" + curDisp, () -> showRendererDialog(list)));
         int res = sp().getInt("resolutionRatio", Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100));
         if (res < 25) res = 100;
         sec.addView(HgsUi.rowSlider(this, "分辨率缩放", "越低的数值可提高性能，较高则增强画面质量", res, 25, 200, 5, v -> v + "%", v -> putInt("resolutionRatio", v)));

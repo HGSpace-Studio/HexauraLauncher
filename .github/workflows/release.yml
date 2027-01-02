@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2.6.0 >/dev/null 2>&1; then
+          if gh release view v2.7.0 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -30,8 +30,8 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           urls=(
-            wlAli 60c4M MjFMx gkWLs DDEB7 uY7ug irqLi TvlEU nVS5o uASet VnD0g 7Ui4D
-            UkcPn xElVq mapVK ACQPu 9e3oY AlTRp fIXv0 HlNca x4RAn JF2oH
+            VtgMh pnyvL S0Yqq rzLpl ZvvDI LLTH5 bAdsb lRNZe HHPjf LQO61 ZvPuE ecTWO
+            Ss0dS jOmKt PtMOJ fs9LQ AkiM9 COI2t T0ruB n0D3y YQgNx Ico9p
           )
           n=0
           for id in "${urls[@]}"; do
@@ -44,15 +44,15 @@ jobs:
           for i in $(seq 0 21); do
             test -s "part_$i" || { echo "missing part_$i"; exit 1; }
           done
-          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 > HexauraLauncher-2.6.0.apk
-          echo "0bf37371e13e15f493c6a2e3a2eca7fafbd7ae611fcf8f579f9c286b2e0834b2  HexauraLauncher-2.6.0.apk" | sha256sum -c -
+          cat part_0 part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 part_17 part_18 part_19 part_20 part_21 > HexauraLauncher-2.7.0.apk
+          echo "ef58c61a9a75c391868342b9b5927a626a8649a4e6a358cc5eb9fe9f97bf2cf5  HexauraLauncher-2.7.0.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.6.0 \
-            HexauraLauncher-2.6.0.apk \
-            --title "Hexaura Launcher 2.6.0 · 移除旧版设置界面、Java 运行时与渲染器设置迁移" \
-            --notes-file docs/releases/2.6.0.md
+          gh release create v2.7.0 \
+            HexauraLauncher-2.7.0.apk \
+            --title "Hexaura Launcher 2.7.0 · 主界面游玩时长贴纸、时段问候语与全面体验修复" \
+            --notes-file docs/releases/2.7.0.md

@@ -119,8 +119,15 @@
                     android:id="@+id/home_account_chevron"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:src="@drawable/ic_hgs_chevron_right" />
+                    android:src="@drawable/ic_zl_chevron_right"
+                    app:tint="@color/primary" />
             </LinearLayout>
+
+            <net.kdt.pojavlaunch.HgsPlaytimeStickerView
+                android:id="@+id/home_playtime_sticker"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/servers_card"
@@ -244,7 +251,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:contentDescription="展开"
-                            android:src="@drawable/ic_hgs_chevron_down"
+                            android:src="@drawable/ic_zl_chevron_down"
                             app:tint="@color/primary" />
                     </LinearLayout>
 
@@ -315,7 +322,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="进入"
-                        android:src="@drawable/ic_hgs_chevron_right"
+                        android:src="@drawable/ic_zl_chevron_right"
                         app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -372,7 +379,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:contentDescription="展开"
-                            android:src="@drawable/ic_hgs_chevron_down"
+                            android:src="@drawable/ic_zl_chevron_down"
                             app:tint="@color/primary" />
                     </LinearLayout>
 
@@ -439,7 +446,7 @@
         android:layout_height="60dp"
         android:layout_marginStart="8dp"
         android:background="@android:color/transparent"
-        android:drawableEnd="@drawable/ic_hgs_chevron_down"
+        android:drawableEnd="@drawable/ic_zl_chevron_down"
         app:drawableEndPadding="2dp"
         app:drawableEndSize="24dp"
         app:drawableStartIntegerScaling="true"

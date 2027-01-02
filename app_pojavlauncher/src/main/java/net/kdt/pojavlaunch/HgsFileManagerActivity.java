@@ -52,6 +52,7 @@ public class HgsFileManagerActivity extends HgsPortraitActivity {
         mPathView = HgsUi.text(this, "", 12f, HgsUi.MUTED, false);
         mPathView.setPadding(pad, HgsUi.dp(this, 6), pad, HgsUi.dp(this, 4));
         mPathView.setSingleLine(true);
+        mPathView.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
         root.addView(mPathView);
         LinearLayout actions = HgsUi.row(this);
         actions.setPadding(pad, 0, pad, HgsUi.dp(this, 6));
@@ -67,6 +68,11 @@ public class HgsFileManagerActivity extends HgsPortraitActivity {
         sv.addView(mContent, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         render();
     }
 
@@ -118,7 +124,7 @@ public class HgsFileManagerActivity extends HgsPortraitActivity {
             if (!first) card.addView(HgsUi.divider(this));
             first = false;
             String ext = ext(f);
-            int icon = isText(f) ? R.drawable.ic_zl_edit : (HgsGalleryActivity.isImage(f) ? R.drawable.ic_zl_gallery : (HgsGalleryActivity.isVideo(f) ? R.drawable.ic_hgs_video : R.drawable.ic_hgs_apk));
+            int icon = isText(f) ? R.drawable.ic_zl_edit : (HgsGalleryActivity.isImage(f) ? R.drawable.ic_zl_gallery : (HgsGalleryActivity.isVideo(f) ? R.drawable.ic_zl_video : R.drawable.ic_zl_modpack));
             LinearLayout row = fileRow(f, icon, HgsUi.TEXT, humanSize(f.length()) + " · " + fmt.format(new Date(f.lastModified())), fmt);
             row.setOnClickListener(v -> openFile(f));
             row.setOnLongClickListener(v -> { showItemMenu(f); return true; });

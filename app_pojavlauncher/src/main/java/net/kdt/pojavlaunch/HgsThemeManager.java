@@ -288,7 +288,7 @@ public final class HgsThemeManager {
             bar.setShape(GradientDrawable.RECTANGLE);
             bar.setColor(theme.surface);
             bar.setStroke(dp(context, 2), theme.outline);
-            float radius = dp(context, 16);
+            float radius = dp(context, 20);
             bar.setCornerRadii(new float[]{radius, radius, radius, radius, 0, 0, 0, 0});
             bottom.setBackground(bar);
         }
@@ -300,6 +300,7 @@ public final class HgsThemeManager {
             button.setIconTint(ColorStateList.valueOf(theme.primary));
             button.setStrokeColor(ColorStateList.valueOf(theme.primary));
             button.setStrokeWidth(dp(context, 2));
+            button.setCornerRadius(dp(context, 16));
             button.setRippleColor(ColorStateList.valueOf(theme.primary));
         }
         View edit = root.findViewById(R.id.edit_profile_button);
@@ -314,6 +315,8 @@ public final class HgsThemeManager {
         MaterialCardView card = (MaterialCardView) view;
         card.setCardBackgroundColor(theme.surface);
         card.setStrokeColor(theme.outline);
+        card.setRadius(dp(context, 20));
+        card.setStrokeWidth(Math.max(1, dp(context, 1)));
         card.setRippleColor(ColorStateList.valueOf(Color.argb(40, 255, 255, 255)));
     }
 
