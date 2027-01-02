@@ -572,8 +572,8 @@
     <string name="hgs_download_source_intl_desc">Direct Mojang / Fabric / GitHub servers, usually fastest</string>
     <string name="hgs_pref_update_title">Check for updates</string>
     <string name="hgs_pref_update_summary">Automatically check the latest GitHub release and update</string>
-    <string name="hgs_pref_floating_ball_hidden_title">Hide floating settings ball</string>
-    <string name="hgs_pref_floating_ball_hidden_summary">Hide the tiny edge ball; press Volume Up in game to open the menu instead. Disable to show the ball (drag freely, snaps half-hidden to the nearest screen edge).</string>
+    <string name="hgs_pref_floating_ball_hidden_title">Hide floating ball in control editor</string>
+    <string name="hgs_pref_floating_ball_hidden_summary">Hide the floating ball only in the control editor. In game the ball is replaced by tapping the bottom-left corner of the screen (or Volume Up) to open the menu.</string>
     <string name="hgs_pref_logo_pick_title">Custom launcher logo</string>
     <string name="hgs_pref_logo_pick_summary">Pick an image to replace the pixel crab logo on the home screen</string>
     <string name="hgs_pref_logo_reset_title">Restore default logo</string>

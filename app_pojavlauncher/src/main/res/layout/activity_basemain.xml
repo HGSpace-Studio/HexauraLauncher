@@ -68,10 +68,6 @@
 				android:layout_height="1dp"
 				android:layout_gravity="bottom" />
 
-			<net.kdt.pojavlaunch.customcontrols.handleview.DrawerPullButton
-				android:id="@+id/drawer_button"
-				android:layout_width="match_parent"
-				android:layout_height="match_parent"/>
 			<net.kdt.pojavlaunch.customcontrols.mouse.HotbarView
 				android:id="@+id/hotbar_view"
 				android:layout_width="0px"
@@ -85,6 +81,11 @@
 			android:layout_height="match_parent"
 			android:visibility="gone"
 			/>
+
+		<net.kdt.pojavlaunch.HgsCornerMenuTrigger
+			android:id="@+id/corner_menu_trigger"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent" />
 
 	</FrameLayout>
 

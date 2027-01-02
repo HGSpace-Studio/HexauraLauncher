@@ -100,7 +100,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private LoggerView loggerView;
     private DrawerLayout drawerLayout;
     private ListView navDrawer;
-    private View mDrawerPullButton;
+    private HgsCornerMenuTrigger mCornerMenuTrigger;
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
@@ -223,13 +223,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void initLayout(int resId) {
         setContentView(resId);
         bindValues();
-        if (mDrawerPullButton != null) {
-            mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
-            if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
-        }
         mControlLayout.setMenuListener(this);
 
-        mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
+        mCornerMenuTrigger.setOnClickListener(v -> onClickedMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
 
         try {
@@ -328,8 +324,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable th) {
             Tools.showError(this, th);
         }
-        mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
-        if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         mControlLayout.toggleControlVisible();
     }
 
@@ -354,7 +348,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout = findViewById(R.id.main_control_layout);
         touchCharInput = findViewById(R.id.mainTouchCharInput);
         touchControllerInputView = findViewById(R.id.touch_controller_input);
-        mDrawerPullButton = findViewById(R.id.drawer_button);
+        mCornerMenuTrigger = findViewById(R.id.corner_menu_trigger);
         mHotbarView = findViewById(R.id.hotbar_view);
         contentFrame = findViewById(R.id.content_frame);
     }
@@ -557,8 +551,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout.setModifiable(true);
         navDrawer.setAdapter(ingameControlsEditorArrayAdapter);
         navDrawer.setOnItemClickListener(ingameControlsEditorListener);
-        mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
-        if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         isInEditor = true;
     }
 
@@ -599,7 +591,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP && LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP) {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 onClickedMenu();
             }
@@ -710,8 +702,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     minecraftProfile.controlFile == null
                             ? LauncherPreferences.PREF_DEFAULTCTRL_PATH
                             : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
-            mDrawerPullButton.setVisibility(LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN ? View.GONE : View.VISIBLE);
-        if (!LauncherPreferences.PREF_HGS_FLOATING_BALL_HIDDEN) mDrawerPullButton.bringToFront();
         } catch (IOException e) {
             Tools.showError(this,e);
         }

@@ -497,8 +497,8 @@
     <string name="hgs_download_source_intl_desc">Mojang / Fabric / GitHub 官方服务器直连，通常最快</string>
     <string name="hgs_pref_update_title">检查更新</string>
     <string name="hgs_pref_update_summary">自动检测 GitHub 最新发行版并更新</string>
-    <string name="hgs_pref_floating_ball_hidden_title">隐藏浮窗设置球</string>
-    <string name="hgs_pref_floating_ball_hidden_summary">隐藏屏幕边缘的迷你浮窗球；隐藏后游戏中按音量上键呼出设置菜单。关闭则显示迷你浮窗球：可自由拖动，静止时一半吸附在屏幕边缘。</string>
+    <string name="hgs_pref_floating_ball_hidden_title">隐藏按键编辑页浮窗球</string>
+    <string name="hgs_pref_floating_ball_hidden_summary">仅在按键编辑界面隐藏浮窗球；游戏中不再显示浮窗球，点击屏幕左下角或按音量上键即可打开菜单。</string>
     <string name="hgs_pref_logo_pick_title">自定义启动器 Logo</string>
     <string name="hgs_pref_logo_pick_summary">从相册选择一张图片，替换主界面的像素小蟹 Logo</string>
     <string name="hgs_pref_logo_reset_title">恢复默认 Logo</string>
