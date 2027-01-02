@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -45,8 +46,6 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
     private LinearLayout mRail;
     private int mCategory = 0;
 
-    private final ActivityResultLauncher<String[]> mLogoPicker = registerForActivityResult(
-            new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null) importLogo(uri); });
     private final ActivityResultLauncher<String[]> mBgPicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null) importBackground(uri); });
     private final ActivityResultLauncher<String[]> mCursorPicker = registerForActivityResult(
@@ -157,7 +156,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
 
     // ------------------------------------------------------------------ 启动器
     private void buildLauncherPage() {
-        mContent.addView(pageIntro("您可以从此处导出或导入启动器设置，并自定义主题、背景、Logo 与指针。"));
+        mContent.addView(pageIntro("在此导入或导出启动器设置，并调整主题与启动器外观。"));
         LinearLayout info = HgsUi.section(this);
         info.addView(HgsUi.header(this, "设置导入导出"));
         LinearLayout io = HgsUi.row(this);
@@ -167,34 +166,12 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         mContent.addView(info);
 
         LinearLayout appearance = HgsUi.section(this);
-        appearance.addView(HgsUi.header(this, "颜色主题"));
+        appearance.addView(HgsUi.header(this, "外观"));
         appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_color, "颜色主题", "当前：" + currentThemeName(), this::showThemePicker));
         appearance.addView(HgsUi.divider(this));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_launcher, "自定义启动器 Logo", "从相册选择图片替换主界面像素小蟹 Logo", () -> mLogoPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认 Logo", "清除自定义 Logo，恢复像素小蟹图标", () -> {
-            HgsCustomAssets.clearCustomLogo(this);
-            toast("已恢复默认像素小蟹 Logo");
-        }));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "启动器背景", "当前：" + currentBackgroundSummary(), this::showBackgroundDialog));
         appearance.addView(HgsUi.divider(this));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "自定义启动器背景图片", "从相册选择一张图片作为主界面背景", () -> mBgPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_video, "自定义启动器视频背景", "从相册选择 MP4 视频作为主界面动态背景（循环播放，可静音）", () -> mVideoPicker.launch(new String[]{"video/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认背景", "清除自定义图片/视频背景，使用像素星月海岛默认背景", () -> {
-            HgsThemeManager.clearCustomBackground(this);
-            toast("已恢复默认像素星月海岛背景");
-        }));
-        int videoVol = sp().getInt("hgs_bg_video_volume", 0);
-        appearance.addView(HgsUi.rowSlider(this, "视频背景音量", "0 为静音（默认），返回主界面后生效", videoVol, 0, 100, 5, v -> v + "%", v -> putInt("hgs_bg_video_volume", v)));
-        int opacity = sp().getInt("hgs_bg_opacity", 80);
-        appearance.addView(HgsUi.rowSlider(this, "背景元素不透明度", "越低越能透出背景画面", opacity, 20, 100, 5, v -> v + "%", v -> putInt("hgs_bg_opacity", v)));
-        int blur = sp().getInt("hgs_bg_blur", 0);
-        appearance.addView(HgsUi.rowSlider(this, "背景模糊效果", "Android 12+ 实时模糊背景（0 为关闭）", blur, 0, 40, 2, v -> v + "dp", v -> putInt("hgs_bg_blur", v)));
-        appearance.addView(HgsUi.divider(this));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_pointer, "自定义鼠标指针图片", "从相册选择 PNG 图片作为游戏内鼠标指针", () -> mCursorPicker.launch(new String[]{"image/*"})));
-        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认指针", "恢复透明（基岩触控）指针", () -> {
-            HgsCustomAssets.clearCustomCursor(this);
-            putStr("hgs_mouse_cursor", "transparent");
-            toast("已清除自定义指针");
-        }));
+        appearance.addView(HgsUi.rowButton(this, R.drawable.ic_zl_pointer, "游戏鼠标指针", "当前：" + currentCursorSummary(), this::showCursorDialog));
         appearance.addView(HgsUi.divider(this));
         appearance.addView(HgsUi.rowSwitch(this, "全屏模式", "隐藏状态栏与导航栏，沉浸式竖屏界面", sp().getBoolean("hgs_fullscreen_launcher", true), v -> {
             putBool("hgs_fullscreen_launcher", v);
@@ -225,6 +202,94 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             startActivity(i);
         }));
         mContent.addView(adv);
+    }
+
+    private String currentBackgroundSummary() {
+        if (HgsThemeManager.hasCustomVideo(this)) return "自定义视频";
+        if (HgsThemeManager.hasCustomBackground(this)) return "自定义图片";
+        return "默认像素星月海岛";
+    }
+
+    private String currentCursorSummary() {
+        return HgsThemeManager.cursorName(sp().getString("hgs_mouse_cursor", "transparent"));
+    }
+
+    private void showBackgroundDialog() {
+        LinearLayout box = HgsUi.column(this);
+        int pad = HgsUi.dp(this, 16);
+        box.setPadding(pad, HgsUi.dp(this, 6), pad, pad);
+        box.addView(HgsUi.text(this, "启动器背景", 19f, HgsUi.TEXT, true));
+        TextView cur = HgsUi.text(this, "当前：" + currentBackgroundSummary(), 12f, HgsUi.MUTED, false);
+        cur.setPadding(0, HgsUi.dp(this, 4), 0, HgsUi.dp(this, 8));
+        box.addView(cur);
+        final androidx.appcompat.app.AlertDialog[] holder = new androidx.appcompat.app.AlertDialog[1];
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "选择背景图片", "从相册选择一张图片作为主界面背景", () -> {
+            if (holder[0] != null) holder[0].dismiss();
+            mBgPicker.launch(new String[]{"image/*"});
+        }));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_video, "选择背景视频", "MP4 视频循环播放，可静音/调音量", () -> {
+            if (holder[0] != null) holder[0].dismiss();
+            mVideoPicker.launch(new String[]{"video/*"});
+        }));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "恢复默认背景", "清除自定义图片/视频，使用像素星月海岛默认背景", () -> {
+            HgsThemeManager.clearCustomBackground(this);
+            if (holder[0] != null) holder[0].dismiss();
+            toast("已恢复默认像素星月海岛背景");
+            showCategory(mCategory);
+        }));
+        box.addView(HgsUi.divider(this));
+        int videoVol = sp().getInt("hgs_bg_video_volume", 0);
+        box.addView(HgsUi.rowSlider(this, "视频背景音量", "0 为静音（默认），返回主界面后生效", videoVol, 0, 100, 5, v -> v + "%", v -> putInt("hgs_bg_video_volume", v)));
+        int opacity = sp().getInt("hgs_bg_opacity", 80);
+        box.addView(HgsUi.rowSlider(this, "背景不透明度", "越低越能透出背景画面", opacity, 20, 100, 5, v -> v + "%", v -> putInt("hgs_bg_opacity", v)));
+        int blur = sp().getInt("hgs_bg_blur", 0);
+        box.addView(HgsUi.rowSlider(this, "背景模糊效果", "Android 12+ 实时模糊背景（0 为关闭）", blur, 0, 40, 2, v -> v + "dp", v -> putInt("hgs_bg_blur", v)));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(sv)
+                .setNegativeButton("完成", null)
+                .create();
+        holder[0] = dialog;
+        dialog.setOnDismissListener(d -> showCategory(mCategory));
+        dialog.show();
+    }
+
+    private void showCursorDialog() {
+        LinearLayout box = HgsUi.column(this);
+        int pad = HgsUi.dp(this, 16);
+        box.setPadding(pad, HgsUi.dp(this, 6), pad, pad);
+        box.addView(HgsUi.text(this, "游戏鼠标指针", 19f, HgsUi.TEXT, true));
+        TextView cur = HgsUi.text(this, "当前：" + currentCursorSummary(), 12f, HgsUi.MUTED, false);
+        cur.setPadding(0, HgsUi.dp(this, 4), 0, HgsUi.dp(this, 8));
+        box.addView(cur);
+        final androidx.appcompat.app.AlertDialog[] holder = new androidx.appcompat.app.AlertDialog[1];
+        String[] ids = {"transparent", "crab", "arrow"};
+        String[] labels = {"透明（基岩触控）", "像素小蟹", "像素箭头"};
+        for (int i = 0; i < ids.length; i++) {
+            final String id = ids[i];
+            boolean sel = id.equals(sp().getString("hgs_mouse_cursor", "transparent"));
+            box.addView(HgsUi.rowButton(this, sel ? R.drawable.ic_zl_restore : R.drawable.ic_zl_pointer, (sel ? "● " : "○ ") + labels[i], "", () -> {
+                putStr("hgs_mouse_cursor", id);
+                if (holder[0] != null) holder[0].dismiss();
+                showCategory(mCategory);
+            }));
+        }
+        box.addView(HgsUi.divider(this));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gallery, "自定义指针图片…", "从相册选择 PNG 图片（建议透明底小图）", () -> {
+            if (holder[0] != null) holder[0].dismiss();
+            mCursorPicker.launch(new String[]{"image/*"});
+        }));
+        box.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "清除自定义指针", "删除自定义图片并恢复透明（基岩触控）", () -> {
+            HgsCustomAssets.clearCustomCursor(this);
+            putStr("hgs_mouse_cursor", "transparent");
+            if (holder[0] != null) holder[0].dismiss();
+            toast("已清除自定义指针");
+            showCategory(mCategory);
+        }));
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this).setView(box).setNegativeButton("关闭", null).create();
+        holder[0] = dialog;
+        dialog.show();
     }
 
     private String currentThemeName() {
@@ -504,20 +569,12 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 
-    private void importLogo(Uri uri) {
-        try {
-            HgsCustomAssets.saveLogoFromUri(getApplicationContext(), uri);
-            toast("启动器 Logo 已更新，返回主界面即可看到");
-        } catch (Exception e) {
-            toast("Logo 设置失败：" + e.getMessage());
-        }
-    }
-
     private void importCursor(Uri uri) {
         try {
             HgsCustomAssets.saveCursorFromUri(getApplicationContext(), uri);
             putStr("hgs_mouse_cursor", "custom");
             toast("自定义鼠标指针已应用");
+            showCategory(mCategory);
         } catch (Exception e) {
             toast("指针设置失败：" + e.getMessage());
         }
@@ -528,6 +585,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             if (in == null) throw new Exception("无法读取视频");
             HgsThemeManager.saveCustomVideo(getApplicationContext(), in);
             toast("视频背景已设置，返回主界面即可看到");
+            showCategory(mCategory);
         } catch (Exception e) {
             toast("视频背景设置失败：" + e.getMessage());
         }
@@ -538,6 +596,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             if (in == null) throw new Exception("无法读取图片");
             HgsThemeManager.saveCustomBackground(getApplicationContext(), in);
             toast("启动器背景已更新，返回主界面即可看到");
+            showCategory(mCategory);
         } catch (Exception e) {
             toast("背景设置失败：" + e.getMessage());
         }

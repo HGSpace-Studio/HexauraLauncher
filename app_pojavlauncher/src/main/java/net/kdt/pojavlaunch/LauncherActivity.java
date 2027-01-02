@@ -378,6 +378,7 @@ public class LauncherActivity extends BaseActivity {
         HgsBootstrap.ensureInstalled(this);
         HgsBootstrap.ensureMainMenuUpdated(this);
         HgsBootstrap.ensureDefaultControls(this);
+        HgsCustomAssets.clearCustomLogo(this);
     }
 
     @Override

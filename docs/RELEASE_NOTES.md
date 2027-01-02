@@ -1,3 +1,17 @@
+# Hexaura Launcher 2.4.0
+
+## 下载
+
+- `HexauraLauncher-2.4.0.apk`（363,182,106 字节，约 346 MB，Android 7.0+，支持 armeabi-v7a / arm64-v8a / x86_64）
+- SHA-256：`9425ae233e9acbb10b006b6f09a8d65e31c00aa72aa9398bcf012ea88a9e17f1`
+- 签名证书 SHA-256：`64134db1d173da3d0a9b5a908fc3b1b4da6525448fcebfdaa527436ba6833c61`
+
+## 本次更新
+
+- 合并启动器外观设置：背景与鼠标指针各自合并为一个弹窗入口，减少重复条目。
+- 删除「自定义启动器 Logo」功能：启动器 Logo 固定为品牌像素小蟹图标，升级时清理旧自定义 Logo。
+- 保留 2.3.0 全部改进与三架构通用包。
+
 # Hexaura Launcher 2.3.0
 
 ## 下载
