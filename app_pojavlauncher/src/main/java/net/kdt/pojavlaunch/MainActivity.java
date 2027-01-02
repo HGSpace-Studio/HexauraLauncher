@@ -529,6 +529,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (NumberFormatException e) { folder.mkdir(); }
 
         MinecraftAccount minecraftAccount = PojavProfile.getCurrentProfileContent(this, null);
+        if (minecraftAccount == null) {
+            Logger.appendToLog("ERROR: No valid account selected, aborting launch");
+            Tools.runOnUiThread(() -> {
+                android.widget.Toast.makeText(this, "账户信息无效或已被修改，请返回启动器重新选择账户", android.widget.Toast.LENGTH_LONG).show();
+                finish();
+            });
+            return;
+        }
         if (hasMods("sodium"))
             Logger.appendToLog("WARNING: Sodium is being used, Amethyst-Android does NOT support this mod, you are on your own");
         Logger.appendToLog("--------- Starting game with Launcher Debug!");

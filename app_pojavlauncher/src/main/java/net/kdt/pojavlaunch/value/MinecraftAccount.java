@@ -37,7 +37,7 @@ public class MinecraftAccount {
     public String capeId = "";
     public String capeName = "";
     public String capeBase64 = "";
-    private Bitmap mFaceCache;
+    private transient Bitmap mFaceCache;
     
     void updateSkinFace(String uuid) {
         try {

@@ -306,10 +306,16 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
             mAccountList.add(getContext().getString(R.string.main_add_account));
             File accountFolder = new File(Tools.DIR_ACCOUNT_NEW);
-            if(accountFolder.exists()){
-                for (String fileName : accountFolder.list()) {
-                    mAccountList.add(fileName.substring(0, fileName.length() - 5));
+            File[] accountFiles = accountFolder.exists() ? accountFolder.listFiles() : null;
+            if(accountFiles != null){
+                List<String> names = new ArrayList<>();
+                for (File file : accountFiles) {
+                    String fileName = file.getName();
+                    if (!file.isFile() || !fileName.endsWith(".json") || fileName.length() <= 5) continue;
+                    names.add(fileName.substring(0, fileName.length() - 5));
                 }
+                java.util.Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+                mAccountList.addAll(names);
             }
         }
 
@@ -380,11 +386,20 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             }
             setSelection(position);
         }else {
-            // Get the current profile, or the first available profile if the wanted one is unavailable
+            // Get the current profile, or fall back to the first real account if the saved one is missing
             selectedAccount = PojavProfile.getCurrentProfileContent(getContext(), null);
-            int spinnerPosition = selectedAccount == null
-                    ? mAccountList.size() <= 1 ? 0 : 1
-                    : mAccountList.indexOf(selectedAccount.username);
+            int spinnerPosition;
+            if (selectedAccount == null) {
+                spinnerPosition = mAccountList.size() <= 1 ? 0 : 1;
+                if (spinnerPosition > 0) {
+                    selectedAccount = MinecraftAccount.load(mAccountList.get(spinnerPosition));
+                    if (selectedAccount != null) {
+                        PojavProfile.setCurrentProfile(getContext(), selectedAccount.username);
+                    }
+                }
+            } else {
+                spinnerPosition = Math.max(0, mAccountList.indexOf(selectedAccount.username));
+            }
             setSelection(spinnerPosition, false);
         }
 

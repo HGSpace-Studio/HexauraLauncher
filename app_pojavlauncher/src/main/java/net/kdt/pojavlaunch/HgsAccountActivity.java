@@ -63,7 +63,6 @@ public class HgsAccountActivity extends HgsPortraitActivity {
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final List<TextView> mChromaViews = new CopyOnWriteArrayList<>();
     private final List<Integer> mChromaOffsets = new CopyOnWriteArrayList<>();
-    private final List<MinecraftAccount> mCapeCache = new ArrayList<>();
     private static final int[] PALETTE = {
             0xFFE8E0D4, 0xFFF0BE62, 0xFFE86A6A, 0xFFF29B4B, 0xFF7E9B7A,
             0xFF58D6FF, 0xFF7A8CFF, 0xFFC78BFF, 0xFFFF8AC4, 0xFFFFFFFF
@@ -88,11 +87,8 @@ public class HgsAccountActivity extends HgsPortraitActivity {
             new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri != null) importAccounts(uri);
             });
-    private MinecraftAccount mCapeTarget;
-    private final ActivityResultLauncher<String[]> mCapePicker = registerForActivityResult(
-            new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null && mCapeTarget != null) importCapeImage(uri);
-            });
+    private int mCapeGeneration = 0;
+    private final java.util.Map<String, Bitmap> mCapePreviewCache = new java.util.HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -138,7 +134,6 @@ public class HgsAccountActivity extends HgsPortraitActivity {
         mListContainer.removeAllViews();
         mChromaViews.clear();
         mChromaOffsets.clear();
-        mCapeCache.clear();
         String current = PojavProfile.getCurrentProfileName(this);
         List<MinecraftAccount> accounts = new ArrayList<>();
         try {
@@ -269,6 +264,7 @@ public class HgsAccountActivity extends HgsPortraitActivity {
     }
 
     private Bitmap decodeCape(MinecraftAccount acc) {
+        if (acc == null || !acc.isMicrosoft) return null;
         if (acc.capeBase64 == null || acc.capeBase64.isEmpty()) return null;
         try {
             byte[] b = Base64.decode(acc.capeBase64, Base64.DEFAULT);
@@ -505,12 +501,35 @@ public class HgsAccountActivity extends HgsPortraitActivity {
                 return;
             }
             try {
-                File oldFile = new File(Tools.DIR_ACCOUNT_NEW, acc.username + ".json");
                 String oldName = acc.username;
+                if (newName.equals(oldName)) {
+                    acc.save();
+                    dialog.dismiss();
+                    renderAccounts();
+                    return;
+                }
+                File oldFile = new File(Tools.DIR_ACCOUNT_NEW, oldName + ".json");
+                File newFile = new File(Tools.DIR_ACCOUNT_NEW, newName + ".json");
+                if (newFile.exists()) {
+                    Toast.makeText(this, "已存在同名账户", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                boolean wasCurrent = oldName.equals(PojavProfile.getCurrentProfileName(this));
                 acc.username = newName;
-                acc.save();
-                if (!oldName.equals(newName)) oldFile.delete();
-                if (oldName.equals(PojavProfile.getCurrentProfileName(this))) PojavProfile.setCurrentProfile(this, newName);
+                try {
+                    acc.save();
+                } catch (Exception saveError) {
+                    acc.username = oldName;
+                    throw saveError;
+                }
+                if (MinecraftAccount.load(newName) == null) {
+                    acc.username = oldName;
+                    newFile.delete();
+                    Toast.makeText(this, "保存失败：新账户文件无法读取", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (oldFile.exists()) oldFile.delete();
+                if (wasCurrent) PojavProfile.setCurrentProfile(this, newName);
                 dialog.dismiss();
                 renderAccounts();
             } catch (Exception e) {
@@ -569,123 +588,182 @@ public class HgsAccountActivity extends HgsPortraitActivity {
     }
 
     private void showCapeDialog(MinecraftAccount acc) {
-        mCapeTarget = acc;
         LinearLayout box = HgsUi.column(this);
         int pad = HgsUi.dp(this, 18);
         box.setPadding(pad, HgsUi.dp(this, 10), pad, pad);
-        box.addView(HgsUi.text(this, "披风衣柜 · " + acc.username, 19f, HgsUi.TEXT, true));
-        TextView cur = HgsUi.text(this, acc.capeName == null || acc.capeName.isEmpty() ? "当前未装备披风" : "当前披风：" + acc.capeName, 13f, HgsUi.GOLD_BRIGHT, false);
+        box.addView(HgsUi.text(this, "官方披风 · " + acc.username, 19f, HgsUi.TEXT, true));
+        if (!acc.isMicrosoft) {
+            TextView msg = HgsUi.text(this,
+                    "只有 Microsoft 正版账户可以在启动器中查看并装备自己账户拥有的 Mojang 官方披风。\n\n"
+                            + "离线账户与第三方验证服务器账户没有 Mojang 官方披风，披风由对应服务器或皮肤站决定，启动器不会伪造披风或提供无效的披风图库。",
+                    13f, HgsUi.MUTED, false);
+            msg.setLineSpacing(HgsUi.dp(this, 2), 1.15f);
+            msg.setPadding(0, HgsUi.dp(this, 10), 0, HgsUi.dp(this, 8));
+            box.addView(msg);
+            new MaterialAlertDialogBuilder(this).setView(box).setNegativeButton("关闭", null).show();
+            return;
+        }
+        TextView cur = HgsUi.text(this, acc.capeName == null || acc.capeName.isEmpty() ? "当前未装备披风" : "当前已装备：" + acc.capeName, 13f, HgsUi.GOLD_BRIGHT, false);
         cur.setPadding(0, HgsUi.dp(this, 6), 0, HgsUi.dp(this, 8));
         box.addView(cur);
-        box.addView(chipButton("上传本地披风图片（PNG）", 0, v -> mCapePicker.launch(new String[]{"image/png", "image/*"})));
-        box.addView(HgsUi.space(this, 8));
-        box.addView(chipButton("不使用披风", 0, v -> {
-            acc.capeBase64 = "";
-            acc.capeId = "";
-            acc.capeName = "";
-            try { acc.save(); } catch (Exception ignored) {}
-            renderAccounts();
-            Toast.makeText(this, "已移除披风", Toast.LENGTH_SHORT).show();
-        }));
-        box.addView(HgsUi.space(this, 10));
-        TextView loading = HgsUi.text(this, "正在从 minecraftcapes.net 获取官方披风图库…", 13f, HgsUi.MUTED, false);
+        TextView loading = HgsUi.text(this, "正在从 Mojang 官方接口获取该正版账户拥有的披风…", 13f, HgsUi.MUTED, false);
         box.addView(loading);
+        final androidx.appcompat.app.AlertDialog[] dlgHolder = new androidx.appcompat.app.AlertDialog[1];
         ScrollView sv = new ScrollView(this);
         LinearLayout list = HgsUi.column(this);
         sv.addView(list);
+        LinearLayout toolbar = HgsUi.row(this);
+        TextView refresh = chipButton("刷新披风列表", 0, v -> {
+            if (dlgHolder[0] != null) loadCapesForDialog(acc, dlgHolder[0], cur, loading, sv, list);
+        });
+        toolbar.addView(refresh, chipParams(0));
+        box.addView(toolbar);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HgsUi.dp(this, 330));
         slp.topMargin = HgsUi.dp(this, 8);
+        sv.setVisibility(android.view.View.GONE);
         box.addView(sv, slp);
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this).setView(box).setNegativeButton("关闭", null).create();
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(box)
+                .setNegativeButton("关闭", null)
+                .create();
+        dlgHolder[0] = dialog;
         dialog.show();
-        new Thread(() -> {
-            try {
-                JSONObject j = new JSONObject(httpGet("https://api.minecraftcapes.net/api/gallery/officialcapes"));
-                JSONArray arr = j.optJSONArray("data");
-                List<String[]> items = new ArrayList<>();
-                if (arr != null) {
-                    for (int i = 0; i < arr.length(); i++) {
-                        JSONObject o = arr.getJSONObject(i);
-                        String tex = o.optString("texture", "");
-                        if (tex == null || tex.isEmpty() || "null".equals(tex)) continue;
-                        String nm = o.optString("alias", o.optString("name", "Cape"));
-                        items.add(new String[]{nm, tex});
-                    }
-                }
-                runOnUiThread(() -> {
-                    loading.setText("官方披风（" + items.size() + "）· 点击装备");
-                    for (String[] it : items) {
-                        TextView row = HgsUi.text(this, "  " + it[0], 14f, HgsUi.TEXT, false);
-                        row.setPadding(HgsUi.dp(this, 12), HgsUi.dp(this, 10), HgsUi.dp(this, 12), HgsUi.dp(this, 10));
-                        row.setBackgroundResource(R.drawable.bg_zl_chip);
-                        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                        rlp.bottomMargin = HgsUi.dp(this, 6);
-                        row.setOnClickListener(v -> new Thread(() -> {
-                            try {
-                                byte[] data = httpGetBytes(it[1]);
-                                acc.capeBase64 = Base64.encodeToString(data, Base64.NO_WRAP);
-                                acc.capeId = it[1];
-                                acc.capeName = it[0];
-                                acc.save();
-                                runOnUiThread(() -> {
-                                    Toast.makeText(this, "已装备披风：" + it[0], Toast.LENGTH_SHORT).show();
-                                    dialog.dismiss();
-                                    renderAccounts();
-                                });
-                            } catch (Exception e) {
-                                runOnUiThread(() -> Toast.makeText(this, "下载失败：" + e.getMessage(), Toast.LENGTH_LONG).show());
-                            }
-                        }).start());
-                        list.addView(row, rlp);
-                    }
-                });
-            } catch (Exception e) {
-                runOnUiThread(() -> loading.setText("获取图库失败：" + e.getMessage()));
-            }
-        }).start();
+        loadCapesForDialog(acc, dialog, cur, loading, sv, list);
     }
 
-    private void importCapeImage(Uri uri) {
+    private void loadCapesForDialog(MinecraftAccount acc, androidx.appcompat.app.AlertDialog dialog, TextView cur, TextView loading, ScrollView sv, LinearLayout list) {
+        final int gen = ++mCapeGeneration;
+        loading.setVisibility(android.view.View.VISIBLE);
+        loading.setText("正在从 Mojang 官方接口获取该正版账户拥有的披风…");
+        sv.setVisibility(android.view.View.GONE);
+        list.removeAllViews();
         new Thread(() -> {
-            try (InputStream in = getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new Exception("无法读取图片");
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] b = new byte[8192];
-                int n;
-                while ((n = in.read(b)) != -1) out.write(b, 0, n);
-                byte[] data = out.toByteArray();
-                if (BitmapFactory.decodeByteArray(data, 0, data.length) == null) throw new Exception("不是有效图片");
-                mCapeTarget.capeBase64 = Base64.encodeToString(data, Base64.NO_WRAP);
-                mCapeTarget.capeId = "local";
-                mCapeTarget.capeName = "本地披风";
-                mCapeTarget.save();
+            try {
+                List<HgsCapes.Cape> capes = HgsCapes.fetchOwnedCapes(getApplicationContext(), acc);
+                HgsCapes.syncActiveCapeCache(capes, acc);
                 runOnUiThread(() -> {
-                    Toast.makeText(this, "本地披风已保存", Toast.LENGTH_SHORT).show();
+                    if (isFinishing() || isDestroyed() || gen != mCapeGeneration) return;
+                    cur.setText(acc.capeName == null || acc.capeName.isEmpty() ? "当前未装备披风" : "当前已装备：" + acc.capeName);
+                    loading.setText(capes.isEmpty()
+                            ? "该正版账户暂未拥有 Mojang 官方披风（未找到可装备的披风）"
+                            : "已获取该账户拥有的全部披风（" + capes.size() + "）· 点击装备");
+                    sv.setVisibility(capes.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+                    renderCapeRows(acc, dialog, cur, loading, sv, list, capes, gen);
                     renderAccounts();
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "导入失败：" + e.getMessage(), Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed() || gen != mCapeGeneration) return;
+                    loading.setText("获取披风失败：" + e.getMessage());
+                });
             }
-        }).start();
+        }, "HgsCapeFetch").start();
     }
 
-    private String httpGet(String url) throws Exception {
-        return new String(httpGetBytes(url), StandardCharsets.UTF_8);
-    }
+    private void renderCapeRows(MinecraftAccount acc, androidx.appcompat.app.AlertDialog dialog, TextView cur, TextView loading, ScrollView sv, LinearLayout list, List<HgsCapes.Cape> capes, int gen) {
+        list.removeAllViews();
+        for (HgsCapes.Cape cape : capes) {
+            LinearLayout row = HgsUi.row(this);
+            row.setPadding(HgsUi.dp(this, 10), HgsUi.dp(this, 8), HgsUi.dp(this, 10), HgsUi.dp(this, 8));
+            row.setBackground(HgsUi.round(cape.active ? HgsUi.PRIMARY_CONTAINER : HgsUi.VARIANT,
+                    cape.active ? HgsUi.GOLD : HgsUi.OUTLINE, 14, this, 1));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = HgsUi.dp(this, 6);
+            list.addView(row, rlp);
 
-    private byte[] httpGetBytes(String url) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(25000);
-        c.setRequestProperty("User-Agent", "HexauraLauncher/2.0");
-        try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] b = new byte[8192];
-            int n;
-            while ((n = in.read(b)) != -1) out.write(b, 0, n);
-            return out.toByteArray();
-        } finally {
-            c.disconnect();
+            ImageView preview = new ImageView(this);
+            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            preview.setBackground(HgsUi.round(HgsUi.SURFACE, HgsUi.OUTLINE, 8, this, 1));
+            preview.setPadding(HgsUi.dp(this, 2), HgsUi.dp(this, 2), HgsUi.dp(this, 2), HgsUi.dp(this, 2));
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(HgsUi.dp(this, 42), HgsUi.dp(this, 56));
+            plp.setMarginEnd(HgsUi.dp(this, 12));
+            row.addView(preview, plp);
+            Bitmap cached = mCapePreviewCache.get(cape.url);
+            if (cached != null) preview.setImageBitmap(cached);
+            else if (cape.url != null && !cape.url.isEmpty()) {
+                new Thread(() -> {
+                    try {
+                        byte[] data = HgsCapes.downloadBytes(cape.url);
+                        Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length);
+                        if (bmp != null) {
+                            mCapePreviewCache.put(cape.url, bmp);
+                            runOnUiThread(() -> {
+                                if (gen == mCapeGeneration) preview.setImageBitmap(bmp);
+                            });
+                        }
+                    } catch (Throwable ignored) {}
+                }, "HgsCapePreview").start();
+            }
+
+            LinearLayout texts = HgsUi.column(this);
+            texts.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            texts.addView(HgsUi.text(this, cape.alias, 15f, HgsUi.TEXT, true));
+            TextView state = HgsUi.text(this, cape.active ? "当前已装备" : "未装备 · 点击装备", 11.5f,
+                    cape.active ? HgsUi.GOLD_BRIGHT : HgsUi.MUTED, false);
+            state.setPadding(0, HgsUi.dp(this, 3), 0, 0);
+            texts.addView(state);
+            row.addView(texts);
+
+            TextView action = chipButton(cape.active ? "卸下" : "装备", 0, v -> {
+                if (cape.active) removeActiveCape(acc, dialog, cur, loading, sv, list);
+                else equipCape(acc, cape, dialog, cur, loading, sv, list);
+            });
+            row.addView(action, chipParams(0));
+            row.setOnClickListener(v -> {
+                if (cape.active) removeActiveCape(acc, dialog, cur, loading, sv, list);
+                else equipCape(acc, cape, dialog, cur, loading, sv, list);
+            });
         }
+    }
+
+    private void equipCape(MinecraftAccount acc, HgsCapes.Cape cape, androidx.appcompat.app.AlertDialog dialog, TextView cur, TextView loading, ScrollView sv, LinearLayout list) {
+        final int gen = mCapeGeneration;
+        loading.setVisibility(android.view.View.VISIBLE);
+        loading.setText("正在装备披风「" + cape.alias + "」…");
+        new Thread(() -> {
+            try {
+                HgsCapes.equipCape(getApplicationContext(), acc, cape);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    Toast.makeText(this, "已装备披风：" + cape.alias, Toast.LENGTH_SHORT).show();
+                    if (dialog.isShowing() && gen == mCapeGeneration) {
+                        loadCapesForDialog(acc, dialog, cur, loading, sv, list);
+                    }
+                    renderAccounts();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    loading.setText("装备失败：" + e.getMessage());
+                    Toast.makeText(this, "装备失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        }, "HgsCapeEquip").start();
+    }
+
+    private void removeActiveCape(MinecraftAccount acc, androidx.appcompat.app.AlertDialog dialog, TextView cur, TextView loading, ScrollView sv, LinearLayout list) {
+        final int gen = mCapeGeneration;
+        loading.setVisibility(android.view.View.VISIBLE);
+        loading.setText("正在卸下当前披风…");
+        new Thread(() -> {
+            try {
+                HgsCapes.clearActiveCape(getApplicationContext(), acc);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    Toast.makeText(this, "已卸下当前披风", Toast.LENGTH_SHORT).show();
+                    if (dialog.isShowing() && gen == mCapeGeneration) {
+                        loadCapesForDialog(acc, dialog, cur, loading, sv, list);
+                    }
+                    renderAccounts();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    loading.setText("卸下失败：" + e.getMessage());
+                    Toast.makeText(this, "卸下失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        }, "HgsCapeRemove").start();
     }
 
     private void confirmDelete(MinecraftAccount acc) {
@@ -696,7 +774,13 @@ public class HgsAccountActivity extends HgsPortraitActivity {
                 .setPositiveButton("删除", (d, w) -> {
                     File f = new File(Tools.DIR_ACCOUNT_NEW, acc.username + ".json");
                     if (f.exists()) f.delete();
-                    if (acc.username.equals(PojavProfile.getCurrentProfileName(this))) PojavProfile.setCurrentProfile(this, "");
+                    if (acc.username.equals(PojavProfile.getCurrentProfileName(this))) {
+                        String fallback = "";
+                        for (String name : PojavProfile.getAllProfilesList()) {
+                            if (!name.equals(acc.username)) { fallback = name; break; }
+                        }
+                        PojavProfile.setCurrentProfile(this, fallback);
+                    }
                     renderAccounts();
                 })
                 .show();

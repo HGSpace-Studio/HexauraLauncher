@@ -10,21 +10,21 @@
 
 ![Hexaura Launcher 主界面](docs/images/home.png)
 
-## 最新版本 · 2.7.2
+## 最新版本 · 2.7.3
 
 - 主界面新增「游玩时长贴纸」：每次打开应用都会展示按时段变化的问候语（早上好 / 中午好 / 下午好 / 晚上好）+ 用户名，以及累计 / 今日游玩时长与启动次数，点击可进入统计。
 - 修复顶栏主页按钮返回、下载中心按 ID 搜索重复追加、存档 zip 导出、文件管理器刷新、截屏视频页选中态与高清查看、账户操作按钮可见性等体验问题。
 - 全新「关于小蟹启动器」页与统一自绘线性图标；继续保留全部旧版设置界面已移除的新版设置中心。
-- 2.7.2 每个版本同时编译 ARMv8 / ARMv7 / x86_64 三个 CPU 架构独立包与通用包；自动更新会检测本机 CPU 架构并获取对应架构的安装包；全部安装包启用 v1 / v2 / v3 签名，适配 OriginOS 7 等更严格的安装校验。
+- 每个版本同时编译 ARMv8 / ARMv7 / x86_64 三个 CPU 架构独立包与通用包；自动更新会检测本机 CPU 架构并获取对应架构的安装包；全部安装包启用 v1 / v2 / v3 签名，适配 OriginOS 7 等更严格的安装校验。
 - 每个版本单独一份更新说明：见 [版本归档](docs/releases/README.md) 与 [项目总览](docs/OVERVIEW.md)。
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 2.7.2**
-- 通用包：`HexauraLauncher-2.7.2.apk`（363,220,992 字节，约 346 MB，Android 7.0+，含 ARMv7 / ARMv8 / x86_64）
-- SHA-256：`5d73259fc3cd22f05954a1dacb584b8a560af043f7e7711cc2d0964076d34724`
-- 三架构独立包：`HexauraLauncher-arm64-v8a-2.7.2.apk`（316 MB）/ `HexauraLauncher-armeabi-v7a-2.7.2.apk`（312 MB）/ `HexauraLauncher-x86_64-2.7.2.apk`（315 MB）
-- GitHub Release：[v2.7.2](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.7.2)（自动更新会检测本机 CPU 架构并获取对应包）
+- 最新版本：**Hexaura Launcher 2.7.3**
+- 通用包：`HexauraLauncher-2.7.3.apk`（363,226,241 字节，约 346 MB，Android 7.0+，含 ARMv7 / ARMv8 / x86_64）
+- SHA-256：`6c2e5ea3479d78a18b5bf7b58618cfcefe22eeb7753c6459be83bcfa57a104ff`
+- 三架构独立包：`HexauraLauncher-arm64-v8a-2.7.3.apk`（316 MB）/ `HexauraLauncher-armeabi-v7a-2.7.3.apk`（312 MB）/ `HexauraLauncher-x86_64-2.7.3.apk`（315 MB）
+- GitHub Release：[v2.7.3](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.7.3)（自动更新会检测本机 CPU 架构并获取对应包）
 - 所有版本：[Releases](https://github.com/HGSpace-Studio/HexauraLauncher/releases) · [版本索引](docs/releases/README.md)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。
@@ -33,7 +33,7 @@
 
 - **主界面与体验**：账户卡片 + 带胶带装饰的游玩时长贴纸（时段问候语 + 用户名 + 累计 / 今日时长 / 启动次数，每次打开自动刷新）；图片 / 视频背景；暗夜暖阳等 5 套主题与自定义主题色。
 - **ZL2Plus 风格竖屏 UI**：左侧分类栏 + 卡片式设置中心、账户中心、下载中心；内置文件管理器与文本编辑器；截屏与录制模组视频汇总库；游玩时长统计（今日 / 上次 / 按版本）。
-- **账户与下载**：Microsoft / 离线 / Ely.by / 添加验证服务器（authlib-injector）；账户导入导出、彩色名称、彩虹用户名、披风衣柜；Modrinth 模组 / 资源包 / 光影 / 整合包搜索筛选分页、按 ID 查询、整合包导入与存档管理。
+- **账户与下载**：Microsoft / 离线 / Ely.by / 添加验证服务器（authlib-injector）；账户导入导出、彩色名称、彩虹用户名；Microsoft 正版账户可通过 Mojang 官方接口读取并装备账户拥有的全部官方披风；Modrinth 模组 / 资源包 / 光影 / 整合包搜索筛选分页、按 ID 查询、整合包导入与存档管理。
 - **控制与渲染**：8 个 44dp 紧凑默认基岩键位、浮窗标准全键盘、FCL / ZL2 键位导入、触控 / 鼠标 / 陀螺仪 / 手柄设置；MobileGlues、Zink、系统 GLES、ANGLE 渲染器与 MobileGlues 高级渲染设置。
 - **Java 与更新**：内置 arm64 JRE，支持下载 / 导入 / 管理外部运行时；GitHub 发行版自动检查（多镜像回退、APK 包名 / 版本 / 签名校验）。
 - **三架构通用包**：`armeabi-v7a` + `arm64-v8a` + `x86_64`。

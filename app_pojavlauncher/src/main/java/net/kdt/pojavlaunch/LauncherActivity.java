@@ -187,10 +187,18 @@ public class LauncherActivity extends BaseActivity {
             return false;
         }
 
-        if(mAccountSpinner.getSelectedAccount() == null){
+        if (mAccountSpinner != null && mAccountSpinner.getSelectedAccount() == null) {
+            mAccountSpinner.refreshAccounts();
+        }
+        net.kdt.pojavlaunch.value.MinecraftAccount selectedAccount =
+                mAccountSpinner != null ? mAccountSpinner.getSelectedAccount() : null;
+        if (selectedAccount == null) {
+            selectedAccount = PojavProfile.getCurrentProfileContent(this, null);
+        }
+        if(selectedAccount == null){
             pendingQuickPlayWorld = null;
             pendingQuickPlayServer = null;
-            Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "未找到可用账户，请先登录或添加账户", Toast.LENGTH_LONG).show();
             ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
             return false;
         }
@@ -245,7 +253,7 @@ public class LauncherActivity extends BaseActivity {
         JMinecraftVersionList.Version mcVersion = AsyncMinecraftDownloader.getListedVersion(normalizedVersionId);
 
         // Do not load when is a modded version or older than minecraft 1.3 on demo account
-        if (mAccountSpinner.getSelectedAccount().isDemo()) {
+        if (selectedAccount.isDemo()) {
             boolean isOlderThan13 = true;
 
             if (mcVersion != null) {

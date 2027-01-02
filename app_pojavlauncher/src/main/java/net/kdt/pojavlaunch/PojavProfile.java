@@ -50,11 +50,15 @@ public class PojavProfile {
 	public static List<String> getAllProfilesList(){
 		List<String> accountList = new ArrayList<>();
 		File accountFolder = new File(Tools.DIR_ACCOUNT_NEW);
-		if(accountFolder.exists() && accountFolder.list() != null){
-			for (String fileName : Objects.requireNonNull(accountFolder.list())) {
+		File[] files = accountFolder.exists() ? accountFolder.listFiles() : null;
+		if(files != null){
+			for (File file : files) {
+				String fileName = file.getName();
+				if (!file.isFile() || !fileName.endsWith(".json") || fileName.length() <= 5) continue;
 				accountList.add(fileName.substring(0, fileName.length() - 5));
 			}
 		}
+		java.util.Collections.sort(accountList, String.CASE_INSENSITIVE_ORDER);
 		return accountList;
 	}
 	
