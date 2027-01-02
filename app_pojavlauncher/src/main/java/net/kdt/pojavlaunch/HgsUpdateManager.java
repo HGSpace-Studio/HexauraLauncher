@@ -83,8 +83,9 @@ public final class HgsUpdateManager {
         public final String apkUrl;
         public final String apkName;
         public final long apkSize;
+        public final String matchedArch;
 
-        ReleaseInfo(String tagName, String name, String body, String htmlUrl, String apkUrl, String apkName, long apkSize) {
+        ReleaseInfo(String tagName, String name, String body, String htmlUrl, String apkUrl, String apkName, long apkSize, String matchedArch) {
             this.tagName = tagName;
             this.name = name;
             this.body = body;
@@ -92,6 +93,7 @@ public final class HgsUpdateManager {
             this.apkUrl = apkUrl;
             this.apkName = apkName;
             this.apkSize = apkSize;
+            this.matchedArch = matchedArch;
         }
 
         public String versionName() {
@@ -358,9 +360,10 @@ public final class HgsUpdateManager {
         card.setBackground(rounded(theme.surface, theme.outline, 16, 2, activity));
         int cp = dp(activity, 20);
         card.setPadding(cp, cp, cp, dp(activity, 14));
+        String archHint = TextUtils.isEmpty(info.matchedArch) ? "" : ("  ·  " + info.matchedArch);
         card.addView(buildCardHeader(activity, theme, R.drawable.ic_zl_download,
                 "发现新版本", (info.tagName != null ? info.tagName : "v" + info.versionName())
-                        + "  ·  当前 v" + currentVersion));
+                        + "  ·  当前 v" + currentVersion + archHint));
         TextView label = new TextView(activity);
         label.setText("更新内容");
         label.setTextColor(theme.secondary);
@@ -420,6 +423,51 @@ public final class HgsUpdateManager {
             context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable ignored) {
         }
+    }
+
+    /** Canonical ABI name supported by our release packages, or "" when unknown. */
+    private static String deviceAbi() {
+        java.util.List<String> abis = new java.util.ArrayList<>();
+        try {
+            if (Build.VERSION.SDK_INT >= 21 && Build.SUPPORTED_ABIS != null) {
+                for (String abi : Build.SUPPORTED_ABIS) if (abi != null) abis.add(abi);
+            }
+            if (abis.isEmpty()) {
+                if (Build.CPU_ABI != null) abis.add(Build.CPU_ABI);
+                if (Build.CPU_ABI2 != null) abis.add(Build.CPU_ABI2);
+            }
+        } catch (Throwable ignored) {}
+        for (String abi : abis) {
+            String a = abi.toLowerCase(Locale.ROOT);
+            if (a.contains("arm64") || a.equals("aarch64")) return "arm64-v8a";
+            if (a.contains("armeabi-v7") || a.equals("armeabi") || a.contains("armv7")) return "armeabi-v7a";
+            if (a.equals("x86_64") || a.equals("x86-64")) return "x86_64";
+        }
+        return "";
+    }
+
+    /** Human-friendly Chinese label for an ABI. */
+    private static String abiLabel(String abi) {
+        if ("arm64-v8a".equals(abi)) return "ARMv8 (arm64-v8a)";
+        if ("armeabi-v7a".equals(abi)) return "ARMv7 (armeabi-v7a)";
+        if ("x86_64".equals(abi)) return "x86_64";
+        return "通用";
+    }
+
+    /** Pick the asset that matches the device CPU architecture, falling back to the universal APK. */
+    private static int scoreAssetForAbi(String assetName, String deviceAbi, String version) {
+        String lower = assetName.toLowerCase(Locale.ROOT);
+        if (!lower.endsWith(".apk")) return -1;
+        if (!deviceAbi.isEmpty()) {
+            if (lower.endsWith("-" + deviceAbi + ".apk")) return 100;
+            if ("arm64-v8a".equals(deviceAbi) && (lower.contains("-arm64.") || lower.contains("-armv8.") || lower.contains("-aarch64."))) return 90;
+            if ("armeabi-v7a".equals(deviceAbi) && (lower.contains("-armv7.") || lower.contains("-armeabi."))) return 90;
+            if ("x86_64".equals(deviceAbi) && lower.contains("-x64.")) return 90;
+        }
+        if (!version.isEmpty() && lower.equals(("hexauralauncher-" + version + ".apk").toLowerCase(Locale.ROOT))) return 50;
+        if (lower.contains("universal")) return 40;
+        // Old single-APK releases: any remaining apk is the universal package
+        return 10;
     }
 
     private static ReleaseInfo fetchLatestRelease(Context context) throws Exception {
@@ -496,7 +544,7 @@ public final class HgsUpdateManager {
                 String apkName = "HexauraLauncher-" + version + ".apk";
                 String apkUrl = "https://github.com/HGSpace-Studio/HexauraLauncher/releases/download/"
                         + tag + "/" + apkName;
-                return new ReleaseInfo(tag, title, notes, link, apkUrl, apkName, 0);
+                return new ReleaseInfo(tag, title, notes, link, apkUrl, apkName, 0, "通用包");
             } catch (Exception e) {
                 last = e;
             }
@@ -566,20 +614,32 @@ public final class HgsUpdateManager {
         String htmlUrl = root.optString("html_url", RELEASES_PAGE);
         String apkUrl = null, apkName = null;
         long apkSize = 0;
+        String devAbi = deviceAbi();
+        String matchedArch = "";
+        int bestScore = -1;
         JSONArray assets = root.optJSONArray("assets");
         if (assets != null) {
+            String version = normalizeVersion(tag);
             for (int i = 0; i < assets.length(); i++) {
                 JSONObject asset = assets.getJSONObject(i);
                 String assetName = asset.optString("name", "");
-                if (assetName.toLowerCase(Locale.ROOT).endsWith(".apk")) {
-                    apkUrl = asset.optString("browser_download_url", null);
+                int score = scoreAssetForAbi(assetName, devAbi, version);
+                if (score > bestScore) {
+                    String url = asset.optString("browser_download_url", null);
+                    if (url == null || url.isEmpty()) continue;
+                    bestScore = score;
+                    apkUrl = url;
                     apkName = assetName;
                     apkSize = asset.optLong("size", 0);
-                    break;
+                    String lower = assetName.toLowerCase(Locale.ROOT);
+                    if (!devAbi.isEmpty() && lower.endsWith("-" + devAbi + ".apk")) matchedArch = abiLabel(devAbi);
+                    else if (score >= 40) matchedArch = "通用";
+                    else matchedArch = abiLabel(devAbi);
                 }
             }
         }
-        return new ReleaseInfo(tag, name, body, htmlUrl, apkUrl, apkName, apkSize);
+        Log.i(TAG, "Device ABI=" + devAbi + ", selected asset=" + apkName);
+        return new ReleaseInfo(tag, name, body, htmlUrl, apkUrl, apkName, apkSize, matchedArch);
     }
 
     private static String readAll(InputStream in) throws Exception {
@@ -673,7 +733,9 @@ public final class HgsUpdateManager {
         card.addView(bar, barLp);
         TextView detail = new TextView(activity);
         detail.setGravity(Gravity.START);
-        detail.setText("来源：GitHub Releases · 自动测速多源下载 · 下载后校验签名");
+        detail.setText("来源：GitHub Releases · "
+                + (TextUtils.isEmpty(info.matchedArch) ? "自动匹配架构" : "已匹配 " + info.matchedArch + " 安装包")
+                + " · 自动测速多源下载 · 下载后校验签名");
         detail.setTextColor(theme.secondary);
         detail.setTextSize(12);
         LinearLayout.LayoutParams detailLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -762,6 +824,21 @@ public final class HgsUpdateManager {
         long archiveCode = Build.VERSION.SDK_INT >= 28 ? archive.getLongVersionCode() : archive.versionCode;
         if (archiveCode <= currentVersionCode(context)) return "安装包版本不高于当前版本";
         if (!hasSameSigner(context, archive)) return "安装包签名与当前应用不一致";
+        String expectedAbi = deviceAbi();
+        if (!expectedAbi.isEmpty()) {
+            try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(apk)) {
+                boolean hasNative = false, hasMatch = false;
+                java.util.Enumeration<? extends java.util.zip.ZipEntry> en = zf.entries();
+                while (en.hasMoreElements()) {
+                    String n = en.nextElement().getName();
+                    if (n.startsWith("lib/")) {
+                        hasNative = true;
+                        if (n.startsWith("lib/" + expectedAbi + "/")) { hasMatch = true; break; }
+                    }
+                }
+                if (hasNative && !hasMatch) return "安装包架构与本机不匹配（本机 " + expectedAbi + "）";
+            } catch (Throwable ignored) {}
+        }
         return null;
     }
 

@@ -94,6 +94,9 @@ android {
             storePassword System.getenv("HLAUNCHER_STORE_PASSWORD") ?: ""
             keyAlias System.getenv("HLAUNCHER_KEY_ALIAS") ?: "hlauncher"
             keyPassword System.getenv("HLAUNCHER_KEY_PASSWORD") ?: ""
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
         }
         googlePlayBuild {
             storeFile file("upload.jks")
@@ -107,11 +110,19 @@ android {
         applicationId "studio.hgspace.hlauncher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 2007000
-        versionName "2.7.0"
+        versionCode 2007001
+        versionName "2.7.1"
         multiDexEnabled true //important
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
+        }
+        splits {
+            abi {
+                enable true
+                reset()
+                include 'armeabi-v7a', 'arm64-v8a', 'x86_64'
+                universalApk true
+            }
         }
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
