@@ -24,6 +24,9 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
+import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.io.InputStream;
@@ -44,6 +47,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
     };
     private LinearLayout mContent;
     private LinearLayout mRail;
+    private ScrollView mScroll;
     private int mCategory = 0;
 
     private final ActivityResultLauncher<String[]> mBgPicker = registerForActivityResult(
@@ -60,6 +64,14 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
             new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri != null) importSettings(uri);
             });
+    private final ActivityResultLauncher<Object> mRuntimeInstallLauncher = registerForActivityResult(
+            new OpenDocumentWithExtension("xz"), uri -> {
+                if (uri != null) {
+                    Tools.installRuntimeFromUri(this, uri);
+                    toast("开始导入 Java 运行时，导入完成后刷新列表即可看到");
+                }
+            });
+    private boolean mRuntimeBusy = false;
 
     private SharedPreferences sp() {
         return LauncherPreferences.DEFAULT_PREF != null ? LauncherPreferences.DEFAULT_PREF : getSharedPreferences("DefaultPrefs", MODE_PRIVATE);
@@ -99,6 +111,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);
+        mScroll = scroll;
         mContent = HgsUi.contentColumn(this);
         scroll.addView(mContent, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         body.addView(scroll, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
@@ -124,6 +137,7 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
                 mCategory = idx;
                 buildRail();
                 showCategory(idx);
+                if (mScroll != null) mScroll.post(() -> mScroll.scrollTo(0, 0));
             }));
         }
     }
@@ -195,12 +209,6 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         LinearLayout adv = HgsUi.section(this);
         adv.addView(HgsUi.header(this, "高级"));
         adv.addView(HgsUi.rowButton(this, R.drawable.ic_zl_time, "游玩时长统计", "累计游玩时长、启动次数与各版本统计", () -> startActivity(new Intent(this, HgsPlayTimeActivity.class))));
-        adv.addView(HgsUi.divider(this));
-        adv.addView(HgsUi.rowButton(this, R.drawable.ic_zl_settings, "原生高级选项（旧版页面）", "视频、控制、Java、手柄映射、实验性等全部原生选项", () -> {
-            Intent i = new Intent(this, HgsLegacyPrefActivity.class);
-            i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment");
-            startActivity(i);
-        }));
         mContent.addView(adv);
     }
 
@@ -360,27 +368,35 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
 
     // ------------------------------------------------------------------ 游戏
     private void buildGamePage() {
-        mContent.addView(pageIntro("游戏运行相关：Java 运行时、内存分配、JVM 参数与文件校验。"));
-        LinearLayout sec = HgsUi.section(this);
-        sec.addView(HgsUi.header(this, "内存与启动"));
-        int alloc = LauncherPreferences.PREF_RAM_ALLOCATION;
-        if (alloc < 256) alloc = 1024;
-        sec.addView(HgsUi.rowSlider(this, "游戏内存分配", "分配给 Minecraft 的最大内存", alloc, 256, 8192, 128, v -> v + " MB", v -> putInt("allocation", v)));
-        sec.addView(HgsUi.divider(this));
-        sec.addView(HgsUi.rowEditText(this, "自定义 JVM 参数", sp().getString("javaArgs", ""), InputType.TYPE_CLASS_TEXT, v -> putStr("javaArgs", v)));
-        sec.addView(HgsUi.divider(this));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, "Java 运行时管理", "下载、导入或删除 Java 运行时（JRE 8 / 17 / 21 / 25）", () -> {
-            Intent i = new Intent(this, HgsLegacyPrefActivity.class);
-            i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceJavaFragment");
-            startActivity(i);
-        }));
-        mContent.addView(sec);
+        mContent.addView(pageIntro("游戏文件校验、启动兼容性与实验性选项；Java 运行时与内存分配位于「Java」分类。"));
         LinearLayout check = HgsUi.section(this);
         check.addView(HgsUi.header(this, "文件校验与日志"));
         check.addView(HgsUi.rowSwitch(this, "检查游戏文件完整性", "启动前校验已下载文件的 SHA1", sp().getBoolean("checkLibraries", true), v -> putBool("checkLibraries", v)));
         check.addView(HgsUi.divider(this));
         check.addView(HgsUi.rowSwitch(this, "校验版本清单", "下载版本时校验版本 JSON 清单", sp().getBoolean("verifyManifest", true), v -> putBool("verifyManifest", v)));
         mContent.addView(check);
+
+        LinearLayout compat = HgsUi.section(this);
+        compat.addView(HgsUi.header(this, "兼容性与实验性"));
+        compat.addView(HgsUi.rowSwitch(this, "启用 Cosmetica 披风", "为 OptiFine 加载 Cosmetica（原 Arc）披风", sp().getBoolean("arc_capes", false), v -> putBool("arc_capes", v)));
+        compat.addView(HgsUi.divider(this));
+        compat.addView(HgsUi.rowSwitch(this, "强制运行 Sodium", "实验性：可能导致画面异常或崩溃，出现问题不提供帮助", sp().getBoolean("sodium_override", false), v -> {
+            if (!v) {
+                putBool("sodium_override", false);
+                return;
+            }
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle("强制运行 Sodium")
+                    .setMessage("使用 Sodium 可能导致画面异常与崩溃，且出现问题不会提供任何帮助。确定要启用吗？")
+                    .setNegativeButton("取消", (d, w) -> showCategory(mCategory))
+                    .setPositiveButton("仍然启用", (d, w) -> {
+                        putBool("sodium_override", true);
+                        showCategory(mCategory);
+                    })
+                    .setOnCancelListener(d -> showCategory(mCategory))
+                    .show();
+        }));
+        mContent.addView(compat);
     }
 
     // ------------------------------------------------------------------ 控制
@@ -400,16 +416,22 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         sec.addView(HgsUi.divider(this));
         int mouseScale = sp().getInt("mousescale", 100);
         sec.addView(HgsUi.rowSlider(this, "虚拟鼠标大小", "虚拟鼠标指针缩放", mouseScale, 25, 300, 5, v -> v + "%", v -> putInt("mousescale", v)));
+        sec.addView(HgsUi.rowSwitch(this, "启动时开启虚拟鼠标", "进入游戏时自动显示虚拟鼠标指针", sp().getBoolean("mouse_start", false), v -> putBool("mouse_start", v)));
+        sec.addView(HgsUi.rowSwitch(this, "始终使用虚拟鼠标", "使用虚拟光标控制鼠标，而不是直接捕获指针", sp().getBoolean("always_grab_mouse", false), v -> putBool("always_grab_mouse", v)));
+        sec.addView(HgsUi.divider(this));
         int btnScale = sp().getInt("buttonscale", 100);
-        sec.addView(HgsUi.rowSlider(this, "按钮缩放", "所有自定义按键的整体缩放", btnScale, 50, 200, 5, v -> v + "%", v -> putInt("buttonscale", v)));
+        sec.addView(HgsUi.rowSlider(this, "按钮缩放", "所有自定义按键的整体缩放", btnScale, 80, 250, 5, v -> v + "%", v -> putInt("buttonscale", v)));
+        sec.addView(HgsUi.rowSwitch(this, "按键标签全部大写", "关闭后允许自定义按键使用小写字母", sp().getBoolean("buttonAllCaps", true), v -> putBool("buttonAllCaps", v)));
         int longPress = sp().getInt("timeLongPressTrigger", 300);
-        sec.addView(HgsUi.rowSlider(this, "长按触发延迟", "长按按键触发的时间", longPress, 100, 1000, 50, v -> v + " ms", v -> putInt("timeLongPressTrigger", v)));
+        sec.addView(HgsUi.rowSlider(this, "长按触发延迟", "长按按键触发的时间", longPress, 100, 1000, 10, v -> v + " ms", v -> putInt("timeLongPressTrigger", v)));
         sec.addView(HgsUi.divider(this));
         sec.addView(HgsUi.rowSwitch(this, "禁用双击交换副手", "关闭双击屏幕交换副手物品", sp().getBoolean("disableDoubleTap", false), v -> putBool("disableDoubleTap", v)));
         sec.addView(HgsUi.rowSwitch(this, "禁用手势", "关闭快捷手势操作", sp().getBoolean("disableGestures", false), v -> putBool("disableGestures", v)));
         sec.addView(HgsUi.rowSwitch(this, "键盘平移输入框", "软键盘弹出时平移输入框", sp().getBoolean("keyboardPanning", true), v -> putBool("keyboardPanning", v)));
         sec.addView(HgsUi.divider(this));
         sec.addView(HgsUi.rowSwitch(this, "强制启用 TouchController", "即使整合包未安装也加载 TouchController", sp().getBoolean("forceEnableTouchController", false), v -> putBool("forceEnableTouchController", v)));
+        int vib = sp().getInt("touchControllerVibrateLength", 100);
+        sec.addView(HgsUi.rowSlider(this, "TouchController 震动时长", "使用 TouchController 时的震动持续时间", vib, 10, 1000, 10, v -> v + " ms", v -> putInt("touchControllerVibrateLength", v)));
         mContent.addView(sec);
 
         LinearLayout gyro = HgsUi.section(this);
@@ -455,13 +477,57 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         zink.addView(HgsUi.divider(this));
         zink.addView(HgsUi.rowSwitch(this, "强制在高性能核心运行", "将 Minecraft 渲染线程绑定到高性能大核", sp().getBoolean("bigCoreAffinity", false), v -> putBool("bigCoreAffinity", v)));
         zink.addView(HgsUi.rowSwitch(this, "着色器日志记录", "将转换后的着色器代码输出到日志文件", sp().getBoolean("dump_shaders", false), v -> putBool("dump_shaders", v)));
-        zink.addView(HgsUi.divider(this));
-        zink.addView(HgsUi.rowButton(this, R.drawable.ic_zl_renderer, "MobileGlues 高级渲染设置", "GLSL 缓存、ANGLE、计算着色器扩展等", () -> {
-            Intent i = new Intent(this, HgsLegacyPrefActivity.class);
-            i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceVideoFragment");
-            startActivity(i);
-        }));
         mContent.addView(zink);
+
+        LinearLayout mg = HgsUi.section(this);
+        mg.addView(HgsUi.header(this, "MobileGlues 高级渲染设置"));
+        String cache = sp().getString("mg_renderer_setting_glsl_cache_size", "128");
+        mg.addView(HgsUi.rowEditText(this, "最大 GLSL 缓存大小（MB，默认 128）", cache, InputType.TYPE_CLASS_NUMBER, v -> {
+            try {
+                int n = Integer.parseInt(v.trim());
+                if (n > 0 && n <= 4096) putStr("mg_renderer_setting_glsl_cache_size", String.valueOf(n));
+            } catch (NumberFormatException ignored) {}
+        }));
+        mg.addView(HgsUi.divider(this));
+        String[] angleLabels = {"尽可能禁用", "尽可能启用", "禁用", "启用"};
+        String[] angleValues = {"0", "1", "2", "3"};
+        String curAngle = sp().getString("mg_renderer_setting_angle", "1");
+        int angleIdx = 1;
+        for (int i = 0; i < angleValues.length; i++) if (angleValues[i].equals(curAngle)) angleIdx = i;
+        final int fAngleIdx = angleIdx;
+        mg.addView(HgsUi.rowButton(this, R.drawable.ic_zl_renderer, "使用 ANGLE 作为驱动", "当前：" + angleLabels[fAngleIdx], () ->
+                showChoicePreference("使用 ANGLE 作为驱动", angleLabels, angleValues, curAngle, "1", "mg_renderer_setting_angle")));
+        mg.addView(HgsUi.divider(this));
+        String[] errLabels = {"自动", "不忽略错误", "忽略着色器 / 程序错误", "忽略着色器 / 程序 / 帧缓冲错误", "忽略全部错误"};
+        String[] errValues = {"0", "1", "2", "3", "4"};
+        String curErr = sp().getString("mg_renderer_setting_errorSetting", "0");
+        int errIdx = 0;
+        for (int i = 0; i < errValues.length; i++) if (errValues[i].equals(curErr)) errIdx = i;
+        final int fErrIdx = errIdx;
+        mg.addView(HgsUi.rowButton(this, R.drawable.ic_zl_info, "错误过滤", "当前：" + errLabels[fErrIdx], () ->
+                showChoicePreference("错误过滤", errLabels, errValues, curErr, "0", "mg_renderer_setting_errorSetting")));
+        mg.addView(HgsUi.divider(this));
+        mg.addView(HgsUi.rowSwitch(this, "禁用 F3 中的 GPU 占用显示", "修复部分 Mali 设备打开 F3 时随机崩溃", sp().getBoolean("mg_renderer_setting_timerQueryExt", false), v -> putBool("mg_renderer_setting_timerQueryExt", v)));
+        mg.addView(HgsUi.rowSwitch(this, "修复手持物品穿模（ANGLE）", "仅影响 ANGLE，可能影响性能", sp().getBoolean("mg_renderer_setting_angleDepthClearFixMode", false), v -> putBool("mg_renderer_setting_angleDepthClearFixMode", v)));
+        mg.addView(HgsUi.divider(this));
+        mg.addView(HgsUi.rowSwitch(this, "实验性：公开计算着色器扩展", "可能改善光影包异常；如无需要请关闭，可能导致崩溃", sp().getBoolean("mg_renderer_computeShaderext", false), v -> putBool("mg_renderer_computeShaderext", v)));
+        mg.addView(HgsUi.rowSwitch(this, "实验性：公开 Direct State Access 扩展", "可能帮助 Iris 光影包，AcceleratedRendering 模组必需", sp().getBoolean("mg_renderer_dsaExt", false), v -> putBool("mg_renderer_dsaExt", v)));
+        mContent.addView(mg);
+    }
+
+    private void showChoicePreference(String title, String[] labels, String[] values, String current, String defaultVal, String key) {
+        int idx = 0;
+        if (current == null) current = defaultVal;
+        for (int i = 0; i < values.length; i++) if (values[i].equals(current)) idx = i;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setSingleChoiceItems(labels, idx, (d, which) -> {
+                    putStr(key, values[which]);
+                    d.dismiss();
+                    showCategory(mCategory);
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private void showRendererDialog(Tools.RenderersList list) {
@@ -487,23 +553,178 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
 
     // ------------------------------------------------------------------ Java
     private void buildJavaPage() {
-        mContent.addView(pageIntro("Java 运行时与 JVM 参数；Hexaura 内置 arm64 JRE 8 / 17 / 21 / 25。"));
-        LinearLayout sec = HgsUi.section(this);
-        sec.addView(HgsUi.header(this, "Java 运行时"));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, "管理 Java 运行时", "刷新 / 导入 / 查看已安装的 Java 运行时", () -> {
-            Intent i = new Intent(this, HgsLegacyPrefActivity.class);
-            i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceJavaFragment");
-            startActivity(i);
-        }));
-        sec.addView(HgsUi.divider(this));
-        sec.addView(HgsUi.rowEditText(this, "自定义 JVM 参数", sp().getString("javaArgs", ""), InputType.TYPE_CLASS_TEXT, v -> putStr("javaArgs", v)));
+        mContent.addView(pageIntro("Java 运行时、内存分配与 JVM 参数；Hexaura 内置 arm64 JRE，也可自行下载或导入 .xz 运行时。"));
+        LinearLayout rt = HgsUi.section(this);
+        rt.addView(HgsUi.header(this, "已安装的运行时"));
+        List<Runtime> installed = new ArrayList<>();
+        try {
+            installed = MultiRTUtils.getInstalledRuntimes();
+        } catch (Throwable t) {
+            toast("读取运行时列表失败：" + t.getMessage());
+        }
+        if (installed.isEmpty()) {
+            TextView empty = HgsUi.text(this, "暂无已安装的 Java 运行时", 13f, HgsUi.MUTED, false);
+            empty.setPadding(0, HgsUi.dp(this, 10), 0, HgsUi.dp(this, 10));
+            rt.addView(empty);
+        } else {
+            for (Runtime r : installed) {
+                final Runtime fr = r;
+                boolean valid = r.versionString != null;
+                boolean isDefault = r.name.equals(LauncherPreferences.PREF_DEFAULT_RUNTIME);
+                String summary = (isDefault ? "默认 · " : "") + (valid
+                        ? ("Java " + r.javaVersion + " · " + r.versionString + " · " + r.arch)
+                        : "运行时损坏或无法识别，建议删除");
+                rt.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, r.name, summary, () -> showRuntimeDialog(fr)));
+                rt.addView(HgsUi.divider(this));
+            }
+        }
+        LinearLayout rtActions = HgsUi.row(this);
+        rtActions.addView(chip("导入运行时 (.xz)", v -> mRuntimeInstallLauncher.launch(null)), chipLp());
+        rtActions.addView(chip("刷新列表", v -> showCategory(mCategory)), chipLp());
+        rt.addView(rtActions);
+        mContent.addView(rt);
+
+        LinearLayout dl = HgsUi.section(this);
+        dl.addView(HgsUi.header(this, "下载运行时"));
+        List<NewJREUtil.ExternalRuntime> downloadable = new ArrayList<>();
+        try {
+            downloadable = MultiRTUtils.getRuntimesToDownload();
+        } catch (Throwable t) {
+            // ignore
+        }
+        if (downloadable.isEmpty()) {
+            TextView none = HgsUi.text(this, "当前架构所需运行时均已安装，或暂无可下载版本", 13f, HgsUi.MUTED, false);
+            none.setPadding(0, HgsUi.dp(this, 10), 0, HgsUi.dp(this, 10));
+            dl.addView(none);
+        } else {
+            for (NewJREUtil.ExternalRuntime ext : downloadable) {
+                final NewJREUtil.ExternalRuntime fext = ext;
+                dl.addView(HgsUi.rowButton(this, R.drawable.ic_zl_download, "Java " + ext.majorVersion + "（" + ext.name + "）",
+                        ext.isDownloading ? "正在下载并安装…" : "点击下载并自动安装到运行时目录（需要联网）",
+                        () -> confirmDownloadRuntime(fext)));
+                dl.addView(HgsUi.divider(this));
+            }
+        }
+        mContent.addView(dl);
+
+        LinearLayout perf = HgsUi.section(this);
+        perf.addView(HgsUi.header(this, "内存与 JVM"));
+        perf.addView(HgsUi.rowSwitch(this, "自动选择 Java 运行时", "关闭后由启动器按默认运行时与版本要求手动选择", !sp().getBoolean("disable_autojre_select", false), v -> putBool("disable_autojre_select", !v)));
+        perf.addView(HgsUi.divider(this));
+        int deviceRam = Tools.getTotalDeviceMemory(this);
+        int maxRam;
+        if (Architecture.is32BitsDevice() || deviceRam < 2048) maxRam = Math.min(1024, deviceRam);
+        else maxRam = deviceRam - (deviceRam < 3064 ? 800 : 1024);
+        if (maxRam < 256) maxRam = 1024;
         int alloc = LauncherPreferences.PREF_RAM_ALLOCATION < 256 ? 1024 : LauncherPreferences.PREF_RAM_ALLOCATION;
-        sec.addView(HgsUi.rowSlider(this, "内存分配", "", alloc, 256, 8192, 128, v -> v + " MB", v -> putInt("allocation", v)));
-        mContent.addView(sec);
+        if (alloc > maxRam) alloc = maxRam;
+        perf.addView(HgsUi.rowSlider(this, "内存分配", "分配给 Minecraft 的最大内存（上限随设备内存调整）", alloc, 256, maxRam, 128, v -> v + " MB", v -> putInt("allocation", v)));
+        perf.addView(HgsUi.divider(this));
+        perf.addView(HgsUi.rowEditText(this, "自定义 JVM 参数", sp().getString("javaArgs", ""), InputType.TYPE_CLASS_TEXT, v -> putStr("javaArgs", v)));
+        mContent.addView(perf);
+
         LinearLayout sec2 = HgsUi.section(this);
         sec2.addView(HgsUi.header(this, "安装器与工具"));
         sec2.addView(HgsUi.rowButton(this, R.drawable.ic_zl_java, "执行 Jar / 安装模组加载器", "Fabric / Forge / NeoForge / OptiFine / Quilt", () -> Tools.installMod(this, false)));
         mContent.addView(sec2);
+    }
+
+    private void showRuntimeDialog(Runtime r) {
+        boolean valid = r.versionString != null;
+        boolean isDefault = r.name.equals(LauncherPreferences.PREF_DEFAULT_RUNTIME);
+        List<String> labels = new ArrayList<>();
+        final boolean canSetDefault = valid && !isDefault;
+        if (canSetDefault) labels.add("设为默认运行时");
+        labels.add("删除该运行时");
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(r.name)
+                .setItems(labels.toArray(new String[0]), (d, which) -> {
+                    if (canSetDefault && which == 0) {
+                        LauncherPreferences.PREF_DEFAULT_RUNTIME = r.name;
+                        sp().edit().putString("defaultRuntime", r.name).apply();
+                        reloadPrefs();
+                        toast("已将 " + r.name + " 设为默认运行时");
+                        showCategory(mCategory);
+                    } else {
+                        confirmDeleteRuntime(r);
+                    }
+                })
+                .show();
+    }
+
+    private void confirmDeleteRuntime(Runtime r) {
+        int count;
+        try {
+            count = MultiRTUtils.getInstalledRuntimes().size();
+        } catch (Throwable t) {
+            count = 0;
+        }
+        if (count < 2) {
+            toast("至少需要保留一个 Java 运行时");
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("删除运行时")
+                .setMessage("确定删除「" + r.name + "」吗？删除后需要重新下载或导入。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("删除", (d, w) -> {
+                    if (mRuntimeBusy) {
+                        toast("已有运行时任务进行中，请稍候");
+                        return;
+                    }
+                    mRuntimeBusy = true;
+                    new Thread(() -> {
+                        String err = null;
+                        try {
+                            MultiRTUtils.removeRuntimeNamed(r.name);
+                            List<Runtime> left = MultiRTUtils.getInstalledRuntimes();
+                            if (r.name.equals(LauncherPreferences.PREF_DEFAULT_RUNTIME) && !left.isEmpty()) {
+                                sp().edit().putString("defaultRuntime", left.get(0).name).apply();
+                            }
+                        } catch (Throwable t) {
+                            err = t.getMessage();
+                        }
+                        mRuntimeBusy = false;
+                        final String ferr = err;
+                        runOnUiThread(() -> {
+                            reloadPrefs();
+                            toast(ferr == null ? "已删除 " + r.name : "删除失败：" + ferr);
+                            showCategory(mCategory);
+                        });
+                    }).start();
+                }).show();
+    }
+
+    private void confirmDownloadRuntime(NewJREUtil.ExternalRuntime ext) {
+        if (mRuntimeBusy || ext.isDownloading) {
+            toast("已有运行时任务进行中，请稍候");
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("下载 Java " + ext.majorVersion)
+                .setMessage("将通过网络下载 " + ext.name + " 并安装到运行时目录，确定继续吗？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("下载", (d, w) -> {
+                    mRuntimeBusy = true;
+                    ext.isDownloading = true;
+                    showCategory(mCategory);
+                    new Thread(() -> {
+                        String err = null;
+                        try {
+                            ext.downloadRuntime(HgsSettingsActivity.this);
+                        } catch (Throwable t) {
+                            err = t.getMessage();
+                        }
+                        ext.isDownloading = false;
+                        mRuntimeBusy = false;
+                        final String ferr = err;
+                        runOnUiThread(() -> {
+                            reloadPrefs();
+                            toast(ferr == null ? "Java " + ext.majorVersion + " 安装完成" : "下载失败：" + ferr);
+                            showCategory(mCategory);
+                        });
+                    }).start();
+                }).show();
     }
 
     // ------------------------------------------------------------------ 手柄
@@ -515,11 +736,16 @@ public class HgsSettingsActivity extends HgsPortraitActivity {
         sec.addView(HgsUi.rowSlider(this, "摇杆死区缩放", "调整外接手柄摇杆的死区范围", dz, 50, 200, 5, v -> v + "%", v -> putInt("gamepad_deadzone_scale", v)));
         sec.addView(HgsUi.rowSwitch(this, "强制通过 SDL 传递手柄事件", "手柄通过 SDL 事件直通给游戏", sp().getBoolean("gamepadPassthruForced", false), v -> putBool("gamepadPassthruForced", v)));
         sec.addView(HgsUi.divider(this));
-        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gamepad, "手柄按键映射", "打开完整控制设置进行手柄按键重映射", () -> {
-            Intent i = new Intent(this, HgsLegacyPrefActivity.class);
-            i.putExtra(HgsLegacyPrefActivity.EXTRA_FRAGMENT, "net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceControlFragment");
-            startActivity(i);
-        }));
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_gamepad, "手柄按键映射", "将手柄按钮映射到键盘按键（需连接手柄）", () -> startActivity(new Intent(this, HgsGamepadMapperActivity.class))));
+        sec.addView(HgsUi.divider(this));
+        sec.addView(HgsUi.rowButton(this, R.drawable.ic_zl_restore, "重置手柄按键映射", "清除所有手柄按键映射并恢复默认", () -> new MaterialAlertDialogBuilder(this)
+                .setTitle("重置手柄按键映射")
+                .setMessage("确定清除所有已保存的手柄按键映射吗？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("重置", (d, w) -> {
+                    fr.spse.gamepad_remapper.Remapper.wipePreferences(this);
+                    toast("已重置手柄按键映射");
+                }).show()));
         mContent.addView(sec);
     }
 

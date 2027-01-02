@@ -120,7 +120,7 @@
             android:screenOrientation="portrait"
             android:configChanges="keyboardHidden|orientation|screenSize" />
         <activity
-            android:name=".HgsLegacyPrefActivity"
+            android:name=".HgsGamepadMapperActivity"
             android:screenOrientation="portrait"
             android:configChanges="keyboardHidden|orientation|screenSize" />
         <activity
