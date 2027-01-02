@@ -31,10 +31,9 @@
 
 		<net.kdt.pojavlaunch.customcontrols.handleview.DrawerPullButton
 			android:id="@+id/drawer_button"
-			android:layout_width="40dp"
-			android:layout_height="40dp"
-			android:layout_gravity="top|start"
-			android:elevation="20dp" />
+			android:layout_width="32dp"
+			android:layout_height="32dp"
+			android:layout_gravity="top|start" />
 
 	</FrameLayout>
 

@@ -160,22 +160,20 @@ public final class HgsBootstrap {
     /** Replace the legacy English card drawer layout with the Chinese Bedrock-style control map. */
     public static void ensureDefaultControls(LauncherActivity activity) {
         SharedPreferences pref = LauncherPreferences.DEFAULT_PREF;
-        if (pref == null || pref.getBoolean(PREF_CONTROLS_V2, false)) return;
+        if (pref == null) return;
+        File def = new File(Tools.CTRLDEF_FILE);
+        if (pref.getBoolean(PREF_CONTROLS_V2, false) && def.exists() && def.length() > 16) return;
         try {
-            File def = new File(Tools.CTRLDEF_FILE);
-            boolean stale = true; // versioned migration: upgrade the bundled default layout
-            if (stale) {
-                File mods = new File(Tools.CTRLMAP_PATH);
-                if (!mods.exists()) mods.mkdirs();
-                if (def.exists()) {
-                    try { org.apache.commons.io.FileUtils.copyFile(def, new File(mods, "default_legacy.json")); } catch (Throwable ignored) {}
-                }
-                try (InputStream in = activity.getAssets().open("default.json");
-                     OutputStream out = new FileOutputStream(def)) {
-                    byte[] buffer = new byte[16384];
-                    int read;
-                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-                }
+            File mods = new File(Tools.CTRLMAP_PATH);
+            if (!mods.exists()) mods.mkdirs();
+            if (def.exists() && def.length() > 16) {
+                try { org.apache.commons.io.FileUtils.copyFile(def, new File(mods, "default_legacy.json")); } catch (Throwable ignored) {}
+            }
+            try (InputStream in = activity.getAssets().open("default.json");
+                 OutputStream out = new FileOutputStream(def)) {
+                byte[] buffer = new byte[16384];
+                int read;
+                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
             }
             pref.edit().putBoolean(PREF_CONTROLS_V2, true).apply();
         } catch (Throwable throwable) {
