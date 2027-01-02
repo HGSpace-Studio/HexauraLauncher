@@ -10,21 +10,21 @@
 
 ![Hexaura Launcher 主界面](docs/images/home.png)
 
-## 最新版本 · 2.7.1
+## 最新版本 · 2.7.2
 
 - 主界面新增「游玩时长贴纸」：每次打开应用都会展示按时段变化的问候语（早上好 / 中午好 / 下午好 / 晚上好）+ 用户名，以及累计 / 今日游玩时长与启动次数，点击可进入统计。
 - 修复顶栏主页按钮返回、下载中心按 ID 搜索重复追加、存档 zip 导出、文件管理器刷新、截屏视频页选中态与高清查看、账户操作按钮可见性等体验问题。
 - 全新「关于小蟹启动器」页与统一自绘线性图标；继续保留全部旧版设置界面已移除的新版设置中心。
-- 2.7.1 每个版本同时编译 ARMv8 / ARMv7 / x86_64 三个 CPU 架构独立包与通用包；自动更新会检测本机 CPU 架构并获取对应架构的安装包；全部安装包启用 v1 / v2 / v3 签名，适配 OriginOS 7 等更严格的安装校验。
+- 2.7.2 每个版本同时编译 ARMv8 / ARMv7 / x86_64 三个 CPU 架构独立包与通用包；自动更新会检测本机 CPU 架构并获取对应架构的安装包；全部安装包启用 v1 / v2 / v3 签名，适配 OriginOS 7 等更严格的安装校验。
 - 每个版本单独一份更新说明：见 [版本归档](docs/releases/README.md) 与 [项目总览](docs/OVERVIEW.md)。
 
 ## 下载
 
-- 最新版本：**Hexaura Launcher 2.7.1**
-- 通用包：`HexauraLauncher-2.7.1.apk`（363,221,039 字节，约 346 MB，Android 7.0+，含 ARMv7 / ARMv8 / x86_64）
-- SHA-256：`b388c1c0fabe305d542234f2801381c3d79fb0e58a622f0047520c941016f989`
-- 三架构独立包：`HexauraLauncher-2.7.1-arm64-v8a.apk`（316 MB）/ `HexauraLauncher-2.7.1-armeabi-v7a.apk`（312 MB）/ `HexauraLauncher-2.7.1-x86_64.apk`（315 MB）
-- GitHub Release：[v2.7.1](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.7.1)（自动更新会检测本机 CPU 架构并获取对应包）
+- 最新版本：**Hexaura Launcher 2.7.2**
+- 通用包：`HexauraLauncher-2.7.2.apk`（363,220,992 字节，约 346 MB，Android 7.0+，含 ARMv7 / ARMv8 / x86_64）
+- SHA-256：`5d73259fc3cd22f05954a1dacb584b8a560af043f7e7711cc2d0964076d34724`
+- 三架构独立包：`HexauraLauncher-arm64-v8a-2.7.2.apk`（316 MB）/ `HexauraLauncher-armeabi-v7a-2.7.2.apk`（312 MB）/ `HexauraLauncher-x86_64-2.7.2.apk`（315 MB）
+- GitHub Release：[v2.7.2](https://github.com/HGSpace-Studio/HexauraLauncher/releases/tag/v2.7.2)（自动更新会检测本机 CPU 架构并获取对应包）
 - 所有版本：[Releases](https://github.com/HGSpace-Studio/HexauraLauncher/releases) · [版本索引](docs/releases/README.md)
 
 首次启动会依次请求通知权限与「所有文件访问权限」。建议在 Wi-Fi 下首次进入游戏（需要下载 Minecraft 26.4.1 与 Fabric 基础文件）。

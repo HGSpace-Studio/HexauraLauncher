@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2.7.1 >/dev/null 2>&1; then
+          if gh release view v2.7.2 >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -50,32 +50,32 @@ jobs:
             done
             rm -rf "$dir"
           }
-          download_asset "HexauraLauncher-2.7.1.apk" \
-            dHzOt 7pznE GrWqg bRWlp Pbr9U WUm8J DWvZe 3z3A9 uA1Z3 LpbsK rT3QN XxJSV Ca0bj jwi25 \
-            btTzj 1NWUz 6XRYY HPUqu 6hMUD mxkZE tqimB 8KLxi
-          download_asset "HexauraLauncher-2.7.1-arm64-v8a.apk" \
-            dHzOt PWriM OUYO5 lTtkv o4sVa 7f1mC LE4y1 peZPZ PD65W U74QZ 7HWeI mbGB5 GAaer T79fW \
-            7L2Ox zLyMc XIAhL poWgh m5IFg FcJ6m
-          download_asset "HexauraLauncher-2.7.1-armeabi-v7a.apk" \
-            x8br1 1b692 fmZgQ c80CK tqWJZ MIzL9 b8jrS nyEi8 0SxvB WtsqV eyaxa w74nd cp394 fyG59 \
-            XkxF1 h2Z7i iKsnR UDXnj fIi2l AEPPA
-          download_asset "HexauraLauncher-2.7.1-x86_64.apk" \
-            IlqdY 00ood fy5bW TUxyW 3ovWp trV9k XILsQ IrI3L BY7tX xoi3k 9HbHz AhiWz JHUIZ UBhBk \
-            iuaeh TQu3S WP04z vYRyt FYBWl XOuAy
-          echo "b388c1c0fabe305d542234f2801381c3d79fb0e58a622f0047520c941016f989  HexauraLauncher-2.7.1.apk" | sha256sum -c -
-          echo "d67179aa97712ffbc53417c30d137919c98e09b1b90e9d15b4e89991e179466a  HexauraLauncher-2.7.1-arm64-v8a.apk" | sha256sum -c -
-          echo "82a7229429f62fdefde5226ed1a4f888c889aca05bfe4b8f486c87a807dd3c6a  HexauraLauncher-2.7.1-armeabi-v7a.apk" | sha256sum -c -
-          echo "83d46340d8da04d9fe6f7ab716f40f5a3c1d1570e0272b93fffea63b5afc0d9d  HexauraLauncher-2.7.1-x86_64.apk" | sha256sum -c -
+          download_asset "HexauraLauncher-2.7.2.apk" \
+            yhlIP fP2KP 0ciLy qf0hw TOkqn zgqKg R44FB fysHh KF8CZ 6g6h8 NVaQy FrYl6 HbX6r t0UCY \
+            J7iHO 1rzSD iVIZV zQSrD Qsotc xeXuS 29Pga y2oau
+          download_asset "HexauraLauncher-arm64-v8a-2.7.2.apk" \
+            yhlIP D5r1d pOWYy a4zfr uMNI7 gJ0LF kaEx0 yoMUp v968U ezU4w lxSki qeALV 1JUEG 60x7G \
+            lTyyQ WDSIS LiFD5 5CODU UITz5 QzgxE
+          download_asset "HexauraLauncher-armeabi-v7a-2.7.2.apk" \
+            M8kI6 tQpCF xRXvP HTawb xTVfO 7rdtt jJh9v yrpPX wFJhh iwWMm tT1Ij TAv7O geBXM mpCv9 \
+            orWK3 R1zqd i4iDB Eqtb4 ofuUS 4zeL4
+          download_asset "HexauraLauncher-x86_64-2.7.2.apk" \
+            2HUKN Kzwep G43Ex VP1Et JRmx4 VMx7v wqmE6 m9Vf0 ZCYuU Z2BXD J1Bfu fEfOa xLSbT OWwXS \
+            V9UPq X0q4Y ZpV7K szYxg 4oJfR 4bfA4
+          echo "5d73259fc3cd22f05954a1dacb584b8a560af043f7e7711cc2d0964076d34724  HexauraLauncher-2.7.2.apk" | sha256sum -c -
+          echo "a3dcb9a94a4e078ea13d9cdec9ad14622dc7eee77d40f7e8d16df320b8a383c1  HexauraLauncher-arm64-v8a-2.7.2.apk" | sha256sum -c -
+          echo "f433c525fbbf658c6505587a1f25074a3909b4ff77d304250b8632964dfa6375  HexauraLauncher-armeabi-v7a-2.7.2.apk" | sha256sum -c -
+          echo "cb42069d6ff70e336f0e6c2182a9068129e5674ea89ed332aa35153ea60d778b  HexauraLauncher-x86_64-2.7.2.apk" | sha256sum -c -
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v2.7.1 \
-            HexauraLauncher-2.7.1.apk \
-            HexauraLauncher-2.7.1-arm64-v8a.apk \
-            HexauraLauncher-2.7.1-armeabi-v7a.apk \
-            HexauraLauncher-2.7.1-x86_64.apk \
-            --title "Hexaura Launcher 2.7.1 · 三架构分包与自动匹配更新、v1/v2/v3 签名" \
-            --notes-file docs/releases/2.7.1.md
+          gh release create v2.7.2 \
+            HexauraLauncher-2.7.2.apk \
+            HexauraLauncher-arm64-v8a-2.7.2.apk \
+            HexauraLauncher-armeabi-v7a-2.7.2.apk \
+            HexauraLauncher-x86_64-2.7.2.apk \
+            --title "Hexaura Launcher 2.7.2 · 三架构独立包、自动按 CPU 架构更新与 v1/v2/v3 签名" \
+            --notes-file docs/releases/2.7.2.md

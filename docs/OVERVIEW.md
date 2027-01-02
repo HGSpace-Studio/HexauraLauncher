@@ -4,7 +4,7 @@
 
 > 本应用与 Microsoft、Mojang Studios 没有任何关联，也未获得其认可或赞助。Minecraft 是 Microsoft 的商标。
 
-- 当前版本：**2.7.1**
+- 当前版本：**2.7.2**
 - 应用包名：`studio.hgspace.hlauncher`
 - 原生架构：`armeabi-v7a` / `arm64-v8a` / `x86_64` 三个独立架构包 + 三架构通用包（自动更新自动识别本机 CPU 架构获取对应包）
 - 官网：<https://www.hgspace.work>

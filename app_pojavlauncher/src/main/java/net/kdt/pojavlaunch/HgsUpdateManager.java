@@ -459,7 +459,7 @@ public final class HgsUpdateManager {
         String lower = assetName.toLowerCase(Locale.ROOT);
         if (!lower.endsWith(".apk")) return -1;
         if (!deviceAbi.isEmpty()) {
-            if (lower.endsWith("-" + deviceAbi + ".apk")) return 100;
+            if (lower.endsWith("-" + deviceAbi + ".apk") || lower.contains("-" + deviceAbi + "-")) return 100;
             if ("arm64-v8a".equals(deviceAbi) && (lower.contains("-arm64.") || lower.contains("-armv8.") || lower.contains("-aarch64."))) return 90;
             if ("armeabi-v7a".equals(deviceAbi) && (lower.contains("-armv7.") || lower.contains("-armeabi."))) return 90;
             if ("x86_64".equals(deviceAbi) && lower.contains("-x64.")) return 90;
@@ -632,7 +632,7 @@ public final class HgsUpdateManager {
                     apkName = assetName;
                     apkSize = asset.optLong("size", 0);
                     String lower = assetName.toLowerCase(Locale.ROOT);
-                    if (!devAbi.isEmpty() && lower.endsWith("-" + devAbi + ".apk")) matchedArch = abiLabel(devAbi);
+                    if (!devAbi.isEmpty() && (lower.endsWith("-" + devAbi + ".apk") || lower.contains("-" + devAbi + "-"))) matchedArch = abiLabel(devAbi);
                     else if (score >= 40) matchedArch = "通用";
                     else matchedArch = abiLabel(devAbi);
                 }
